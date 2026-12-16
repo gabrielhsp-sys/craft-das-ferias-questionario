@@ -184,20 +184,89 @@ function createMsmcAuth(azureClientId) {
   return new Auth('select_account');
 }
 
+function cleanChromeUserAgent(rawUa) {
+  return String(rawUa || '')
+    .replace(/\s*craft-das-ferias-launcher\/[^\s]+/gi, '')
+    .replace(/\s*Electron\/[^\s]+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function captureMicrosoftAuthCode(authManager) {
+  const { BrowserWindow, session } = require('electron');
+  const redirectPrefix = authManager.token.redirect;
+  const authUrl = authManager.createLink();
+  const partition = `ms-auth-${Date.now()}`;
+  const authSession = session.fromPartition(partition, { cache: false });
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      if (!authWin.isDestroyed()) {
+        authWin.close();
+      }
+      fn(value);
+    };
+
+    const authWin = new BrowserWindow({
+      width: 520,
+      height: 680,
+      resizable: true,
+      autoHideMenuBar: true,
+      title: 'Entrar com Microsoft — Craft das Férias',
+      webPreferences: {
+        partition,
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true
+      }
+    });
+
+    const cleanUa = cleanChromeUserAgent(authWin.webContents.getUserAgent());
+    if (cleanUa) {
+      authSession.setUserAgent(cleanUa);
+      authWin.webContents.setUserAgent(cleanUa);
+    }
+
+    const inspectUrl = (targetUrl) => {
+      if (!targetUrl || !targetUrl.startsWith(redirectPrefix)) return false;
+      const queryIdx = targetUrl.indexOf('?');
+      const params = new URLSearchParams(queryIdx >= 0 ? targetUrl.slice(queryIdx + 1) : '');
+      const code = params.get('code');
+      const err = params.get('error_description') || params.get('error');
+      if (code) {
+        finish(resolve, code);
+        return true;
+      }
+      if (err) {
+        finish(reject, new Error(err));
+        return true;
+      }
+      return false;
+    };
+
+    authWin.setMenu(null);
+    authWin.webContents.on('will-redirect', (_e, url) => inspectUrl(url));
+    authWin.webContents.on('did-navigate', (_e, url) => inspectUrl(url));
+    authWin.webContents.on('did-finish-load', () => inspectUrl(authWin.webContents.getURL()));
+    authWin.on('closed', () => {
+      if (!settled) {
+        settled = true;
+        reject('error.gui.closed');
+      }
+    });
+
+    authWin.loadURL(authUrl, cleanUa ? { userAgent: cleanUa } : undefined);
+  });
+}
+
 async function authenticateMicrosoft({ azureClientId = '' } = {}) {
   const authManager = createMsmcAuth(azureClientId);
-
-  const xboxManager = await authManager.launch('electron', {
-    width: 520,
-    height: 680,
-    resizable: true,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      sandbox: true
-    }
-  });
-
+  const code = await captureMicrosoftAuthCode(authManager);
+  const xboxManager = await authManager.login(code);
   const mcToken = await xboxManager.getMinecraft();
   if (!mcToken || !mcToken.profile) {
     throw new Error('Conta Microsoft autenticada, mas nenhum perfil de Minecraft Java foi encontrado.');

@@ -14,10 +14,10 @@ Pastas (tudo aqui fica fora do Git, menos este arquivo; em repositório de grupo
 
 | arquivo | para que serve | peso | o que seguir / o que pegar | o que NÃO trazer | de onde veio |
 |---|---|---|---|---|---|
-| (exemplo) `docs/enunciado.pdf` | o que o trabalho pede | OBRIGATÓRIO | requisitos, prazo, critérios, formato de entrega | — | professor, disciplina, data |
-| (exemplo) `imagens/01-menu.png` + `html/01-menu.html` | como o menu se mexe | inspiração | o gesto, o ritmo | a moldura, o logo, o texto | link do pin e do autor |
+| `html/code(2).html` | réplica do Gemini que mistura as capturas: "meio que como eu quero o site" | inspiração | paleta, fontes pixeladas, botões 3D de bloco, títulos em pixel, clima escuro | logo e marca do Minecraft, loja, marketplace, preços, cupom, trailers, a casca navbar + hero + cards | Gemini, Gabriel, 2026-12-16 |
+| `imagens/Captura de tela 2026-12-16 111835.png`, `112109.png`, `112120.png` | site oficial do Minecraft: topo, cards de jogos, faixa do marketplace e trailers | inspiração | clima, botão verde, títulos pixelados | logo, marca, imagens oficiais, estrutura de loja | minecraft.net, capturas do Gabriel, 2026-12-16 |
+| `imagens/Captura de tela 2026-12-16 112259.png` | galeria de pixel art (Pinterest) | inspiração | paleta creme e escura, títulos em pixel | as imagens dos artistas, o texto | Pinterest, captura do Gabriel, 2026-12-16 |
 
-Apague as linhas de exemplo quando puser as suas.
 
 ## docx, pptx e PDF
 

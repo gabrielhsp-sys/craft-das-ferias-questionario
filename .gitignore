@@ -1,0 +1,19 @@
+
+# iniciar (D-256)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+.claude/settings.local.json
+node_modules/
+dist/
+build/
+.next/
+.DS_Store
+
+# refs/: material de professor e de terceiro fica fora do Git; só o REFS.md entra (D-263)
+refs/*
+!refs/REFS.md

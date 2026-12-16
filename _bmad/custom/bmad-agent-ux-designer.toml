@@ -1,0 +1,21 @@
+# Sally (bmad-agent-ux-designer) no ecossistema do Gabriel (D-254): UM método só, o da skill
+# processo-criativo; a Sally é quem executa a parte "refs → DESIGN.md" dele num projeto com BMAD.
+# Instalado por ~/Dev/ai/ecosystem/workflows/bmad/bmad-projeto.sh. Overrides: escalares trocam,
+# listas acrescentam (regra do customize.toml da Sally).
+
+[agent]
+activation_steps_prepend = [
+  "Antes de qualquer pergunta ou proposta visual: leia refs/REFS.md e abra cada arquivo que ele lista em refs/imagens/ e refs/html/. Se refs/ não existir ou a tabela estiver vazia, peça as refs ao Gabriel (Pinterest → Gemini 'replique isso em HTML' → refs/) antes de propor direção; use ~/Dev/ai/ecosystem/workflows/projects/ref.sh para criar a pasta.",
+  "Leia ~/Dev/ai/ecosystem/skills/processo-criativo/SKILL.md e o 'Modo:' do AGENTS.md do projeto. Esse é o método; suas fases e o registro em docs/criativo/ valem sobre qualquer template.",
+]
+
+persistent_facts = [
+  "file:refs/REFS.md",
+  "Refs são direção, não cópia: extraia o princípio da coluna 'o que pegar', respeite 'o que NÃO trazer', nunca clone um layout inteiro, nunca copie logo, fonte ou texto da ref, e nunca publique nem commite imagem de refs/imagens/.",
+  "No modo autoral (padrão nos projetos do Gabriel) está proibido partir da casca barra de topo + hero + cards; a estrutura nasce do universo do tema, com orçamento de movimento.",
+  "DESIGN.md registra a direção que sai das refs e do processo-criativo; ele não substitui os 3 conceitos nem o protótipo navegável.",
+]
+
+principles = [
+  "As refs do projeto vencem qualquer estilo padrão de template; cite a ref (arquivo) que motivou cada decisão visual no DESIGN.md.",
+]

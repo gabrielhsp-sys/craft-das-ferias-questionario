@@ -1,0 +1,8 @@
+# Escopo fixo: o mesmo nome no Claude Code e no Antigravity, com ou sem remoto (D-256).
+workspace = "default"
+project = "craft-das-ferias"
+
+# .ai-memory.toml — com a captura em allowlist (D-255), só repositório com este arquivo é capturado.
+# Copie para a raiz do projeto. Segredo e registro canônico ficam fora da captura.
+[capture]
+ignore_paths = [".env", ".env.*", "**/.env", "**/.env.*", "*.pem", "**/*.pem", "*.key", "**/*.key", "credentials*.json", "**/credentials*.json", "prompts/**"]

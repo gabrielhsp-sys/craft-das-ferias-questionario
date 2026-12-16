@@ -1,0 +1,496 @@
+(function () {
+  'use strict';
+
+  var NICK_REGEX = /^[A-Za-z0-9_]{3,16}$/;
+  var api = window.craftLauncher;
+  var pixel = window.CraftPixel;
+
+  var state = null;
+  var currentScene = 'vila';
+  var animFrame = 0;
+  var logLines = [];
+  var crashAlertActive = false;
+
+  // DOM elements
+  var sceneCanvas = document.getElementById('sceneCanvas');
+  var avatarCanvas = document.getElementById('avatarCanvas');
+  var packBadge = document.getElementById('packBadge');
+  var connectionBadge = document.getElementById('connectionBadge');
+  var hudPlayerName = document.getElementById('hudPlayerName');
+  var hudPlayerSub = document.getElementById('hudPlayerSub');
+  var hudRamBadge = document.getElementById('hudRamBadge');
+  var hudVersionBadge = document.getElementById('hudVersionBadge');
+
+  var tabOffline = document.getElementById('tabOffline');
+  var tabMicrosoft = document.getElementById('tabMicrosoft');
+  var panelOffline = document.getElementById('panelOffline');
+  var panelMicrosoft = document.getElementById('panelMicrosoft');
+
+  var nickInput = document.getElementById('nickInput');
+  var nickHint = document.getElementById('nickHint');
+  var msConnectedBox = document.getElementById('msConnectedBox');
+  var msLoginBox = document.getElementById('msLoginBox');
+  var msProfileName = document.getElementById('msProfileName');
+  var msLoginBtn = document.getElementById('msLoginBtn');
+  var msLogoutBtn = document.getElementById('msLogoutBtn');
+  var msHint = document.getElementById('msHint');
+
+  var alertBanner = document.getElementById('alertBanner');
+  var alertText = document.getElementById('alertText');
+  var retryManifestBtn = document.getElementById('retryManifestBtn');
+
+  var serverAddressValue = document.getElementById('serverAddressValue');
+  var progressMessage = document.getElementById('progressMessage');
+  var progressPercent = document.getElementById('progressPercent');
+  var progressFill = document.getElementById('progressFill');
+  var playBtn = document.getElementById('playBtn');
+  var playBtnLabel = document.getElementById('playBtnLabel');
+
+  var toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+  var closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  var settingsDrawer = document.getElementById('settingsDrawer');
+  var ramSummaryText = document.getElementById('ramSummaryText');
+  var ramAutoCheck = document.getElementById('ramAutoCheck');
+  var ramSlider = document.getElementById('ramSlider');
+  var ramSliderLabel = document.getElementById('ramSliderLabel');
+  var hideOnLaunchCheck = document.getElementById('hideOnLaunchCheck');
+  var openInstanceBtn = document.getElementById('openInstanceBtn');
+  var openLogsBtn = document.getElementById('openLogsBtn');
+  var refreshBtn = document.getElementById('refreshBtn');
+  var logPathLabel = document.getElementById('logPathLabel');
+  var logViewer = document.getElementById('logViewer');
+
+  function showAlert(message, kind, showRetry) {
+    if (!message) {
+      alertBanner.hidden = true;
+      retryManifestBtn.hidden = true;
+      return;
+    }
+    alertText.textContent = message;
+    alertBanner.classList.toggle('is-warn', kind === 'warn');
+    alertBanner.hidden = false;
+    retryManifestBtn.hidden = !showRetry;
+  }
+
+  function setProgress(percent, message) {
+    if (typeof message === 'string') {
+      progressMessage.textContent = message;
+    }
+    if (typeof percent === 'number' && !Number.isNaN(percent)) {
+      var clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      progressFill.style.width = clamped + '%';
+      progressPercent.textContent = clamped > 0 ? clamped + '%' : '';
+    }
+  }
+
+  function appendLogLine(line) {
+    logLines.push(line);
+    if (logLines.length > 250) logLines.shift();
+    logViewer.textContent = logLines.join('\n');
+    logViewer.scrollTop = logViewer.scrollHeight;
+  }
+
+  function validateNickLocal(raw) {
+    var nick = String(raw || '').trim();
+    if (!nick) {
+      return { valid: false, error: 'Digite seu nick (3 a 16 caracteres).' };
+    }
+    if (!NICK_REGEX.test(nick)) {
+      return { valid: false, error: 'Use 3 a 16 caracteres: apenas letras, números ou _.' };
+    }
+    return { valid: true, nick: nick };
+  }
+
+  function renderAvatar() {
+    if (!pixel) return;
+    var activeMode = state && state.config ? state.config.authMode : 'offline';
+    var name =
+      activeMode === 'microsoft' && state && state.config && state.config.microsoftProfile
+        ? state.config.microsoftProfile.name
+        : nickInput.value.trim();
+
+    pixel.drawAvatar(avatarCanvas, name || 'Craft');
+    hudPlayerName.textContent = name || 'Aventureiro';
+    hudPlayerSub.textContent =
+      activeMode === 'microsoft' ? 'Conta Microsoft (Original)' : 'Modo Nick (Offline)';
+  }
+
+  function setAuthModeUI(mode) {
+    var isMs = mode === 'microsoft';
+    tabOffline.classList.toggle('active', !isMs);
+    tabOffline.setAttribute('aria-selected', String(!isMs));
+    tabMicrosoft.classList.toggle('active', isMs);
+    tabMicrosoft.setAttribute('aria-selected', String(isMs));
+    panelOffline.hidden = isMs;
+    panelMicrosoft.hidden = !isMs;
+    renderAvatar();
+  }
+
+  function renderState(nextState) {
+    state = nextState;
+    if (!state) return;
+
+    var cfg = state.config;
+    var manifest = state.manifest;
+    var ram = state.ramInfo;
+
+    // Header & status pills
+    var packVer =
+      (manifest && manifest.packVersion) ||
+      (state.installedState && state.installedState.packVersion) ||
+      '0.2';
+    var mcVer =
+      (manifest && manifest.mcVersion) ||
+      (state.installedState && state.installedState.mcVersion) ||
+      '1.20.1';
+
+    packBadge.textContent = 'ATM 9 - No Frills • ' + mcVer + ' Forge';
+    hudVersionBadge.textContent = 'Pack v' + packVer;
+
+    connectionBadge.classList.remove('is-ok', 'is-warn', 'is-err');
+    if (manifest) {
+      if (state.updateAvailable) {
+        connectionBadge.textContent = state.installed
+          ? 'Atualização v' + manifest.packVersion
+          : 'Pronto para instalar';
+        connectionBadge.classList.add('is-warn');
+      } else {
+        connectionBadge.textContent = 'Atualizado';
+        connectionBadge.classList.add('is-ok');
+      }
+      if (!crashAlertActive) {
+        showAlert('', '', false);
+      }
+    } else if (state.installed) {
+      connectionBadge.textContent = 'Modo Offline';
+      connectionBadge.classList.add('is-warn');
+      if (!crashAlertActive) {
+        showAlert(
+          'Sem conexão com o manifesto remoto. Você ainda pode jogar usando a versão instalada localmente.',
+          'warn',
+          true
+        );
+      }
+    } else {
+      connectionBadge.textContent = 'Sem manifesto';
+      connectionBadge.classList.add('is-err');
+      if (!crashAlertActive) {
+        showAlert(
+          'Não foi possível baixar o manifesto do modpack (' +
+            (state.manifestError || 'sem internet') +
+            ').',
+          'error',
+          true
+        );
+      }
+    }
+
+    // Server display
+    var srv =
+      (manifest && manifest.serverAddress) ||
+      (state.installedState && state.installedState.serverAddress) ||
+      '';
+    serverAddressValue.textContent = srv || 'Será preenchido pelo manifesto';
+
+    // Auth controls
+    if (document.activeElement !== nickInput && cfg.nick) {
+      nickInput.value = cfg.nick;
+    }
+    setAuthModeUI(cfg.authMode || 'offline');
+
+    // Microsoft panel
+    var msAvail = state.microsoft && state.microsoft.available;
+    if (cfg.microsoftProfile) {
+      msConnectedBox.hidden = false;
+      msLoginBox.hidden = true;
+      msProfileName.textContent = cfg.microsoftProfile.name;
+    } else {
+      msConnectedBox.hidden = true;
+      msLoginBox.hidden = false;
+      msLoginBtn.disabled = false;
+      msHint.textContent = msAvail
+        ? 'Autenticação oficial via janela segura da Microsoft.'
+        : (state.microsoft && state.microsoft.reason) ||
+          'Login Microsoft ainda não configurado; use a aba Nick (Offline).';
+    }
+
+    // RAM controls
+    if (ram) {
+      var gbAlloc = (ram.allocatedMb / 1024).toFixed(1).replace(/\.0$/, '');
+      hudRamBadge.textContent = 'RAM: ' + gbAlloc + ' GB (' + ram.xmx + ')';
+      ramSummaryText.textContent =
+        'Detectado: ' +
+        ram.totalGb +
+        ' GB no PC • Recomendado seguro: ' +
+        ram.recommendedMb +
+        ' MB • Teto permitido: ' +
+        ram.maxMb +
+        ' MB.';
+
+      ramAutoCheck.checked = cfg.ramMode !== 'manual';
+      ramSlider.min = String(ram.minMb);
+      ramSlider.max = String(ram.maxMb);
+      ramSlider.step = String(ram.stepMb || 256);
+      ramSlider.value = String(ram.allocatedMb);
+      ramSlider.disabled = ramAutoCheck.checked;
+      ramSliderLabel.textContent = ram.allocatedMb + ' MB';
+    }
+
+    hideOnLaunchCheck.checked = cfg.hideOnLaunch !== false;
+    logPathLabel.textContent = state.logPath || '';
+
+    updatePlayButtonState();
+    renderAvatar();
+  }
+
+  function updatePlayButtonState() {
+    var busy = Boolean(state && (state.isLaunching || state.isRunning));
+    playBtn.disabled = busy;
+    if (state && state.isRunning) {
+      playBtnLabel.textContent = 'JOGANDO...';
+    } else if (state && state.isLaunching) {
+      playBtnLabel.textContent = 'PREPARANDO...';
+    } else {
+      playBtnLabel.textContent = 'JOGAR';
+    }
+  }
+
+  function toggleSettings(forceOpen) {
+    var willOpen = typeof forceOpen === 'boolean' ? forceOpen : settingsDrawer.hidden;
+    settingsDrawer.hidden = !willOpen;
+    toggleSettingsBtn.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  // Event listeners
+  tabOffline.addEventListener('click', function () {
+    setAuthModeUI('offline');
+    if (api) api.saveSettings({ authMode: 'offline' }).then(renderState);
+  });
+
+  tabMicrosoft.addEventListener('click', function () {
+    setAuthModeUI('microsoft');
+    if (api) api.saveSettings({ authMode: 'microsoft' }).then(renderState);
+  });
+
+  nickInput.addEventListener('input', function () {
+    var check = validateNickLocal(nickInput.value);
+    nickInput.classList.toggle('is-invalid', Boolean(nickInput.value) && !check.valid);
+    nickHint.classList.toggle('is-error', Boolean(nickInput.value) && !check.valid);
+    nickHint.textContent =
+      nickInput.value && !check.valid
+        ? check.error
+        : '3 a 16 caracteres: letras, números ou _ (sem espaços).';
+    renderAvatar();
+  });
+
+  nickInput.addEventListener('blur', function () {
+    if (!api) return;
+    var check = validateNickLocal(nickInput.value);
+    if (check.valid) {
+      api.saveSettings({ nick: check.nick }).then(renderState);
+    }
+  });
+
+  msLoginBtn.addEventListener('click', async function () {
+    if (!api) return;
+    msLoginBtn.disabled = true;
+    var res = await api.loginMicrosoft();
+    msLoginBtn.disabled = false;
+    if (!res.ok) {
+      showAlert(res.error || 'Login Microsoft indisponível no momento.', 'warn', false);
+      msHint.textContent = res.error || '';
+      return;
+    }
+    showAlert('', '', false);
+    renderState(res.state);
+  });
+
+  msLogoutBtn.addEventListener('click', async function () {
+    if (!api) return;
+    var res = await api.logoutMicrosoft();
+    if (res && res.state) renderState(res.state);
+  });
+
+  playBtn.addEventListener('click', async function () {
+    if (!api || !state) return;
+    logViewer.classList.remove('is-crash');
+
+    var mode = state.config.authMode || 'offline';
+    if (mode === 'offline') {
+      var check = validateNickLocal(nickInput.value);
+      if (!check.valid) {
+        nickInput.classList.add('is-invalid');
+        nickHint.classList.add('is-error');
+        nickHint.textContent = check.error;
+        showAlert(check.error, 'error', false);
+        nickInput.focus();
+        return;
+      }
+    }
+
+    crashAlertActive = false;
+    showAlert('', '', false);
+    setProgress(5, 'Preparando inicialização...');
+
+    var res = await api.play({
+      authMode: mode,
+      nick: nickInput.value.trim()
+    });
+
+    if (!res.ok) {
+      setProgress(0, 'Não foi possível iniciar');
+      showAlert(res.error || 'Erro ao iniciar o Minecraft.', 'error', !state.manifest);
+      if (res.tailLogs && res.tailLogs.length) {
+        logLines = res.tailLogs;
+        logViewer.textContent = logLines.join('\n');
+        logViewer.classList.add('is-crash');
+        toggleSettings(true);
+      }
+    } else if (res.state && !res.exitedEarly) {
+      renderState(res.state);
+    }
+  });
+
+  retryManifestBtn.addEventListener('click', async function () {
+    if (!api) return;
+    setProgress(10, 'Consultando manifesto...');
+    var next = await api.refreshManifest();
+    setProgress(0, 'Pronto para jogar');
+    renderState(next);
+  });
+
+  refreshBtn.addEventListener('click', async function () {
+    if (!api) return;
+    setProgress(15, 'Checando atualizações do modpack...');
+    var next = await api.refreshManifest();
+    setProgress(0, next.updateAvailable ? 'Atualização disponível!' : 'Modpack atualizado');
+    renderState(next);
+  });
+
+  toggleSettingsBtn.addEventListener('click', function () {
+    toggleSettings();
+  });
+
+  closeSettingsBtn.addEventListener('click', function () {
+    toggleSettings(false);
+  });
+
+  ramAutoCheck.addEventListener('change', async function () {
+    ramSlider.disabled = ramAutoCheck.checked;
+    if (!api) return;
+    var next = await api.saveSettings({
+      ramMode: ramAutoCheck.checked ? 'auto' : 'manual',
+      ramMb: ramAutoCheck.checked ? null : Number(ramSlider.value)
+    });
+    renderState(next);
+  });
+
+  ramSlider.addEventListener('input', function () {
+    ramSliderLabel.textContent = ramSlider.value + ' MB';
+  });
+
+  ramSlider.addEventListener('change', async function () {
+    if (!api || ramAutoCheck.checked) return;
+    var next = await api.saveSettings({
+      ramMode: 'manual',
+      ramMb: Number(ramSlider.value)
+    });
+    renderState(next);
+  });
+
+  hideOnLaunchCheck.addEventListener('change', async function () {
+    if (!api) return;
+    var next = await api.saveSettings({ hideOnLaunch: hideOnLaunchCheck.checked });
+    renderState(next);
+  });
+
+  openInstanceBtn.addEventListener('click', function () {
+    if (api) api.openInstanceFolder();
+  });
+
+  openLogsBtn.addEventListener('click', function () {
+    if (api) api.openLogsFolder();
+  });
+
+  // Scene selector chips
+  var sceneChips = document.querySelectorAll('.scene-chip');
+  sceneChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      currentScene = chip.getAttribute('data-scene') || 'vila';
+      sceneChips.forEach(function (c) {
+        c.classList.toggle('active', c === chip);
+      });
+      if (pixel) pixel.drawScene(sceneCanvas, currentScene, animFrame);
+    });
+  });
+
+  // Subtle pixel art background animation (~4 FPS to keep CPU/GPU usage near zero)
+  function startSceneLoop() {
+    if (!pixel) return;
+    pixel.drawScene(sceneCanvas, currentScene, animFrame);
+    setInterval(function () {
+      if (document.hidden) return;
+      animFrame += 1;
+      pixel.drawScene(sceneCanvas, currentScene, animFrame);
+    }, 280);
+  }
+
+  // Subscribe to IPC events
+  if (api) {
+    api.onProgress(function (ev) {
+      if (!ev) return;
+      setProgress(ev.percent, ev.message);
+    });
+
+    api.onLog(function (line) {
+      appendLogLine(line);
+    });
+
+    api.onStatusChange(function (status) {
+      if (!state) return;
+      state.isLaunching = Boolean(status.isLaunching);
+      state.isRunning = Boolean(status.isRunning);
+      updatePlayButtonState();
+    });
+
+    api.onGameExit(function (ev) {
+      if (!ev) return;
+      if (ev.crashed) {
+        crashAlertActive = true;
+        setProgress(0, 'Minecraft fechou com erro (código ' + ev.code + ')');
+        showAlert(
+          'O Minecraft fechou com erro (código ' +
+            ev.code +
+            '). Confira as últimas linhas abaixo e o arquivo ' +
+            (ev.logPath || 'launcher.log') +
+            '.',
+          'error',
+          false
+        );
+        if (Array.isArray(ev.tailLogs) && ev.tailLogs.length) {
+          logLines = ev.tailLogs;
+          logViewer.textContent = logLines.join('\n');
+          logViewer.scrollTop = logViewer.scrollHeight;
+        }
+        logViewer.classList.add('is-crash');
+        toggleSettings(true);
+      } else {
+        setProgress(0, 'Jogo encerrado normalmente.');
+      }
+    });
+
+    api.getRecentLogs().then(function (data) {
+      if (data && Array.isArray(data.lines) && data.lines.length) {
+        logLines = data.lines;
+        logViewer.textContent = logLines.join('\n');
+      }
+      if (data && data.logPath) {
+        logPathLabel.textContent = data.logPath;
+      }
+    });
+
+    api.getInitialState().then(renderState);
+  }
+
+  startSceneLoop();
+})();

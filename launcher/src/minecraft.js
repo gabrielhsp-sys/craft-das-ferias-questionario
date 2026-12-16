@@ -1,0 +1,331 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const AdmZip = require('adm-zip');
+const { downloadFile } = require('./config');
+const { getJvmArgs } = require('./core/ram');
+
+const FORGE_MAVEN_BASE = 'https://maven.minecraftforge.net/net/minecraftforge/forge';
+const MICROSOFT_REDIRECT = 'https://login.live.com/oauth20_desktop.srf';
+
+function resolveForgePlaceholder(arg, { libraryDirectory, classpathSeparator, versionName }) {
+  return String(arg)
+    .replace(/\$\{library_directory\}/g, libraryDirectory)
+    .replace(/\$\{classpath_separator\}/g, classpathSeparator)
+    .replace(/\$\{version_name\}/g, versionName);
+}
+
+function matchesRuleOs(rules, platform) {
+  if (!Array.isArray(rules) || rules.length === 0) return true;
+  const osName = platform === 'win32' ? 'windows' : platform === 'darwin' ? 'osx' : 'linux';
+  let allowed = false;
+  for (const rule of rules) {
+    const ruleOs = rule && rule.os && rule.os.name;
+    const osMatch = !ruleOs || ruleOs === osName;
+    if (osMatch) {
+      allowed = rule.action === 'allow';
+    }
+  }
+  return allowed;
+}
+
+/**
+ * Extracts and resolves Forge 1.20.1 JPMS `arguments.jvm` flags from `version.json`
+ * inside the Forge installer jar, because MCLC 3.18.2 ignores `arguments.jvm`.
+ */
+function extractForgeJvmArgs(forgeInstallerPath, instanceDir, platform = process.platform) {
+  if (!forgeInstallerPath || !fs.existsSync(forgeInstallerPath)) {
+    return [];
+  }
+
+  let versionJson;
+  try {
+    const zip = new AdmZip(forgeInstallerPath);
+    const raw = zip.readAsText('version.json');
+    if (!raw) return [];
+    versionJson = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+
+  const jvmEntries =
+    versionJson && versionJson.arguments && Array.isArray(versionJson.arguments.jvm)
+      ? versionJson.arguments.jvm
+      : [];
+
+  if (jvmEntries.length === 0) {
+    return [];
+  }
+
+  const replacements = {
+    libraryDirectory: path.resolve(instanceDir, 'libraries'),
+    classpathSeparator: platform === 'win32' ? ';' : ':',
+    versionName: String(versionJson.id || '')
+  };
+
+  const resolved = [];
+  for (const entry of jvmEntries) {
+    if (typeof entry === 'string') {
+      resolved.push(resolveForgePlaceholder(entry, replacements));
+    } else if (entry && typeof entry === 'object' && matchesRuleOs(entry.rules, platform)) {
+      const values = Array.isArray(entry.value) ? entry.value : [entry.value];
+      for (const v of values) {
+        if (typeof v === 'string') {
+          resolved.push(resolveForgePlaceholder(v, replacements));
+        }
+      }
+    }
+  }
+
+  return resolved;
+}
+
+/**
+ * MCLC caches `<instanceDir>/forge/<mcVersion>/version.json` keyed only by `mcVersion`.
+ * Removes the cached file when its `id` does not match the requested `forgeVersion`.
+ */
+function invalidateStaleForgeCache(instanceDir, mcVersion, forgeVersion) {
+  const cleanMc = String(mcVersion || '').trim();
+  const cleanForge = String(forgeVersion || '').trim();
+  if (!cleanMc || !cleanForge) {
+    return { invalidated: false };
+  }
+
+  const versionPath = path.join(instanceDir, 'forge', cleanMc, 'version.json');
+  if (!fs.existsSync(versionPath)) {
+    return { invalidated: false };
+  }
+
+  const pureForge = cleanForge.startsWith(`${cleanMc}-`)
+    ? cleanForge.slice(cleanMc.length + 1)
+    : cleanForge;
+
+  let cachedId = '';
+  try {
+    const parsed = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
+    cachedId = String((parsed && parsed.id) || '');
+  } catch {
+    fs.rmSync(versionPath, { force: true });
+    return { invalidated: true, previousId: null };
+  }
+
+  const expectedIds = new Set([
+    `${cleanMc}-forge-${pureForge}`,
+    `${cleanMc}-${pureForge}`
+  ]);
+
+  if (!expectedIds.has(cachedId) && !cachedId.endsWith(`-${pureForge}`)) {
+    fs.rmSync(versionPath, { force: true });
+    return { invalidated: true, previousId: cachedId };
+  }
+
+  return { invalidated: false, cachedId };
+}
+
+function buildForgeInstallerInfo(mcVersion, forgeVersion) {
+  const cleanMc = String(mcVersion || '1.20.1').trim();
+  const cleanForge = String(forgeVersion || '47.4.0').trim();
+  const fullVersion = cleanForge.startsWith(`${cleanMc}-`)
+    ? cleanForge
+    : `${cleanMc}-${cleanForge}`;
+  const filename = `forge-${fullVersion}-installer.jar`;
+  const url = `${FORGE_MAVEN_BASE}/${fullVersion}/${filename}`;
+  return { fullVersion, filename, url };
+}
+
+async function ensureForgeInstaller({
+  mcVersion,
+  forgeVersion,
+  cacheDir,
+  onProgress = () => {}
+}) {
+  const info = buildForgeInstallerInfo(mcVersion, forgeVersion);
+  const destPath = path.join(cacheDir, info.filename);
+
+  if (fs.existsSync(destPath)) {
+    const stat = fs.statSync(destPath);
+    if (stat.size > 1024) {
+      onProgress({ phase: 'forge', percent: 100, message: `Forge ${info.fullVersion} em cache.` });
+      return destPath;
+    }
+  }
+
+  onProgress({
+    phase: 'forge',
+    percent: 10,
+    message: `Baixando instalador Forge ${info.fullVersion}...`
+  });
+
+  await downloadFile(info.url, destPath, {
+    onProgress: ({ percent }) => {
+      onProgress({
+        phase: 'forge',
+        percent: Math.max(10, Math.min(99, percent)),
+        message: `Baixando Forge ${info.fullVersion} (${percent}%)...`
+      });
+    }
+  });
+
+  onProgress({ phase: 'forge', percent: 100, message: `Forge ${info.fullVersion} pronto.` });
+  return destPath;
+}
+
+async function authenticateMicrosoft({ azureClientId }) {
+  if (!azureClientId || !String(azureClientId).trim()) {
+    throw new Error('Client ID da Microsoft não configurado no manifesto.');
+  }
+
+  const { Auth } = require('msmc');
+  const authManager = new Auth({
+    client_id: String(azureClientId).trim(),
+    redirect: MICROSOFT_REDIRECT,
+    prompt: 'select_account'
+  });
+
+  const xboxManager = await authManager.launch('electron', {
+    width: 520,
+    height: 680,
+    resizable: true
+  });
+
+  const mcToken = await xboxManager.getMinecraft();
+  if (!mcToken || !mcToken.profile) {
+    throw new Error('Conta Microsoft autenticada, mas nenhum perfil de Minecraft Java foi encontrado.');
+  }
+
+  return {
+    mclcAuth: mcToken.mclc(true),
+    profile: {
+      id: mcToken.profile.id,
+      name: mcToken.profile.name
+    }
+  };
+}
+
+async function refreshMicrosoftAuth({ azureClientId, refreshToken }) {
+  if (!azureClientId || !refreshToken) {
+    throw new Error('Sessão Microsoft ausente para renovação.');
+  }
+
+  const { Auth } = require('msmc');
+  const authManager = new Auth({
+    client_id: String(azureClientId).trim(),
+    redirect: MICROSOFT_REDIRECT
+  });
+
+  const xboxManager = await authManager.refresh(refreshToken);
+  const mcToken = await xboxManager.getMinecraft();
+  return {
+    mclcAuth: mcToken.mclc(true),
+    profile: {
+      id: mcToken.profile.id,
+      name: mcToken.profile.name
+    }
+  };
+}
+
+async function launchMinecraft({
+  instanceDir,
+  javaPath,
+  forgeInstallerPath,
+  mcVersion,
+  forgeVersion,
+  auth,
+  ram,
+  onProgress = () => {},
+  onLog = () => {},
+  onClose = () => {}
+}) {
+  if (forgeVersion) {
+    const cacheCheck = invalidateStaleForgeCache(instanceDir, mcVersion, forgeVersion);
+    if (cacheCheck.invalidated) {
+      onLog(
+        `[Forge] Cache antigo de version.json (${cacheCheck.previousId || 'corrompido'}) removido para atualizar para ${forgeVersion}.`
+      );
+    }
+  }
+
+  const forgeJvmArgs = extractForgeJvmArgs(forgeInstallerPath, instanceDir);
+
+  const { Client } = require('minecraft-launcher-core');
+  const launcher = new Client();
+
+  let lastDebugError = '';
+
+  launcher.on('debug', (line) => {
+    const text = String(line || '').trim();
+    if (text) {
+      onLog(`[MCLC] ${text}`);
+      if (text.includes('Failed to start') || text.includes("Couldn't start")) {
+        lastDebugError = text;
+      }
+    }
+  });
+
+  launcher.on('data', (line) => {
+    const text = String(line || '').trimEnd();
+    if (text) {
+      onLog(text);
+    }
+  });
+
+  launcher.on('progress', (e) => {
+    const total = Number(e.total) || 1;
+    const task = Number(e.task) || 0;
+    const percent = Math.min(100, Math.max(0, Math.round((task / total) * 100)));
+    onProgress({
+      phase: 'minecraft',
+      percent,
+      message: `Preparando ${e.type || 'arquivos'} (${percent}%)...`
+    });
+  });
+
+  launcher.on('close', (code) => {
+    onClose(typeof code === 'number' ? code : 1);
+  });
+
+  const opts = {
+    authorization: auth,
+    root: instanceDir,
+    version: {
+      number: mcVersion,
+      type: 'release'
+    },
+    forge: forgeInstallerPath,
+    javaPath,
+    memory: {
+      max: ram.xmx,
+      min: ram.xms
+    },
+    customArgs: [...getJvmArgs(), ...forgeJvmArgs],
+    overrides: {
+      detached: false,
+      url: {
+        mavenForge: 'https://maven.minecraftforge.net/'
+      }
+    }
+  };
+
+  onProgress({ phase: 'minecraft', percent: 15, message: 'Iniciando Minecraft Forge 1.20.1...' });
+
+  const childProcess = await launcher.launch(opts);
+  if (!childProcess) {
+    throw new Error(
+      lastDebugError || 'Não foi possível iniciar o processo do Minecraft (MCLC retornou nulo).'
+    );
+  }
+
+  return childProcess;
+}
+
+module.exports = {
+  FORGE_MAVEN_BASE,
+  buildForgeInstallerInfo,
+  extractForgeJvmArgs,
+  invalidateStaleForgeCache,
+  ensureForgeInstaller,
+  authenticateMicrosoft,
+  refreshMicrosoftAuth,
+  launchMinecraft
+};

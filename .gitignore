@@ -13,6 +13,8 @@ dist/
 build/
 .next/
 .DS_Store
+launcher/out/
+modpack/out/
 
 # refs/: material de professor e de terceiro fica fora do Git; só o REFS.md entra (D-263)
 refs/*

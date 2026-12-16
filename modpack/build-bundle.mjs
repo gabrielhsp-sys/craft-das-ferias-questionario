@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { readExtras, resolveCachedJars, sha512File, DEFAULT_CACHE_DIR, EXTRAS_FILE } from './extras.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const require = createRequire(import.meta.url);
@@ -95,6 +97,9 @@ function hashFileSha256Sync(filePath) {
  * @param {string} [options.azureClientId='']
  * @param {string} [options.bundleUrl]
  * @param {boolean} [options.localUrl=false]
+ * @param {boolean} [options.extras=false]  inclui os mods de extras.json (do cache, sha512 conferido)
+ * @param {string} [options.extrasFile]
+ * @param {string} [options.extrasCacheDir]
  */
 export function buildBundle(options = {}) {
   const {
@@ -107,7 +112,10 @@ export function buildBundle(options = {}) {
     serverAddress = '',
     azureClientId = '',
     bundleUrl,
-    localUrl = false
+    localUrl = false,
+    extras = false,
+    extrasFile = EXTRAS_FILE,
+    extrasCacheDir = DEFAULT_CACHE_DIR
   } = options;
 
   if (!sourceDir || typeof sourceDir !== 'string') {
@@ -139,6 +147,27 @@ export function buildBundle(options = {}) {
     throw new Error(
       `A pasta de origem (${resolvedSource}) não contém nenhum diretório gerenciado (${INCLUDED_SOURCE_DIRS.join(', ')}).`
     );
+  }
+
+  // Mods extras (Modrinth, travados em extras.json) entram em mods/ ao lado dos do pack.
+  let extrasCount = 0;
+  if (extras) {
+    const existing = new Map();
+    for (const rel of fileMap.keys()) {
+      if (rel.startsWith('mods/')) existing.set(rel.slice(5).toLowerCase(), rel);
+    }
+    for (const { mod, jar } of resolveCachedJars(readExtras(extrasFile), extrasCacheDir)) {
+      const sameName = existing.get(mod.filename.toLowerCase());
+      if (sameName) {
+        // Mesmo arquivo já na origem: aceita só se for byte a byte o travado.
+        if (sha512File(fileMap.get(sameName)) !== mod.sha512) {
+          throw new Error(`Extra ${mod.filename} já existe em mods/ da origem com outro conteúdo.`);
+        }
+        fileMap.delete(sameName);
+      }
+      fileMap.set(`mods/${mod.filename}`, jar);
+      extrasCount += 1;
+    }
   }
 
   // Overlay overrides directory (options.txt, config tweaks, etc.)
@@ -196,7 +225,8 @@ export function buildBundle(options = {}) {
     bundlePath,
     manifestPath,
     manifest,
-    fileCount: sortedPaths.length
+    fileCount: sortedPaths.length,
+    extrasCount
   };
 }
 
@@ -208,6 +238,8 @@ function parseCliArgs(argv) {
       args.help = true;
     } else if (token === '--local-url') {
       args.localUrl = true;
+    } else if (token === '--extras') {
+      args.extras = true;
     } else if (token.startsWith('--')) {
       const key = token.slice(2);
       const val = argv[i + 1];
@@ -236,6 +268,7 @@ Opções:
   --azure-client-id <id>   Client ID Azure (deixe vazio para modo Nick no dia 1)
   --bundle-url <url>       URL pública customizada para o .zip no manifest.json
   --local-url              Grava bundleUrl como file:// apontando para o .zip gerado (para teste local)
+  --extras                 Inclui os mods de modpack/extras.json (rode antes: node modpack/extras.mjs fetch)
 `);
 }
 
@@ -257,12 +290,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
       serverAddress: cli['server-address'] || '',
       azureClientId: cli['azure-client-id'] || '',
       bundleUrl: cli['bundle-url'],
-      localUrl: Boolean(cli.localUrl)
+      localUrl: Boolean(cli.localUrl),
+      extras: Boolean(cli.extras)
     });
 
     console.log(`Bundle gerado: ${result.bundlePath}`);
     console.log(`Manifesto:     ${result.manifestPath}`);
-    console.log(`Arquivos:      ${result.fileCount}`);
+    console.log(`Arquivos:      ${result.fileCount} (extras: ${result.extrasCount})`);
     console.log(`Tamanho:       ${result.manifest.bundleSize} bytes`);
     console.log(`SHA-256:       ${result.manifest.bundleSha256}`);
   } catch (err) {

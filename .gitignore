@@ -19,3 +19,4 @@ modpack/out/
 # refs/: material de professor e de terceiro fica fora do Git; só o REFS.md entra (D-263)
 refs/*
 !refs/REFS.md
+modpack/cache/

@@ -461,15 +461,46 @@
     });
   });
 
-  // Gentle pixel art animation (~1.6 FPS) that pauses during modal, launch, or background state
+  // Cena de fundo a ~30 FPS com tempo contínuo: o canvas é 320x180, então redesenhar
+  // custa pouco; o limite de 30 FPS e as pausas deixam a GPU livre para o jogo.
+  var SCENE_FRAME_MS = 160; // duração de 1 "frame" da cena (piscadas e passos)
+  var SCENE_MIN_DELTA_MS = 1000 / 30;
+  var reduceMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scenePaused() {
+    return (
+      document.hidden ||
+      !settingsDrawer.hidden ||
+      Boolean(state && (state.isLaunching || state.isRunning))
+    );
+  }
+
   function startSceneLoop() {
     if (!pixel) return;
     pixel.drawScene(sceneCanvas, currentScene, animFrame);
-    setInterval(function () {
-      if (document.hidden || !settingsDrawer.hidden || (state && state.isLaunching)) return;
-      animFrame += 1;
+    if (reduceMotion || typeof window.requestAnimationFrame !== 'function') return;
+
+    var lastTs = null;
+    function tick(ts) {
+      window.requestAnimationFrame(tick);
+      if (scenePaused()) {
+        // Ao voltar, a cena continua de onde parou em vez de pular.
+        lastTs = null;
+        return;
+      }
+      if (lastTs === null) {
+        lastTs = ts;
+        return;
+      }
+      var delta = ts - lastTs;
+      if (delta < SCENE_MIN_DELTA_MS) return;
+      lastTs = ts;
+      animFrame += Math.min(delta, 250) / SCENE_FRAME_MS;
       pixel.drawScene(sceneCanvas, currentScene, animFrame);
-    }, 600);
+    }
+    window.requestAnimationFrame(tick);
   }
 
   // Subscribe to IPC events

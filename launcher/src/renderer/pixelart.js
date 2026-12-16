@@ -514,7 +514,9 @@
   function drawScene(canvas, scene, frame) {
     var ctx = ctxOf(canvas);
     if (!ctx) return;
+    // frame é contínuo (pode ser fracionado): movimento suave usa frame, piscadas usam fi.
     frame = frame || 0;
+    var fi = Math.floor(frame);
     var w = canvas.width, h = canvas.height;
     var p = function (x, y, rw, rh, c) { px(ctx, x, y, rw, rh, c); };
     ctx.clearRect(0, 0, w, h);
@@ -542,13 +544,13 @@
       // tochas
       [0.18, 0.42].forEach(function (tx, i) {
         p(w * tx, h * 0.44, w * 0.012, h * 0.12, "#7a4f24");
-        p(w * tx - w * 0.004, h * 0.4, w * 0.02, h * 0.05, (frame + i * 3) % 6 < 3 ? "#ffd166" : "#ff9914");
+        p(w * tx - w * 0.004, h * 0.4, w * 0.02, h * 0.05, (fi + i * 3) % 6 < 3 ? "#ffd166" : "#ff9914");
       });
       // personagem com picareta
       p(w * 0.28, h * 0.5, w * 0.04, h * 0.07, "#d69d72");
       p(w * 0.28, h * 0.57, w * 0.04, h * 0.07, "#22a6b3");
       p(w * 0.28, h * 0.64, w * 0.04, h * 0.05, "#2d4691");
-      p(w * 0.33, h * 0.5 + (frame % 8 < 4 ? 0 : 2), w * 0.04, h * 0.015, "#9fe6ff");
+      p(w * 0.33, h * 0.5 + (fi % 8 < 4 ? 0 : 2), w * 0.04, h * 0.015, "#9fe6ff");
       // gotas caindo
       for (var g = 0; g < 10; g++) {
         p((g * 31) % w, ((g * 17 + frame * 2) % (h * 0.68)), 1, 3, "rgba(159, 230, 255, 0.45)");
@@ -593,7 +595,7 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
     // estrelas aparecendo
-    for (var st = 0; st < 24; st++) p((st * 47) % w, (st * 13) % (h * 0.3), 1, 1, (st + Math.floor(frame / 6)) % 5 ? "#fff5cc" : "#f5c742");
+    for (var st = 0; st < 24; st++) p((st * 47) % w, (st * 13) % (h * 0.3), 1, 1, (st + Math.floor(fi / 6)) % 5 ? "#fff5cc" : "#f5c742");
     // sol se pondo
     p(w * 0.64, h * 0.42, w * 0.1, w * 0.1, "#ffb347");
     p(w * 0.655, h * 0.45, w * 0.07, w * 0.07, "#ffe066");
@@ -610,7 +612,7 @@
     p(w * 0.04, h * 0.4, w * 0.22, h * 0.07, "#6e3b2a");
     p(w * 0.08, h * 0.34, w * 0.14, h * 0.07, "#7d4532");
     p(w * 0.13, h * 0.56, w * 0.04, h * 0.12, "#4f3320");
-    p(w * 0.08, h * 0.5, w * 0.035, h * 0.05, frame % 20 < 18 ? "#ffd166" : "#ffb347");
+    p(w * 0.08, h * 0.5, w * 0.035, h * 0.05, fi % 20 < 18 ? "#ffd166" : "#ffb347");
     // árvores
     [[0.3, 0.38], [0.86, 0.34], [0.94, 0.42]].forEach(function (t) {
       p(w * t[0] + w * 0.025, h * t[1] + h * 0.14, w * 0.025, h * 0.16, "#4f3320");
@@ -620,7 +622,7 @@
     // fogueira com faíscas
     var cx = w * 0.52, cy = h * 0.66;
     p(cx - w * 0.03, cy, w * 0.07, h * 0.025, "#4f3320");
-    var flick = frame % 4;
+    var flick = fi % 4;
     p(cx - w * 0.015, cy - h * 0.06, w * 0.04, h * 0.06, "#ff7b24");
     p(cx - w * 0.005, cy - h * (0.09 + flick * 0.005), w * 0.02, h * 0.05, "#ffd166");
     for (var f = 0; f < 8; f++) {
@@ -630,7 +632,7 @@
     }
     // amigos em volta
     [[0.4, "#c83e3e", "#2d4691"], [0.6, "#3a86c8", "#3a3a3a"], [0.68, "#f5c742", "#2d4691"]].forEach(function (pl, i) {
-      var bob = (Math.floor(frame / 4) + i) % 2;
+      var bob = (Math.floor(fi / 4) + i) % 2;
       p(w * pl[0], h * 0.5 - bob, w * 0.03, h * 0.055, "#d69d72");
       p(w * pl[0], h * 0.555 - bob, w * 0.03, h * 0.07, pl[1]);
       p(w * pl[0], h * 0.625, w * 0.03, h * 0.055, pl[2]);
@@ -639,7 +641,7 @@
     for (var v = 0; v < 12; v++) {
       var vx = (v * 41 + Math.sin((frame + v * 7) * 0.08) * 6) % w;
       var vy = h * 0.35 + ((v * 23 + Math.cos((frame + v) * 0.1) * 4) % (h * 0.3));
-      if ((frame + v * 3) % 12 < 9) p(vx, vy, 1.5, 1.5, "#f6f0a6");
+      if ((fi + v * 3) % 12 < 9) p(vx, vy, 1.5, 1.5, "#f6f0a6");
     }
   }
 

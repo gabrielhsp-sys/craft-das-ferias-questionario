@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=VT323&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -36,6 +36,10 @@
     <section class="hero-stage">
       <canvas id="sceneCanvas" class="hero-bg-canvas pixel-art" width="320" height="180" aria-hidden="true"></canvas>
       <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="ambient-sparks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
 
       <div class="stage-top">
         <div class="rpg-hud-widget ornate-frame">
@@ -43,12 +47,14 @@
             <canvas id="avatarCanvas" class="pixel-art" width="48" height="48" aria-label="Avatar do jogador"></canvas>
           </div>
           <div class="hud-info">
-            <div class="hud-name" id="hudPlayerName">Aventureiro</div>
-            <div class="hud-sub" id="hudPlayerSub">Modo Nick (Offline)</div>
-            <div class="hud-meta-row">
-              <span id="hudRamBadge">RAM: calculando...</span>
-              <span id="hudVersionBadge">v0.2</span>
+            <div class="hud-name-row">
+              <div class="hud-name" id="hudPlayerName">Aventureiro</div>
+              <span class="hud-version-tag" id="hudVersionBadge">v0.2.0</span>
             </div>
+            <div class="hud-sub" id="hudPlayerSub">Modo Nick (Offline)</div>
+            <button type="button" class="hud-ram-btn" id="hudRamBadge" title="Ajustar memória RAM">
+              RAM: calculando...
+            </button>
           </div>
         </div>
 
@@ -131,7 +137,7 @@
         <div class="play-card ornate-frame">
           <div class="server-line">
             <span class="server-label">Servidor</span>
-            <span class="server-value" id="serverAddressValue">Pré-configurado no modpack</span>
+            <span class="server-value" id="serverAddressValue">Singleplayer pronto (IP pendente)</span>
           </div>
 
           <div class="progress-wrap">
@@ -152,54 +158,56 @@
       </div>
     </section>
 
-    <section class="settings-drawer ornate-frame" id="settingsDrawer" hidden>
-      <div class="drawer-header">
-        <h2>Ajustes de RAM &amp; Logs</h2>
-        <button type="button" class="btn-pill-outline is-small" id="closeSettingsBtn">Fechar</button>
-      </div>
-
-      <div class="drawer-grid">
-        <div class="drawer-block">
-          <h3>Memória (RAM)</h3>
-          <p class="drawer-help" id="ramSummaryText">Detectando memória do computador...</p>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="ramAutoCheck" checked />
-            <span>Automático seguro (recomendado)</span>
-          </label>
-
-          <div class="slider-row" id="ramSliderWrap">
-            <input type="range" id="ramSlider" min="4096" max="8192" step="256" value="5632" />
-            <span class="slider-value" id="ramSliderLabel">5632 MB</span>
-          </div>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="hideOnLaunchCheck" checked />
-            <span>Ocultar launcher ao abrir o jogo (economiza RAM)</span>
-          </label>
-
-          <div class="drawer-actions">
-            <button type="button" class="btn-pill-outline is-small" id="openInstanceBtn">
-              Pasta da instância
-            </button>
-            <button type="button" class="btn-pill-outline is-small" id="openLogsBtn">
-              Pasta de logs
-            </button>
-            <button type="button" class="btn-pill-outline is-small" id="refreshBtn">
-              Checar atualização
-            </button>
-          </div>
+    <div class="modal-backdrop" id="settingsDrawer" hidden>
+      <section class="settings-modal ornate-frame" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="drawer-header">
+          <h2 id="settingsTitle">Ajustes de RAM &amp; Logs</h2>
+          <button type="button" class="btn-pill-outline is-small" id="closeSettingsBtn">Fechar (Esc)</button>
         </div>
 
-        <div class="drawer-block log-block">
-          <div class="log-head">
-            <h3>Log do Launcher / Minecraft</h3>
-            <span class="log-path" id="logPathLabel"></span>
+        <div class="drawer-grid">
+          <div class="drawer-block">
+            <h3>Memória (RAM)</h3>
+            <p class="drawer-help" id="ramSummaryText">Detectando memória do computador...</p>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="ramAutoCheck" checked />
+              <span>Automático seguro (recomendado)</span>
+            </label>
+
+            <div class="slider-row" id="ramSliderWrap">
+              <input type="range" id="ramSlider" min="2048" max="16384" step="256" value="7168" />
+              <span class="slider-value" id="ramSliderLabel">7168 MB</span>
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="hideOnLaunchCheck" checked />
+              <span>Ocultar launcher ao abrir o jogo</span>
+            </label>
+
+            <div class="drawer-actions">
+              <button type="button" class="btn-pill-outline is-small" id="openInstanceBtn">
+                Pasta do jogo
+              </button>
+              <button type="button" class="btn-pill-outline is-small" id="openLogsBtn">
+                Pasta de logs
+              </button>
+              <button type="button" class="btn-pill-outline is-small" id="refreshBtn">
+                Checar atualização
+              </button>
+            </div>
           </div>
-          <pre class="log-viewer" id="logViewer">Aguardando eventos...</pre>
+
+          <div class="drawer-block log-block">
+            <div class="log-head">
+              <h3>Log do Launcher / Minecraft</h3>
+              <span class="log-path" id="logPathLabel"></span>
+            </div>
+            <pre class="log-viewer" id="logViewer">Aguardando eventos...</pre>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <script src="pixelart.js"></script>

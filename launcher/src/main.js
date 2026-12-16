@@ -35,9 +35,20 @@ const {
 } = require('./minecraft');
 
 const MAX_LOG_BUFFER = 250;
+const LOG_FLUSH_MS = 250;
+const PROGRESS_THROTTLE_MS = 100;
+
+// WSLg often fails GPU StagingBuffer SharedImage allocations and stalls software fallback.
+if (process.platform === 'linux' && process.env.WSL_DISTRO_NAME) {
+  app.disableHardwareAcceleration();
+}
 
 let mainWindow = null;
 let paths = null;
+let logStream = null;
+let pendingRendererLogs = [];
+let logFlushTimer = null;
+let lastProgressSentAt = 0;
 let currentManifest = null;
 let currentManifestError = null;
 let isLaunching = false;
@@ -66,6 +77,16 @@ function formatError(err, fallback = 'Erro desconhecido.') {
   return fallback;
 }
 
+function flushRendererLogs() {
+  logFlushTimer = null;
+  if (!pendingRendererLogs.length) return;
+  const batch = pendingRendererLogs;
+  pendingRendererLogs = [];
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+    mainWindow.webContents.send('launcher:log', batch);
+  }
+}
+
 function appendLog(line) {
   const stamped = `[${new Date().toISOString()}] ${line}`;
   recentLogs.push(stamped);
@@ -73,24 +94,31 @@ function appendLog(line) {
     recentLogs.shift();
   }
 
-  if (paths && paths.logFile) {
+  if (logStream) {
     try {
-      fs.mkdirSync(paths.logsDir, { recursive: true });
-      fs.appendFileSync(paths.logFile, `${stamped}\n`, 'utf8');
+      logStream.write(`${stamped}\n`);
     } catch {
       // Never crash the launcher because of a log write error
     }
   }
 
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('launcher:log', stamped);
+  pendingRendererLogs.push(stamped);
+  if (pendingRendererLogs.length > MAX_LOG_BUFFER) {
+    pendingRendererLogs = pendingRendererLogs.slice(-MAX_LOG_BUFFER);
+  }
+  if (!logFlushTimer) {
+    logFlushTimer = setTimeout(flushRendererLogs, LOG_FLUSH_MS);
   }
 }
 
 function sendToRenderer(channel, payload) {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(channel, payload);
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (channel === 'launcher:progress' && payload && payload.percent < 100) {
+    const now = Date.now();
+    if (now - lastProgressSentAt < PROGRESS_THROTTLE_MS) return;
+    lastProgressSentAt = now;
   }
+  mainWindow.webContents.send(channel, payload);
 }
 
 function resolveDevManifestPath() {
@@ -151,10 +179,10 @@ function buildStateSnapshot(userConfig) {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 980,
-    height: 670,
-    minWidth: 860,
-    minHeight: 590,
+    width: 1020,
+    height: 640,
+    minWidth: 880,
+    minHeight: 580,
     backgroundColor: '#131110',
     autoHideMenuBar: true,
     show: process.env.CRAFT_SMOKE_TEST !== '1',
@@ -517,6 +545,10 @@ function registerIpcHandlers() {
 app.whenReady().then(() => {
   paths = getPaths(app.getPath('userData'));
   fs.mkdirSync(paths.logsDir, { recursive: true });
+  logStream = fs.createWriteStream(paths.logFile, { flags: 'a', encoding: 'utf8' });
+  logStream.on('error', () => {
+    logStream = null;
+  });
   registerIpcHandlers();
   mainWindow = createWindow();
 
@@ -549,6 +581,21 @@ app.whenReady().then(() => {
       mainWindow = createWindow();
     }
   });
+});
+
+app.on('before-quit', () => {
+  if (logFlushTimer) {
+    clearTimeout(logFlushTimer);
+    logFlushTimer = null;
+  }
+  if (logStream) {
+    try {
+      logStream.end();
+    } catch {
+      // ignore
+    }
+    logStream = null;
+  }
 });
 
 app.on('window-all-closed', () => {

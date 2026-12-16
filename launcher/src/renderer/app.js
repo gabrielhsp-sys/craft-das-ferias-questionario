@@ -83,11 +83,25 @@
     }
   }
 
-  function appendLogLine(line) {
-    logLines.push(line);
-    if (logLines.length > 250) logLines.shift();
-    logViewer.textContent = logLines.join('\n');
+  function renderLogsIfOpen() {
+    if (settingsDrawer.hidden) return;
+    logViewer.textContent = logLines.length ? logLines.join('\n') : 'Aguardando eventos...';
     logViewer.scrollTop = logViewer.scrollHeight;
+  }
+
+  function appendLogLine(payload) {
+    if (Array.isArray(payload)) {
+      for (var i = 0; i < payload.length; i++) {
+        logLines.push(payload[i]);
+      }
+      if (logLines.length > 250) {
+        logLines = logLines.slice(-250);
+      }
+    } else if (typeof payload === 'string') {
+      logLines.push(payload);
+      if (logLines.length > 250) logLines.shift();
+    }
+    renderLogsIfOpen();
   }
 
   function validateNickLocal(raw) {
@@ -190,7 +204,7 @@
       (manifest && manifest.serverAddress) ||
       (state.installedState && state.installedState.serverAddress) ||
       '';
-    serverAddressValue.textContent = srv || 'Será preenchido pelo manifesto';
+    serverAddressValue.textContent = srv || 'Singleplayer pronto (IP pendente)';
 
     // Auth controls
     if (document.activeElement !== nickInput && cfg.nick) {
@@ -227,6 +241,7 @@
         ' MB' +
         (ram.aboveSafeLimit ? ' • Aviso: acima do teto seguro (' + safeCap + ' MB).' : '.');
 
+      ramSummaryText.classList.toggle('is-warn', Boolean(ram.aboveSafeLimit));
       ramAutoCheck.checked = cfg.ramMode !== 'manual';
       ramSlider.min = String(ram.minMb);
       ramSlider.max = String(ram.maxMb);
@@ -259,6 +274,9 @@
     var willOpen = typeof forceOpen === 'boolean' ? forceOpen : settingsDrawer.hidden;
     settingsDrawer.hidden = !willOpen;
     toggleSettingsBtn.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      renderLogsIfOpen();
+    }
   }
 
   // Event listeners
@@ -374,8 +392,24 @@
     toggleSettings();
   });
 
+  hudRamBadge.addEventListener('click', function () {
+    toggleSettings(true);
+  });
+
   closeSettingsBtn.addEventListener('click', function () {
     toggleSettings(false);
+  });
+
+  settingsDrawer.addEventListener('click', function (e) {
+    if (e.target === settingsDrawer) {
+      toggleSettings(false);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !settingsDrawer.hidden) {
+      toggleSettings(false);
+    }
   });
 
   ramAutoCheck.addEventListener('change', async function () {
@@ -427,15 +461,15 @@
     });
   });
 
-  // Subtle pixel art background animation (~4 FPS to keep CPU/GPU usage near zero)
+  // Gentle pixel art animation (~1.6 FPS) that pauses during modal, launch, or background state
   function startSceneLoop() {
     if (!pixel) return;
     pixel.drawScene(sceneCanvas, currentScene, animFrame);
     setInterval(function () {
-      if (document.hidden) return;
+      if (document.hidden || !settingsDrawer.hidden || (state && state.isLaunching)) return;
       animFrame += 1;
       pixel.drawScene(sceneCanvas, currentScene, animFrame);
-    }, 280);
+    }, 600);
   }
 
   // Subscribe to IPC events

@@ -5,20 +5,23 @@ const os = require('os');
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
 const OS_RESERVE_MB = 4096;
+const LOW_RAM_RESERVE_MB = 2048;
 const MIN_FLOOR_MB = 2048;
-const DEFAULT_MIN_MB = 4096;
 const STEP_MB = 256;
+
+function roundDownStep(mb) {
+  return Math.max(MIN_FLOOR_MB, Math.floor(mb / STEP_MB) * STEP_MB);
+}
 
 /**
  * Computes safe JVM memory bounds and recommendation for ATM 9 - No Frills.
  *
  * Rules (AD-4 & plan matrix):
- * - <= 8 GB total  -> 4096M
+ * - <= 8 GB total  -> 4096M (on VMs like WSL2 ~7.7 GB, keeps 2 GB OS reserve so slider stays usable)
  * - 9-12 GB total  -> 5632M (safe cap 6144M)
- * - 16 GB total    -> 7168M
+ * - 16 GB total    -> 7168M (7 GB)
  * - >= 24 GB (32G) -> 8192M
- * - Manual override always respects at least 4 GB headroom for the OS (total - 4 GB)
- *   and the tier ceiling for 9-12 GB systems (6144M).
+ * - Manual override respects OS headroom and never locks minMb === maxMb.
  *
  * @param {number} [totalBytes=os.totalmem()]
  * @param {number|null} [manualMb=null]
@@ -30,14 +33,15 @@ function calculateRam(totalBytes = os.totalmem(), manualMb = null) {
 
   const totalMb = Math.floor(totalBytes / MB);
   const totalGb = Number((totalBytes / GB).toFixed(1));
-  const headroomMaxMb = Math.max(MIN_FLOOR_MB, totalMb - OS_RESERVE_MB);
+  const headroomMaxMb = roundDownStep(Math.max(MIN_FLOOR_MB, totalMb - OS_RESERVE_MB));
+  const lowRamHeadroomMb = roundDownStep(Math.max(MIN_FLOOR_MB, totalMb - LOW_RAM_RESERVE_MB));
 
   let recommendedMb;
   let maxMb;
 
   if (totalGb <= 8.5) {
-    recommendedMb = 4096;
-    maxMb = totalMb >= 8192 ? Math.min(4096, headroomMaxMb) : headroomMaxMb;
+    recommendedMb = Math.min(4096, lowRamHeadroomMb);
+    maxMb = Math.min(6144, lowRamHeadroomMb);
   } else if (totalGb <= 12.5) {
     recommendedMb = 5632;
     maxMb = Math.min(6144, Math.max(4096, headroomMaxMb));
@@ -49,12 +53,11 @@ function calculateRam(totalBytes = os.totalmem(), manualMb = null) {
     maxMb = Math.min(16384, headroomMaxMb);
   }
 
-  // Ensure recommended never exceeds safe max on very low-RAM machines (< 8 GB)
   if (recommendedMb > maxMb) {
     recommendedMb = maxMb;
   }
 
-  const minMb = Math.min(DEFAULT_MIN_MB, maxMb);
+  const minMb = Math.min(MIN_FLOOR_MB, maxMb);
 
   let allocatedMb = recommendedMb;
   let clamped = false;

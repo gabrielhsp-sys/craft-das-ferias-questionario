@@ -207,7 +207,7 @@
     } else {
       msConnectedBox.hidden = true;
       msLoginBox.hidden = false;
-      msLoginBtn.disabled = false;
+      msLoginBtn.disabled = !msAvail;
       msHint.textContent = msAvail
         ? 'Autenticação oficial via janela segura da Microsoft.'
         : (state.microsoft && state.microsoft.reason) ||
@@ -297,8 +297,11 @@
     var res = await api.loginMicrosoft();
     msLoginBtn.disabled = false;
     if (!res.ok) {
-      showAlert(res.error || 'Login Microsoft indisponível no momento.', 'warn', false);
-      msHint.textContent = res.error || '';
+      var errText = res.error || 'Login Microsoft indisponível no momento.';
+      msHint.textContent = errText;
+      if (state && state.microsoft && state.microsoft.available) {
+        showAlert(errText, 'warn', false);
+      }
       return;
     }
     showAlert('', '', false);

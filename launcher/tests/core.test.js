@@ -82,8 +82,14 @@ describe('RAM calculation (AD-4)', () => {
     assert.equal(on16GbValid.clamped, false);
 
     const tooLow = calculateRam(16 * GB, 1024);
-    assert.equal(tooLow.xmx, '4096M');
+    assert.equal(tooLow.xmx, '2048M');
     assert.equal(tooLow.clamped, true);
+
+    // WSL2 / 8 GB VM (~7.7 GB) must keep slider movable (minMb < maxMb)
+    const wslVm = calculateRam(7.7 * GB);
+    assert.equal(wslVm.minMb, 2048);
+    assert.ok(wslVm.maxMb >= 5632 && wslVm.maxMb > wslVm.minMb);
+    assert.equal(wslVm.xmx, '4096M');
   });
 
   it('provides G1GC JVM args', () => {

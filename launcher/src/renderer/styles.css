@@ -258,6 +258,8 @@ button {
   font-size: 0.78rem;
   font-weight: 500;
   border: 1px solid rgba(235, 232, 198, 0.55);
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.15s ease;
 }
 
@@ -535,6 +537,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.alert-banner span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .alert-banner.is-warn {

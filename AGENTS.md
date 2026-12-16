@@ -13,7 +13,10 @@ descobre no código.
 
 ## O que é
 
-(uma frase do que é: preencher)
+Servidor de Minecraft com modpack próprio para o Gabriel jogar com os amigos nas férias, em três
+partes: (1) site com questionário de escopo enviado aos amigos (estilo de modpack até o hardware de
+cada um); (2) modpack montado a partir das respostas, compatível com o hardware de todos;
+(3) launcher próprio em que a pessoa só entra e clica em jogar, com contas originais e offline.
 
 ## Como rodar
 

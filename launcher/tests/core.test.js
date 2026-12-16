@@ -569,4 +569,21 @@ describe('Electron security boundaries (AD-1)', () => {
     assert.match(preloadSrc, /contextBridge\.exposeInMainWorld\('craftLauncher'/);
     assert.doesNotMatch(preloadSrc, /exposeInMainWorld\([^)]*ipcRenderer/);
   });
+
+  it('redacts OAuth/Minecraft tokens from logs and restricts OAuth popup windows', () => {
+    const { redactSensitiveText } = require('../src/core/auth');
+    const redacted = redactSensitiveText(
+      '[MCLC]: Launching with arguments --username BonazX --accessToken secret.jwt.token --clientToken abc123 Bearer mytoken'
+    );
+    assert.doesNotMatch(redacted, /secret\.jwt\.token/);
+    assert.doesNotMatch(redacted, /abc123/);
+    assert.doesNotMatch(redacted, /mytoken/);
+    assert.match(redacted, /--accessToken \[REDACTED\]/);
+    assert.match(redacted, /--clientToken \[REDACTED\]/);
+    assert.match(redacted, /Bearer \[REDACTED\]/);
+
+    const mcSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'minecraft.js'), 'utf8');
+    assert.match(mcSrc, /setWindowOpenHandler\(\(\) => \(\{ action: 'deny' \}\)\)/);
+    assert.match(mcSrc, /redactSensitiveText/);
+  });
 });

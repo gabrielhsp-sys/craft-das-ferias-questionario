@@ -5,6 +5,7 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const { downloadFile } = require('./config');
 const { getJvmArgs } = require('./core/ram');
+const { redactSensitiveText } = require('./core/auth');
 
 const FORGE_MAVEN_BASE = 'https://maven.minecraftforge.net/net/minecraftforge/forge';
 const MICROSOFT_REDIRECT = 'https://login.live.com/oauth20_desktop.srf';
@@ -249,6 +250,7 @@ function captureMicrosoftAuthCode(authManager) {
     };
 
     authWin.setMenu(null);
+    authWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     authWin.webContents.on('will-redirect', (_e, url) => inspectUrl(url));
     authWin.webContents.on('did-navigate', (_e, url) => inspectUrl(url));
     authWin.webContents.on('did-finish-load', () => inspectUrl(authWin.webContents.getURL()));
@@ -327,7 +329,7 @@ async function launchMinecraft({
   let lastDebugError = '';
 
   launcher.on('debug', (line) => {
-    const text = String(line || '').trim();
+    const text = redactSensitiveText(String(line || '').trim());
     if (text) {
       onLog(`[MCLC] ${text}`);
       if (text.includes('Failed to start') || text.includes("Couldn't start")) {
@@ -337,7 +339,7 @@ async function launchMinecraft({
   });
 
   launcher.on('data', (line) => {
-    const text = String(line || '').trimEnd();
+    const text = redactSensitiveText(String(line || '').trimEnd());
     if (text) {
       onLog(text);
     }

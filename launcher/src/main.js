@@ -9,7 +9,8 @@ const { calculateRam } = require('./core/ram');
 const {
   validateNick,
   createOfflineAuth,
-  checkMicrosoftAvailability
+  checkMicrosoftAvailability,
+  redactSensitiveText
 } = require('./core/auth');
 const { parseManifestJson, needsSync, resolveLaunchSource, buildExitReport } = require('./core/manifest');
 const {
@@ -88,7 +89,7 @@ function flushRendererLogs() {
 }
 
 function appendLog(line) {
-  const stamped = `[${new Date().toISOString()}] ${line}`;
+  const stamped = `[${new Date().toISOString()}] ${redactSensitiveText(line)}`;
   recentLogs.push(stamped);
   if (recentLogs.length > MAX_LOG_BUFFER) {
     recentLogs.shift();

@@ -64,7 +64,14 @@ function writeUserConfig(configFile, patch) {
   const current = readUserConfig(configFile);
   const next = { ...current, ...patch };
   fs.mkdirSync(path.dirname(configFile), { recursive: true });
-  fs.writeFileSync(configFile, JSON.stringify(next, null, 2), 'utf8');
+  fs.writeFileSync(configFile, JSON.stringify(next, null, 2), { encoding: 'utf8', mode: 0o600 });
+  if (process.platform !== 'win32') {
+    try {
+      fs.chmodSync(configFile, 0o600);
+    } catch {
+      // Ignore chmod failure on filesystems that disallow POSIX mode changes
+    }
+  }
   return next;
 }
 

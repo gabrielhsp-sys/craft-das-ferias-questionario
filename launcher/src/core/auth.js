@@ -111,10 +111,25 @@ function checkMicrosoftAvailability(manifest) {
   };
 }
 
+/**
+ * Redacts Minecraft / OAuth tokens from log lines before writing to disk or IPC.
+ *
+ * @param {string} line
+ * @returns {string}
+ */
+function redactSensitiveText(line) {
+  return String(line ?? '')
+    .replace(/(--accessToken|--clientToken)\s+\S+/gi, '$1 [REDACTED]')
+    .replace(/(Bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi, '$1[REDACTED]')
+    .replace(/(refresh_token["']?\s*[:=]\s*["']?)[^\s&"']+/gi, '$1[REDACTED]')
+    .replace(/("(?:access_token|client_token|refresh)"\s*:\s*")[^"]+(")/gi, '$1[REDACTED]$2');
+}
+
 module.exports = {
   NICK_REGEX,
   validateNick,
   offlineUuid,
   createOfflineAuth,
-  checkMicrosoftAvailability
+  checkMicrosoftAvailability,
+  redactSensitiveText
 };

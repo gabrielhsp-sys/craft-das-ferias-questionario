@@ -359,8 +359,9 @@ button {
 }
 
 .hud-name {
-  font-family: var(--font-pixel-bold);
-  font-size: 0.88rem;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1rem;
   color: #fff;
   white-space: nowrap;
   overflow: hidden;
@@ -479,9 +480,10 @@ button {
   background: #100f0e;
   border: 2px solid var(--bronze-dark);
   color: #fff;
-  font-family: var(--font-pixel-bold);
-  font-size: 0.92rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
   user-select: text;
 }
 
@@ -521,8 +523,9 @@ button {
 }
 
 .ms-name {
-  font-family: var(--font-pixel-bold);
-  font-size: 0.9rem;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1rem;
   color: #fff;
 }
 

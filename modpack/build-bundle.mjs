@@ -27,7 +27,15 @@ function loadAdmZip() {
   );
 }
 
-const INCLUDED_SOURCE_DIRS = ['mods', 'config', 'kubejs', 'defaultconfigs'];
+const INCLUDED_SOURCE_DIRS = [
+  'mods',
+  'config',
+  'kubejs',
+  'defaultconfigs',
+  'packmenu',
+  'resourcepacks',
+  'shaderpacks'
+];
 const EXCLUDED_TOP_NAMES = new Set([
   'saves',
   'screenshots',

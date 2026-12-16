@@ -34,12 +34,15 @@ function getPaths(userDataDir) {
   };
 }
 
-function getManifestUrl(userConfig = {}) {
+function getManifestUrl(userConfig = {}, { devManifestPath = '' } = {}) {
   if (process.env.CRAFT_MANIFEST_URL && process.env.CRAFT_MANIFEST_URL.trim()) {
     return process.env.CRAFT_MANIFEST_URL.trim();
   }
   if (userConfig && typeof userConfig.manifestUrl === 'string' && userConfig.manifestUrl.trim()) {
     return userConfig.manifestUrl.trim();
+  }
+  if (devManifestPath && fs.existsSync(devManifestPath)) {
+    return require('url').pathToFileURL(devManifestPath).href;
   }
   return DEFAULT_MANIFEST_URL;
 }

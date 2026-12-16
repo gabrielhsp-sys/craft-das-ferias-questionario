@@ -8,7 +8,7 @@ const { verifySha256 } = require('./manifest');
 const STATE_FILENAME = '.craft-state.json';
 
 // Managed modpack directories replaced cleanly on pack updates so removed mods/configs do not linger.
-const MANAGED_DIRS = ['mods', 'config', 'kubejs', 'defaultconfigs'];
+const MANAGED_DIRS = ['mods', 'config', 'kubejs', 'defaultconfigs', 'packmenu'];
 
 // Player data and runtime directories that MUST NEVER be deleted or overwritten by modpack sync.
 const PROTECTED_TOP_DIRS = new Set([

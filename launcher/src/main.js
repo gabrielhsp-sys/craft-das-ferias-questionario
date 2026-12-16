@@ -87,8 +87,13 @@ function sendToRenderer(channel, payload) {
   }
 }
 
+function resolveDevManifestPath() {
+  if (app.isPackaged) return '';
+  return path.resolve(__dirname, '..', '..', 'modpack', 'out', 'manifest.json');
+}
+
 async function loadRemoteManifest(userConfig) {
-  const url = getManifestUrl(userConfig);
+  const url = getManifestUrl(userConfig, { devManifestPath: resolveDevManifestPath() });
   appendLog(`Consultando manifesto em ${url}`);
   try {
     const raw = await fetchText(url, { timeoutMs: 12000 });
@@ -124,7 +129,7 @@ function buildStateSnapshot(userConfig) {
     },
     manifest: currentManifest,
     manifestError: currentManifestError,
-    manifestUrl: getManifestUrl(userConfig),
+    manifestUrl: getManifestUrl(userConfig, { devManifestPath: resolveDevManifestPath() }),
     installedState,
     installed,
     updateAvailable,

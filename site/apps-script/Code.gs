@@ -40,7 +40,7 @@ function doGet() {
     .setMimeType(ContentService.MimeType.TEXT);
 }
 
-// Uma coluna por pergunta, mais data e hora, chute do navegador e o JSON bruto.
+// Uma coluna por pergunta, mais data e hora, versão, navegador e o JSON bruto.
 // Nome de coluna também vem do POST (aberto a qualquer um): passa por cell_.
 function flatten_(data, raw) {
   var record = {};
@@ -52,12 +52,6 @@ function flatten_(data, raw) {
     record[cell_(key)] = cell_(answers[key]);
   });
 
-  var detected = data.detected || {};
-  Object.keys(detected).forEach(function (key) {
-    record[cell_('detectado_' + key)] = cell_(detected[key]);
-  });
-
-  record['chute_nao_conferido'] = cell_(data.guessUntouched); // chute do navegador que a pessoa não mexeu
   record['versao'] = cell_(data.version);
   record['navegador'] = cell_(data.userAgent);
   record['json_bruto'] = String(raw).slice(0, 45000); // limite de uma célula: 50 mil caracteres

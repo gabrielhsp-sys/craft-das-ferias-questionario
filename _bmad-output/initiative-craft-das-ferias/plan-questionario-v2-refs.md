@@ -3,8 +3,8 @@ title: 'Questionário v2: visual das refs, estilos em múltipla escolha, hardwar
 type: feature
 ticket: ''
 created: '2026-12-16'
-status: ready-for-dev
-baseline_revision: ''
+status: in-progress
+baseline_revision: 'aec8051be3eb8430361dc17d5b93d7c471dc22da'
 route: full
 route_source: auto
 risk: low
@@ -104,12 +104,12 @@ deferred: []
 
 **Execution:**
 
-- [ ] `site/hardware.js`, `site/core.js` -- remover a detecção e trocar a chave de storage -- decisão do Gabriel: o navegador mente sobre o hardware.
-- [ ] `site/questions.js` -- blocos novos, `step` por tela, estilos em `multi` com 13 opções, cada uma com um id de ilustração.
-- [ ] `site/app.js` -- render dos cards de múltipla escolha com canvas de pixel art, barra de abas, HUD e etapas no visual da ref.
-- [ ] `site/styles.css`, `site/index.html` -- visual da ref, reaproveitando o CSS dela.
-- [ ] `site/apps-script/Code.gs`, `site/README.md` -- ajustes.
-- [ ] `site/tests/core.test.js` -- um teste por linha da matriz.
+- [x] `site/hardware.js`, `site/core.js` -- remover a detecção e trocar a chave de storage -- decisão do Gabriel: o navegador mente sobre o hardware.
+- [x] `site/questions.js` -- blocos novos, `step` por tela, estilos em `multi` com 13 opções, cada uma com um id de ilustração.
+- [x] `site/app.js` -- render dos cards de múltipla escolha com canvas de pixel art, barra de abas, HUD e etapas no visual da ref.
+- [x] `site/styles.css`, `site/index.html` -- visual da ref, reaproveitando o CSS dela.
+- [x] `site/apps-script/Code.gs`, `site/README.md` -- ajustes.
+- [x] `site/tests/core.test.js` -- um teste por linha da matriz.
 
 **Acceptance Criteria:**
 
@@ -119,6 +119,27 @@ deferred: []
 - Given o fim, when a pessoa revisa, then vê todos os estilos marcados e as respostas de texto, e pode editar.
 
 ## Implementation Notes
+
+- **Telas por etapa:** "uma etapa por tela" foi lido como uma etapa por aba. Cada aba tem 1 ou 2
+  telas (`step` liga a tela à aba): Quem é (1), Estilo (cards; depois dificuldade, adora e
+  detesta), Mods (1), Ritmo (1), Hardware (PC; depois memória, disco e internet), Enviar
+  (recado; depois a revisão). Várias perguntas numa tela usam o tipo `group` (era `hardware`),
+  com `showIf` também por campo (`quais_modpacks`).
+- **Novo arquivo `site/pixelart.js`:** sprites 16×16 em texto (13 estilos, avatar, ícones das
+  abas), capas 32×32 dos cards, cenas grandes (vila, caverna, portal) e a vitrine do painel
+  ciano. Fica fora do `app.js` para os testes do Node conferirem que todo estilo tem ilustração.
+- **Lógica nova no `core.js`:** `toggleMulti` (marcar/desmarcar, testável), `progressStats`
+  (nível e barras do HUD, até onde a barra de abas deixa pular), `visibleFields`. `labelFor` põe
+  listas na ordem das opções. Payload sem `detected` e `guessUntouched`; `version`
+  `questionario-v2`; cópia local em `craft-das-ferias:v2:envios`.
+- **Mapa etapa → seção da ref:** abertura = hero (título gigante, cena animada, notch, HUD,
+  ameias, miniaturas, barra creme) + "Como funciona" em cards + faixa dourada; Quem é = painel
+  com ameias sobre a cena; Estilo = título com losango, grade de cards, painel ciano; Mods =
+  grimório; Hardware = inventário; Enviar e revisão = faixa dourada com partículas e botão
+  dourado.
+- **Movimento:** cenas e vitrine redesenhadas a cada 120 ms, partículas em CSS; com
+  `prefers-reduced-motion` tudo para.
+- **Fontes:** continuam vindo do Google Fonts (CSS, não JS); sem internet caem para monospace.
 
 ## Plan Change Log
 

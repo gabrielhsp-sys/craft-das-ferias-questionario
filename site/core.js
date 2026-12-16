@@ -1,23 +1,30 @@
 /*
- * Funções puras do questionário: validação, progresso, payload, envio e
- * leitura do hardware. Nada aqui toca no DOM; app.js usa no navegador e
+ * Funções puras do questionário: validação, progresso, etapas, payload e
+ * envio. Nada aqui toca no DOM; app.js usa no navegador e
  * tests/core.test.js usa no Node.
+ *
+ * Hardware não é detectado: o navegador mente (o Firefox devolve uma placa
+ * genérica de propósito e nenhum navegador diz a RAM direito). A pessoa
+ * escreve ou escolhe.
  */
 (function (root) {
-  var VERSION = "questionario-v1";
-  var STORAGE_KEY = "craft-ferias:progresso";
-  var LOCAL_COPY_KEY = "craft-ferias:envios";
+  var VERSION = "questionario-v2";
+  // Chave nova: o estado salvo da v1 (com o hardware chutado errado) não volta.
+  var STORAGE_KEY = "craft-das-ferias:v2";
+  var LOCAL_COPY_KEY = "craft-das-ferias:v2:envios";
+  var STATE_VERSION = 2;
   var DEFAULT_TIMEOUT_MS = 20000;
 
   // ------------------------------------------------------------ telas
 
-  // Uma tela de hardware tem vários campos; as outras são o próprio campo.
+  // Uma tela "group" tem vários campos; as outras são o próprio campo.
   function screenFields(screen) {
-    return screen && screen.type === "hardware" ? screen.fields || [] : [screen];
+    return screen && screen.type === "group" ? screen.fields || [] : [screen];
   }
 
-  function isVisible(screen, answers) {
-    var rule = screen && screen.showIf;
+  // Serve para tela e para campo de um group.
+  function isVisible(item, answers) {
+    var rule = item && item.showIf;
     if (!rule) return true;
     var value = (answers || {})[rule.id];
     if (rule.in) return rule.in.indexOf(value) !== -1;
@@ -29,6 +36,10 @@
     return (questions || []).filter(function (s) { return isVisible(s, answers); });
   }
 
+  function visibleFields(screen, answers) {
+    return screenFields(screen).filter(function (f) { return f === screen || isVisible(f, answers); });
+  }
+
   function isEmpty(value) {
     if (value === undefined || value === null) return true;
     if (Array.isArray(value)) return value.length === 0;
@@ -37,7 +48,6 @@
 
   var MESSAGES = {
     choice: "Escolha uma opção para continuar.",
-    scale: "Escolha um lado, ou \"tanto faz\".",
     multi: "Marque pelo menos uma opção.",
     text: "Escreva alguma coisa aqui (pode ser curtinho)."
   };
@@ -46,20 +56,107 @@
     var errors = {};
     var first = null;
     answers = answers || {};
-    screenFields(screen).forEach(function (field) {
+    visibleFields(screen, answers).forEach(function (field) {
       if (!field || !field.required) return;
       if (isEmpty(answers[field.id])) {
-        errors[field.id] = MESSAGES[field.type] || MESSAGES.text;
+        errors[field.id] = field.errorMessage || MESSAGES[field.type] || MESSAGES.text;
         if (first === null) first = field.id;
       }
     });
     return { valid: first === null, errors: errors, firstInvalid: first };
   }
 
+  // Marca ou desmarca uma opção de múltipla escolha. Devolve a lista nova
+  // (não mexe na antiga). Opção exclusive ("Ainda não sei") desmarca as outras.
+  function toggleMulti(field, list, value) {
+    var options = (field && field.options) || [];
+    var out = Array.isArray(list) ? list.slice() : [];
+    var i = out.indexOf(value);
+    if (i !== -1) {
+      out.splice(i, 1);
+      return out;
+    }
+    var opt = null;
+    for (var k = 0; k < options.length; k++) if (options[k].value === value) opt = options[k];
+    if (!opt) return out;
+    if (opt.exclusive) return [value];
+    out = out.filter(function (v) {
+      return !options.some(function (o) { return o.exclusive && o.value === v; });
+    });
+    out.push(value);
+    return out;
+  }
+
+  // ------------------------------------------------------------ etapas
+
+  function stepIndex(steps, stepId) {
+    for (var i = 0; i < (steps || []).length; i++) if (steps[i].id === stepId) return i;
+    return -1;
+  }
+
+  function firstPendingScreen(questions, answers) {
+    var list = visibleScreens(questions, answers);
+    for (var i = 0; i < list.length; i++) {
+      if (!validateScreen(list[i], answers).valid) return list[i];
+    }
+    return null;
+  }
+
+  // Números do painel do personagem (HUD) e da barra de abas.
+  //   level    - etapa atual, começando em 1 (0 na abertura)
+  //   overall  - telas já passadas / telas visíveis (0 a 1)
+  //   required - obrigatórias respondidas / obrigatórias visíveis (0 a 1)
+  //   step     - telas da etapa atual já passadas / telas da etapa (0 a 1)
+  //   reachable - até que etapa dá para pular pela barra de abas (índice)
+  function progressStats(questions, steps, state) {
+    state = state || {};
+    var answers = state.answers || {};
+    var current = state.current || "intro";
+    var list = visibleScreens(questions, answers);
+    var total = list.length;
+
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === current) idx = i;
+    var finished = current === "review" || current === "done";
+    var passed = finished ? total : Math.max(0, idx);
+
+    var reqTotal = 0;
+    var reqDone = 0;
+    list.forEach(function (s) {
+      visibleFields(s, answers).forEach(function (f) {
+        if (!f.required) return;
+        reqTotal++;
+        if (!isEmpty(answers[f.id])) reqDone++;
+      });
+    });
+
+    var stepId = idx !== -1 ? list[idx].step : finished ? "enviar" : null;
+    var level = stepId ? stepIndex(steps, stepId) + 1 : 0;
+    var inStep = list.filter(function (s) { return s.step === stepId; });
+    var stepPassed = finished ? inStep.length : inStep.indexOf(list[idx]);
+    if (stepPassed < 0) stepPassed = 0;
+
+    var pending = firstPendingScreen(questions, answers);
+    var reachable = pending ? stepIndex(steps, pending.step) : (steps || []).length - 1;
+
+    return {
+      level: level,
+      stepId: stepId,
+      overall: total ? passed / total : 0,
+      passed: passed,
+      total: total,
+      required: reqTotal ? reqDone / reqTotal : 0,
+      requiredDone: reqDone,
+      requiredTotal: reqTotal,
+      step: inStep.length ? stepPassed / inStep.length : 0,
+      reachable: reachable
+    };
+  }
+
   // ------------------------------------------------------------ progresso
 
   function createState() {
-    return { v: 1, current: "intro", answers: {}, prefilled: {}, detected: null, result: null, lastPayload: null };
+    return { v: STATE_VERSION, current: "intro", answers: {}, result: null, lastPayload: null };
   }
 
   function isPlainObject(x) {
@@ -67,7 +164,8 @@
   }
 
   // Lê o progresso salvo. Qualquer problema (nada salvo, JSON quebrado,
-  // formato estranho, storage que lança erro) recomeça limpo.
+  // formato estranho, estado de outra versão, storage que lança erro)
+  // recomeça limpo.
   function loadProgress(storage, key) {
     var raw = null;
     try {
@@ -82,12 +180,10 @@
     } catch (e) {
       return createState();
     }
-    if (!isPlainObject(data) || data.v !== 1 || !isPlainObject(data.answers)) return createState();
+    if (!isPlainObject(data) || data.v !== STATE_VERSION || !isPlainObject(data.answers)) return createState();
     var state = createState();
     state.current = typeof data.current === "string" ? data.current : "intro";
     state.answers = data.answers;
-    state.prefilled = isPlainObject(data.prefilled) ? data.prefilled : {};
-    state.detected = isPlainObject(data.detected) ? data.detected : null;
     state.result = typeof data.result === "string" ? data.result : null;
     state.lastPayload = isPlainObject(data.lastPayload) ? data.lastPayload : null;
     return state;
@@ -104,6 +200,7 @@
 
   // ------------------------------------------------------------ payload
 
+  // Texto da opção, legível na planilha. Lista sai na ordem das opções.
   function labelFor(field, value) {
     if (isEmpty(value)) return "";
     var opts = field.options || [];
@@ -111,43 +208,37 @@
       for (var i = 0; i < opts.length; i++) if (opts[i].value === v) return opts[i].label;
       return String(v);
     }
-    if (Array.isArray(value)) return value.map(one).join(", ");
+    if (Array.isArray(value)) {
+      var order = opts.map(function (o) { return o.value; });
+      var sorted = value.slice().sort(function (a, b) {
+        var ia = order.indexOf(a), ib = order.indexOf(b);
+        return (ia === -1 ? 1e9 : ia) - (ib === -1 ? 1e9 : ib);
+      });
+      return sorted.map(one).join(", ");
+    }
     if (field.type === "text") return String(value).trim();
     return one(value);
   }
 
   // Monta o que vai para a planilha: uma chave por pergunta, na ordem das
-  // telas, com o texto da opção (legível na planilha). Pergunta escondida
-  // ou sem resposta vai como "" para a coluna existir desde o primeiro envio.
+  // telas, com o texto da opção. Pergunta escondida ou sem resposta vai como
+  // "" para a coluna existir desde o primeiro envio.
   function buildPayload(state, questions, opts) {
     opts = opts || {};
     var now = opts.now ? opts.now() : new Date();
     var answers = (state && state.answers) || {};
     var out = {};
     (questions || []).forEach(function (screen) {
-      var visible = isVisible(screen, answers);
+      var screenOn = isVisible(screen, answers);
       screenFields(screen).forEach(function (field) {
-        out[field.id] = visible ? labelFor(field, answers[field.id]) : "";
+        var on = screenOn && (field === screen || isVisible(field, answers));
+        out[field.id] = on ? labelFor(field, answers[field.id]) : "";
       });
-    });
-    // O chute do navegador só descreve o PC do jogo se a pessoa respondeu dele.
-    var detected = answers.no_pc_do_jogo === "sim" ? (state && state.detected) || {} : {};
-    var prefilled = (state && state.prefilled) || {};
-    var guessUntouched = Object.keys(out).filter(function (id) {
-      return prefilled[id] === true && out[id] !== "";
     });
     return {
       submittedAt: now.toISOString(),
       version: opts.version || VERSION,
       answers: out,
-      guessUntouched: guessUntouched.join(", "),
-      detected: {
-        gpu: detected.gpu || "",
-        cpuThreads: detected.cpuThreads || "",
-        ramGb: detected.ramGb || "",
-        os: detected.os || "",
-        mobile: detected.isMobile === true ? "sim" : detected.isMobile === false ? "não" : ""
-      },
       userAgent: opts.userAgent || ""
     };
   }
@@ -218,82 +309,6 @@
     );
   }
 
-  // ------------------------------------------------------------ hardware
-
-  function cleanGpuName(name) {
-    if (!name || typeof name !== "string") return null;
-    var s = name.trim().replace(/, or similar$/i, "");
-    // Chrome/Edge no Windows: "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Direct3D11 vs_5_0 ps_5_0, D3D11)"
-    var angle = /^ANGLE \((.*)\)$/i.exec(s);
-    if (angle) {
-      var parts = angle[1].split(", ");
-      s = parts.length >= 2 ? parts[1] : parts[0];
-    }
-    s = s
-      .replace(/\s*\(0x[0-9a-f]+\)/ig, "")
-      .replace(/\s+Direct3D.*$/i, "")
-      .replace(/\s+OpenGL.*$/i, "")
-      .replace(/\s+vs_\d.*$/i, "")
-      .replace(/\s*\/PCIe\/SSE2$/i, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    // Renderizador por software: o navegador não está usando a placa de verdade.
-    if (!s || /swiftshader|llvmpipe|software|basic render/i.test(s)) return null;
-    return s;
-  }
-
-  function ramOption(gb) {
-    if (typeof gb !== "number" || !(gb > 0)) return null;
-    if (gb <= 4) return "4";
-    if (gb < 12) return "8";
-    if (gb < 16) return "12";
-    if (gb < 32) return "16";
-    return "32";
-  }
-
-  function osOption(platform, userAgent) {
-    var p = String(platform || "");
-    var ua = String(userAgent || "");
-    if (/android|iphone|ipad|ipod/i.test(p + " " + ua)) return null; // celular: não é o PC do jogo
-    if (/windows|win32|win64/i.test(p) || /windows/i.test(ua)) return "windows";
-    if (/mac/i.test(p) || /macintosh|mac os x/i.test(ua)) return "macos";
-    if (/cros|chrome os/i.test(p + " " + ua)) return null; // Chromebook não está nas opções
-    if (/linux/i.test(p) || /linux|x11/i.test(ua)) return "linux";
-    return null;
-  }
-
-  function isMobileDevice(raw) {
-    if (raw.mobile === true || raw.mobile === false) return raw.mobile;
-    if (!raw.userAgent) return null;
-    return /android|iphone|ipad|ipod|mobile/i.test(raw.userAgent);
-  }
-
-  // env = { navigator, document } (simulados nos testes). reader opcional
-  // troca a leitura crua; por padrão usa hardware.js. Nunca lança erro.
-  function parseHardware(env, reader) {
-    var empty = { gpu: null, cpuThreads: null, ramGb: null, ram: null, os: null, isMobile: null };
-    try {
-      var read = reader;
-      if (!read) {
-        var hw = root.CraftHardware;
-        if (!hw && typeof require === "function") hw = require("./hardware.js");
-        read = hw && hw.readRaw;
-      }
-      if (typeof read !== "function") return empty;
-      var raw = read(env) || {};
-      return {
-        gpu: cleanGpuName(raw.gpuRenderer),
-        cpuThreads: typeof raw.cores === "number" ? raw.cores : null,
-        ramGb: typeof raw.deviceMemory === "number" ? raw.deviceMemory : null,
-        ram: ramOption(raw.deviceMemory),
-        os: osOption(raw.platform, raw.userAgent),
-        isMobile: isMobileDevice(raw)
-      };
-    } catch (e) {
-      return empty;
-    }
-  }
-
   var api = {
     VERSION: VERSION,
     STORAGE_KEY: STORAGE_KEY,
@@ -301,8 +316,13 @@
     screenFields: screenFields,
     isVisible: isVisible,
     visibleScreens: visibleScreens,
+    visibleFields: visibleFields,
     isEmpty: isEmpty,
     validateScreen: validateScreen,
+    toggleMulti: toggleMulti,
+    stepIndex: stepIndex,
+    firstPendingScreen: firstPendingScreen,
+    progressStats: progressStats,
     createState: createState,
     loadProgress: loadProgress,
     saveProgress: saveProgress,
@@ -310,11 +330,7 @@
     buildPayload: buildPayload,
     filenameFor: filenameFor,
     saveLocalCopy: saveLocalCopy,
-    submitAnswers: submitAnswers,
-    cleanGpuName: cleanGpuName,
-    ramOption: ramOption,
-    osOption: osOption,
-    parseHardware: parseHardware
+    submitAnswers: submitAnswers
   };
   root.CraftCore = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

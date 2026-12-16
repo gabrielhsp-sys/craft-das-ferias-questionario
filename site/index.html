@@ -7,22 +7,50 @@
   <title>Craft das Férias: questionário</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
+  <div class="palette-top-strip">
+    <div class="container palette-strip-inner">
+      <div class="palette-note">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="var(--cream)" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/>
+          <rect x="5" y="5" width="6" height="5"/><rect x="3" y="8" width="2" height="4"/>
+          <rect x="11" y="8" width="2" height="4"/><rect x="6" y="11" width="4" height="2"/>
+          <rect x="7" y="13" width="2" height="2"/>
+        </svg>
+        <span>Questionário do servidor das férias: uns 5 minutos, uma etapa por tela.</span>
+      </div>
+      <div class="palette-swatches">
+        <span class="swatch-pill swatch-cream">sem login</span>
+        <span class="swatch-pill swatch-dark">salvo aqui</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <span class="brand-logo">
+        <span class="cube-badge" aria-hidden="true"></span>
+        <span>CRAFT <span class="brand-accent">DAS FÉRIAS</span></span>
+      </span>
+      <div class="nav-actions" id="headerStatus"></div>
+    </div>
+  </header>
+
   <main id="journey" class="journey">
-    <section class="intro">
-      <h1 class="logo-title"><span class="logo-line">Craft</span><span class="logo-line is-small">das Férias</span></h1>
-      <noscript><p class="lead">Este questionário precisa de JavaScript ligado no navegador.</p></noscript>
-    </section>
+    <noscript>
+      <section class="hero-wrapper"><div class="container">
+        <h1 class="hero-super-title">Craft das Férias</h1>
+        <p class="lead">Este questionário precisa de JavaScript ligado no navegador.</p>
+      </div></section>
+    </noscript>
   </main>
-  <div class="ground" aria-hidden="true"></div>
 
   <script src="config.js"></script>
   <script src="questions.js"></script>
-  <script src="hardware.js"></script>
+  <script src="pixelart.js"></script>
   <script src="core.js"></script>
   <script src="app.js"></script>
 </body>

@@ -461,10 +461,10 @@
     });
   });
 
-  // Cena de fundo a ~30 FPS com tempo contínuo: o canvas é 320x180, então redesenhar
-  // custa pouco; o limite de 30 FPS e as pausas deixam a GPU livre para o jogo.
-  var SCENE_FRAME_MS = 160; // duração de 1 "frame" da cena (piscadas e passos)
-  var SCENE_MIN_DELTA_MS = 1000 / 30;
+  // Cena de fundo a ~15 FPS (suave para pixel art 320x180 sem pesar no software rendering/WSLg);
+  // pausa com a janela oculta/sem foco, ajustes abertos ou jogo rodando.
+  var SCENE_FRAME_MS = 180; // duração de 1 "frame" da cena (piscadas e passos)
+  var SCENE_MIN_DELTA_MS = 1000 / 15;
   var reduceMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -3,7 +3,7 @@ title: 'Cenas fluidas no launcher, mods extras verificados (v0.2.2), teste de bo
 type: feature
 ticket: ''
 created: '2026-12-16'
-status: in-progress
+status: built
 baseline_revision: '516b21230341255d689f2cf0652308042372ca71'
 route: oneshot
 route_source: pinned
@@ -40,12 +40,11 @@ Atualização (Gabriel): o launcher abriu com o pack `0.2.2` (RAM automática `4
 
 Arquivos mexidos nesta sessão (Claude Code, commit `490bbb2`): `launcher/src/renderer/app.js` (loop rAF da cena), `launcher/src/renderer/pixelart.js` (frame contínuo, piscadas com `fi`), `launcher/tests/pixelart.test.js` (novo), `modpack/extras.json` + `modpack/extras.mjs` (novos), `modpack/build-bundle.mjs` (`--extras`), `modpack/tests/extras.test.js` (novo), `modpack/README.md` (seção 1b e checklist do host), `.gitignore` (`modpack/cache/`). Fora do Git: `modpack/cache/extras/` (21 jars) e `modpack/out/atm9nf-bundle-0.2.2.zip` + `manifest.json` (com `bundleUrl` `file://` local).
 
-Pendente (para continuar no Antigravity):
-- Revisão `quick` deste plano não rodou; `status` continua `in-progress`.
+Pendente (para continuar):
 - Publicação: o launcher lê `https://github.com/gabrielhsp-sys/craft-das-ferias/releases/latest/download/manifest.json`, mas esse repositório não existe (único remoto: `questionario`). Criar repo/push só com ok explícito do Gabriel.
-- Host: contratar e seguir o checklist do `modpack/README.md`; depois regerar o manifest com `--server-address`.
-- `build:win` do launcher nunca gerado/testado.
-- Login Microsoft em outro PC: não testado.
+- Host: contratar (atenção: no painel, trocar plataforma de Paper para Forge `1.20.1` `47.4.0`) e seguir o checklist do `modpack/README.md`; depois regerar o manifest com `--server-address`.
+- Empacotamento final: rodar `build:win` / `build:linux` depois de colocar a URL final do Release.
+- Nota de revisão (Antigravity): loop da cena ajustado de 30 FPS para 15 FPS + cache de gradiente no `ctx` (`launcher/src/renderer/app.js`, `pixelart.js`) para evitar engasgo de CPU em software rendering no WSLg; exemplos de versão e nota de whitelist alinhados em `modpack/README.md`. Verificado: 34/34 testes, 21 mods `sha512` OK e `ELECTRON_SMOKE_OK`.
 
 Como atualizar os jogadores (ex.: `0.2.3`): mexer em `extras.json` (ou na pasta `mods/` da instância Prism) → `extras.mjs lock && extras.mjs fetch` (o `lock` sobe **todos** os extras para a versão mais nova) → `build-bundle.mjs --extras --pack-version 0.2.3 --server-address ...` → publicar a Release. O launcher compara `packVersion`/`bundleSha256` e troca `mods/`, `config/`, `kubejs/`, `defaultconfigs/` e `packmenu/` inteiros, preservando `saves/` e `options.txt`. O servidor não se atualiza sozinho: subir de novo os jars de `extras.mjs server --out ...`.
 

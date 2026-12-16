@@ -37,7 +37,7 @@ node modpack/build-bundle.mjs \
 ```
 
 Saída gerada em `modpack/out/` (fora do Git):
-- `atm9nf-bundle-0.2.0.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
+- `atm9nf-bundle-0.2.2.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/`, `packmenu/`, `resourcepacks/`, `shaderpacks/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
 - `manifest.json` — contém `packVersion`, `mcVersion`, `forgeVersion`, `serverAddress`, `azureClientId`, `bundleUrl`, `bundleSha256` e `bundleSize`.
 
 ## 3. Testar o launcher localmente antes de subir Release
@@ -47,18 +47,20 @@ Passe `--local-url` para gerar um `manifest.json` apontando para o `.zip` local 
 ```bash
 node modpack/build-bundle.mjs \
   --source "/caminho/da/instancia/atm9-no-frills" \
+  --extras \
+  --pack-version 0.2.2 \
   --server-address "127.0.0.1:25565" \
   --local-url
 
 cd launcher
-CRAFT_MANIFEST_URL="file://$(realpath ../modpack/out/manifest.json)" npm start
+npm start
 ```
 
 ## 4. Publicar no GitHub Releases (quando estiver pronto)
 
-1. Crie uma Release (ex.: tag `pack-v0.2.0`) no repositório.
+1. Crie uma Release (ex.: tag `pack-v0.2.2`) no repositório.
 2. Faça upload dos dois arquivos de `modpack/out/`:
-   - `atm9nf-bundle-0.2.0.zip`
+   - `atm9nf-bundle-0.2.2.zip`
    - `manifest.json`
 3. Quando precisar atualizar mods ou configs no futuro, basta incrementar `--pack-version` (ex.: `0.2.1`), gerar o novo bundle e publicar a nova Release — o launcher de todos os amigos detecta o novo `bundleSha256`, substitui apenas `mods/`/`config/`/`kubejs/`/`defaultconfigs/` e preserva `saves/`, `journeymap/`, `xaero/`, `screenshots/` e `options.txt` personalizados.
 4. Quando o **Azure Client ID** for aprovado pela Mojang, basta gerar/atualizar o `manifest.json` com `--azure-client-id "<SEU_CLIENT_ID>"` sem precisar recompilar o launcher.
@@ -79,8 +81,8 @@ CRAFT_MANIFEST_URL="file://$(realpath ../modpack/out/manifest.json)" npm start
 **Configurar** (`server.properties`)
 - [ ] `online-mode=false` — aceita contas Nick e originais juntas (o SkinRestorer põe as skins).
 - [ ] `view-distance=8`, `simulation-distance=6` — TPS estável com 7–10 jogadores.
-- [ ] `difficulty=` o que o grupo combinar; `white-list=true` e adicionar os nicks com `/whitelist add <nick>` (com `online-mode=false`, a whitelist é a única barreira contra estranhos).
-- [ ] `user_jvm_args.txt`: `-Xms4G -Xmx7G` num plano de 8 GB (deixe ~1 GB para o sistema), `-Xmx9G` num de 10 GB.
+- [ ] `difficulty=` o que o grupo combinar; `white-list=true` recomendado e adicionar os nicks com `/whitelist add <nick>` (com `online-mode=false`, sem whitelist qualquer bot pode achar o IP e entrar).
+- [ ] `user_jvm_args.txt`: `-Xms4G -Xmx7G` num plano de 8 GB (deixe ~1 GB para o sistema), `-Xmx9G` num de 10–12 GB.
 
 **Chat de voz** (`config/voicechat/voicechat-server.properties`, criado no primeiro boot)
 - [ ] Melhor caminho: pedir/criar no painel uma **porta extra** (allocation) e pôr `port=<essa porta>`. Padrão do mod: `24454`.

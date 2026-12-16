@@ -587,11 +587,16 @@
     }
 
     // vila (padrão): fim de tarde, casa, árvores, fogueira e amigos
-    var grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#1b1433");
-    grad.addColorStop(0.45, "#6a2f4f");
-    grad.addColorStop(0.75, "#e8792f");
-    grad.addColorStop(1, "#ffd166");
+    var grad = ctx._vilaGrad;
+    if (!grad || ctx._vilaGradH !== h) {
+      grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#1b1433");
+      grad.addColorStop(0.45, "#6a2f4f");
+      grad.addColorStop(0.75, "#e8792f");
+      grad.addColorStop(1, "#ffd166");
+      ctx._vilaGrad = grad;
+      ctx._vilaGradH = h;
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
     // estrelas aparecendo

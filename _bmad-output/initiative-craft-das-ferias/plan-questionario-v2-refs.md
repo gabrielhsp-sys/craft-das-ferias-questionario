@@ -3,14 +3,14 @@ title: 'Questionário v2: visual das refs, estilos em múltipla escolha, hardwar
 type: feature
 ticket: ''
 created: '2026-12-16'
-status: in-progress
+status: built
 baseline_revision: 'aec8051be3eb8430361dc17d5b93d7c471dc22da'
 route: full
 route_source: auto
 risk: low
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
@@ -145,6 +145,14 @@ deferred: []
 
 ## Review Triage Log
 
+### 2026-12-16 — Review pass
+- verdicts: 4 findings — high 0, medium 1, low 3, false 0, maybe-false 0
+- findings:
+  - `medium` `patch` vitrine do painel ciano corta a 1ª fileira com 9–10 estilos — conta confirmada (baseY ≈ -16); escala 2 só quando todas as fileiras cabem (b1a463d).
+  - `low` `patch` REFS.md marcava a ref como inspiração e proibia a casca, contradizendo a decisão do Gabriel — REFS.md atualizado: a ref é a base do visual do questionário.
+  - `low` `patch` dica "Mac de 2018 para cá é SSD" errada — trocada pelo caminho Sobre este Mac → Armazenamento (b1a463d).
+  - `low` `patch` barra de abas não atualizava ao responder — `setAnswer` chama `updateTabs()` (b1a463d).
+
 ## Design Notes
 
 **Ilustrações:** uma função pequena por estilo, que desenha 16×16 ou 32×32 pixels em canvas escalado com `image-rendering: pixelated`, no mesmo jeito da ref. Formas simples já bastam: espada, picareta, poção, engrenagem, tijolo, caveira de chefe, trigo, portal, criatura, trilho, fantasma. Nada de imagens externas.
@@ -159,3 +167,14 @@ deferred: []
 - `node --test site/tests/` -- expected: todos passam.
 - `grep -nE "WEBGL|deviceMemory|hardwareConcurrency|parseHardware" site/*.js` -- expected: nenhuma linha.
 - Capturas headless (`~/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell --no-sandbox --virtual-time-budget=5000`) a 1280×2000 e 360×780 da abertura e da etapa de estilos, comparadas com a captura da ref -- expected: os critérios visuais acima.
+
+## Auto Run Result
+
+Status: built
+
+- **Resumo:** v2 do questionário no visual da ref (hero com cena em pixel art, painel com ameias, HUD, abas creme, cards ilustrados, painel ciano, faixa dourada), 13 estilos em múltipla escolha, etapa Mods com duas caixas de texto, hardware só por texto com exemplo, sem detecção; chave de storage v2.
+- **Arquivos:** `site/index.html`, `site/styles.css`, `site/app.js`, `site/core.js`, `site/questions.js`, `site/pixelart.js` (novo), `site/hardware.js` (removido), `site/apps-script/Code.gs`, `site/README.md`, `site/tests/core.test.js`; `refs/REFS.md`.
+- **Revisão:** 4 achados, 4 patches (1 medium, 3 low), 0 adiados, 0 rejeitados.
+- **Follow-up review recommended:** false — nenhum high, só 1 medium corrigido.
+- **Verificação:** `node --check` ok; `node --test site/tests/` 16/16; grep de detecção sem linhas; capturas 1280 e 360 px comparadas com a ref.
+- **Riscos residuais:** Firefox não testado no headless; Apps Script real não implantado (`needs-verification`); quem já implantou o `Code.gs` da v1 precisa repor e usar aba nova.

@@ -883,9 +883,23 @@ button {
 .q-input::placeholder { color: #8a8574; }
 .q-input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 1px var(--gold); }
 
-/* onde achar (Windows, Mac, Linux) */
-.where-box { margin-top: 12px; }
-.where-title { font-family: var(--font-rpg); color: var(--gold); font-size: 0.85rem; margin-bottom: 6px; }
+/* onde achar (recolhido por padrão; mostra o sistema selecionado) */
+.where-box { margin-top: 10px; padding: 8px 12px; }
+.where-toggle {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.where-toggle::-webkit-details-marker { display: none; }
+.where-toggle::before { content: "+"; font-family: var(--font-pixel-bold); font-size: 0.85rem; line-height: 1; }
+.where-box[open] .where-toggle::before { content: "−"; }
+.where-box[open] .where-toggle { margin-bottom: 8px; }
 .where-list { display: grid; gap: 6px; }
 .where-row { display: grid; grid-template-columns: 74px 1fr; gap: 10px; font-size: 0.85rem; color: #c2b8a8; }
 .where-row dt { font-family: var(--font-pixel-bold); font-size: 0.7rem; color: var(--bronze); padding-top: 2px; text-transform: uppercase; }

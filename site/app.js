@@ -361,14 +361,17 @@
     { key: "linux", label: "Linux", answer: "linux" }
   ];
 
-  // "Onde achar" para cada sistema; o sistema marcado na tela vem primeiro.
-  function whereBox(field) {
+  // "Onde achar" recolhido por padrão; mostra só o sistema escolhido (ou todos se não souber).
+  function whereBox(field, open) {
     var mine = state.answers.sistema;
-    var rows = OS_ROWS.slice().sort(function (a, b) {
-      return (b.answer === mine ? 1 : 0) - (a.answer === mine ? 1 : 0);
-    });
-    return el("div", { class: "item-inspector where-box" }, [
-      el("p", { class: "where-title", text: "Onde achar" }),
+    var known = OS_ROWS.some(function (r) { return r.answer === mine; });
+    var rows = known
+      ? OS_ROWS.filter(function (r) { return r.answer === mine; })
+      : OS_ROWS;
+    var attrs = { class: "item-inspector where-box" };
+    if (open) attrs.open = true;
+    return el("details", attrs, [
+      el("summary", { class: "where-title where-toggle", text: "Não sabe? Ver onde achar" }),
       el("dl", { class: "where-list" }, rows.map(function (r) {
         return el("div", { class: "where-row" + (r.answer === mine ? " is-mine" : "") }, [
           el("dt", { text: r.label }),
@@ -528,8 +531,8 @@
   function footer() {
     return el("footer", { class: "site-footer" }, [
       el("div", { class: "container footer-bottom" }, [
-        el("span", { text: "Craft das Férias • servidor de Minecraft com mods da turma" }),
-        el("span", { text: "Suas respostas ficam salvas neste navegador até você enviar." })
+        el("span", { text: "Craft das Férias" }),
+        el("span", { text: "Salvo automático neste navegador." })
       ])
     ]);
   }
@@ -561,12 +564,12 @@
 
   function tipFor(stepId) {
     return {
-      quem: "Seu nick aparece aqui no painel. Ele é o nome do seu personagem no servidor.",
-      estilo: "Os três primeiros estilos que você marcar viram os ícones do seu painel.",
-      mods: "Não sabe nome de mod? Tudo bem. Descreva do seu jeito ou deixe em branco.",
-      ritmo: "Com os horários de todo mundo, o Gabriel marca as sessões em grupo.",
-      hardware: "Nada aqui é lido do seu computador: você escreve. Não sabe? Deixe em branco e siga.",
-      enviar: "Antes de enviar você revisa tudo e pode mudar qualquer resposta."
+      quem: "Seu nick vira o nome do boneco aqui e no server.",
+      estilo: "Os 3 primeiros estilos viram ícones ali em cima.",
+      mods: "Não sabe? Marque a primeira e clique em avançar.",
+      ritmo: "Para combinar os horários da turma.",
+      hardware: "Não sabe algum dado? Só deixe em branco.",
+      enviar: "Dá para revisar e editar antes de enviar."
     }[stepId] || "";
   }
 
@@ -604,7 +607,7 @@
         if (!box) return;
         box.hidden = !Core.isVisible(f, state.answers);
         var where = box.querySelector(".where-box");
-        if (where && f.where) where.replaceWith(whereBox(f));
+        if (where && f.where) where.replaceWith(whereBox(f, where.open));
       });
       if (single && screen.type === "choice") scheduleAdvance(screen.id);
     };
@@ -762,9 +765,9 @@
           el("div", { class: "hero-bottom-row" }, [
             el("div", { class: "pixel-notch-card" }, [
               teeth(),
-              el("h2", { class: "hero-slide-title", text: "Monte o modpack das férias com a gente!" }),
-              el("p", { class: "hero-slide-desc", text: "Seis etapas rápidas: quem é você, seu estilo, mods, ritmo, computador e enviar. Uns 5 minutos, e dá para voltar e mudar qualquer resposta." }),
-              el("button", { type: "button", class: "btn-mc-green", onclick: start }, [el("span", { text: started ? "continuar de onde parei" : "bora começar" }), arrow()]),
+              el("h2", { class: "hero-slide-title", text: "Bora montar o modpack!" }),
+              el("p", { class: "hero-slide-desc", text: "Responde em 2 min o que você curte e qual é o seu PC." }),
+              el("button", { type: "button", class: "btn-mc-green", onclick: start }, [el("span", { text: started ? "continuar" : "bora começar" }), arrow()]),
               started ? el("div", { class: "hero-reset" }, [resetBtn]) : null
             ]),
             thumbs
@@ -775,9 +778,9 @@
     ]);
 
     var parts = [
-      { tag: "Parte 1", scene: "construcao", art: "pc", title: "Você responde", text: "Este questionário: do estilo de jogo ao computador de cada um." },
-      { tag: "Parte 2", scene: "magia", art: "magia", title: "O modpack nasce", text: "O Gabriel junta as respostas e monta um modpack que roda no PC mais fraco da turma." },
-      { tag: "Parte 3", scene: "aventura", art: "avatar", title: "Clicar e jogar", text: "Um programa próprio: você só entra e clica em jogar, com conta original ou não." }
+      { tag: "1", scene: "construcao", art: "pc", title: "Você responde", text: "Estilo + seu PC." },
+      { tag: "2", scene: "magia", art: "magia", title: "Sai o modpack", text: "Feito pro PC mais fraco." },
+      { tag: "3", scene: "aventura", art: "avatar", title: "Só jogar", text: "Um clique pra entrar." }
     ];
     var how = el("section", { class: "games-section", id: "como-funciona" }, [
       el("div", { class: "container" }, [
@@ -803,7 +806,7 @@
         el("div", { class: "gold-strip" }, [
           el("div", { class: "marketplace-intro" }, [
             el("h2", { text: "Partiu?" }),
-            el("p", { text: "Uma etapa por tela. Seu progresso fica salvo neste navegador: dá para fechar e continuar depois." })
+            el("p", { text: "Salva automático aqui no navegador." })
           ]),
           el("button", { type: "button", class: "btn-mc-gold", onclick: start }, [el("span", { text: started ? "continuar" : "começar agora" }), arrow()])
         ])
@@ -864,7 +867,7 @@
       el("div", { class: "container marketplace-layout" }, [
         el("div", { class: "marketplace-intro" }, [
           el("h2", { id: "t-review", text: "Confere aí" }),
-          el("p", { text: "Está tudo certo? Toque em \"editar\" para mudar qualquer resposta antes de enviar." }),
+          el("p", { text: "Tudo certo? Toque em \"editar\" se quiser mudar algo." }),
           sendBtn,
           status,
           renderHud(true)

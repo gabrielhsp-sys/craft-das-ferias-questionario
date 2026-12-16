@@ -757,13 +757,6 @@
           bg,
           el("div", { class: "hero-vignette" }),
           el("div", { class: "hero-top-row" }, [
-            el("div", { class: "gallery-notch" }, [
-              el("p", { text: "O Gabriel vai abrir um servidor de Minecraft com mods para a turma jogar junto nas férias. Suas respostas escolhem o que vai ter no jogo e garantem que ele rode liso no seu computador." }),
-              el("div", { class: "gallery-notch-actions" }, [
-                el("button", { type: "button", class: "btn-pill-cream", onclick: start }, [started ? "continuar" : "bora começar"]),
-                started ? resetBtn : el("a", { class: "btn-pill-outline", href: "#como-funciona" }, ["como funciona"])
-              ])
-            ]),
             renderHud(true)
           ]),
           el("div", { class: "hero-bottom-row" }, [
@@ -771,7 +764,8 @@
               teeth(),
               el("h2", { class: "hero-slide-title", text: "Monte o modpack das férias com a gente!" }),
               el("p", { class: "hero-slide-desc", text: "Seis etapas rápidas: quem é você, seu estilo, mods, ritmo, computador e enviar. Uns 5 minutos, e dá para voltar e mudar qualquer resposta." }),
-              el("button", { type: "button", class: "btn-mc-green", onclick: start }, [el("span", { text: started ? "continuar de onde parei" : "bora começar" }), arrow()])
+              el("button", { type: "button", class: "btn-mc-green", onclick: start }, [el("span", { text: started ? "continuar de onde parei" : "bora começar" }), arrow()]),
+              started ? el("div", { class: "hero-reset" }, [resetBtn]) : null
             ]),
             thumbs
           ])

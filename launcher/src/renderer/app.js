@@ -218,14 +218,14 @@
     if (ram) {
       var gbAlloc = (ram.allocatedMb / 1024).toFixed(1).replace(/\.0$/, '');
       hudRamBadge.textContent = 'RAM: ' + gbAlloc + ' GB (' + ram.xmx + ')';
+      var safeCap = ram.safeMaxMb || ram.recommendedMb;
       ramSummaryText.textContent =
         'Detectado: ' +
         ram.totalGb +
-        ' GB no PC • Recomendado seguro: ' +
+        ' GB no PC • Recomendado: ' +
         ram.recommendedMb +
-        ' MB • Teto permitido: ' +
-        ram.maxMb +
-        ' MB.';
+        ' MB' +
+        (ram.aboveSafeLimit ? ' • Aviso: acima do teto seguro (' + safeCap + ' MB).' : '.');
 
       ramAutoCheck.checked = cfg.ramMode !== 'manual';
       ramSlider.min = String(ram.minMb);

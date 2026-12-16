@@ -62,34 +62,35 @@ describe('RAM calculation (AD-4)', () => {
   it('returns expected defaults for 8 GB, 12 GB, 16 GB, and 32 GB machines', () => {
     assert.equal(calculateRam(8 * GB).xmx, '4096M');
     assert.equal(calculateRam(12 * GB).xmx, '5632M');
-    assert.equal(calculateRam(12 * GB).maxMb, 6144);
+    assert.equal(calculateRam(12 * GB).safeMaxMb, 6144);
     assert.equal(calculateRam(16 * GB).xmx, '7168M');
     assert.equal(calculateRam(32 * GB).xmx, '8192M');
   });
 
-  it('clamps manual RAM above safe ceiling and below minimum', () => {
+  it('allows manual RAM above detected/safe ceiling up to 16 GB+ while flagging aboveSafeLimit', () => {
     const on12GbHigh = calculateRam(12 * GB, 10240);
-    assert.equal(on12GbHigh.xmx, '6144M');
-    assert.equal(on12GbHigh.clamped, true);
+    assert.equal(on12GbHigh.xmx, '10240M');
+    assert.equal(on12GbHigh.clamped, false);
+    assert.equal(on12GbHigh.aboveSafeLimit, true);
 
-    const on16GbHigh = calculateRam(16 * GB, 15000);
-    // 16 GB - 4 GB headroom = 12288M max
-    assert.equal(on16GbHigh.xmx, '12288M');
-    assert.equal(on16GbHigh.clamped, true);
+    const onWslManual7Gb = calculateRam(7.7 * GB, 7168);
+    assert.equal(onWslManual7Gb.minMb, 2048);
+    assert.equal(onWslManual7Gb.maxMb, 16384);
+    assert.equal(onWslManual7Gb.xmx, '7168M');
+    assert.equal(onWslManual7Gb.aboveSafeLimit, true);
 
     const on16GbValid = calculateRam(16 * GB, 8192);
     assert.equal(on16GbValid.xmx, '8192M');
     assert.equal(on16GbValid.clamped, false);
+    assert.equal(on16GbValid.aboveSafeLimit, false);
 
     const tooLow = calculateRam(16 * GB, 1024);
     assert.equal(tooLow.xmx, '2048M');
     assert.equal(tooLow.clamped, true);
 
-    // WSL2 / 8 GB VM (~7.7 GB) must keep slider movable (minMb < maxMb)
-    const wslVm = calculateRam(7.7 * GB);
-    assert.equal(wslVm.minMb, 2048);
-    assert.ok(wslVm.maxMb >= 5632 && wslVm.maxMb > wslVm.minMb);
-    assert.equal(wslVm.xmx, '4096M');
+    const overAbsoluteMax = calculateRam(16 * GB, 99999);
+    assert.equal(overAbsoluteMax.xmx, '16384M');
+    assert.equal(overAbsoluteMax.clamped, true);
   });
 
   it('provides G1GC JVM args', () => {

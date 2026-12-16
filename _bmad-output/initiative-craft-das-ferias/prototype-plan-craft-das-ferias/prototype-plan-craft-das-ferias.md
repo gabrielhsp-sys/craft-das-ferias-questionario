@@ -3,6 +3,7 @@ title: "Craft das Férias: plano de protótipo"
 template: prototype-plan
 version: 1.3.0
 status: final
+updated_note: "2026-12-16: decisões de visual, estilos e hardware depois do teste da v1"
 created: "2026-12-16"
 updated: "2026-12-16"
 sources:
@@ -65,7 +66,7 @@ Como fazer o questionário e onde as respostas ficam:
 | B. Site próprio estático, respostas numa planilha do Google | questionário com cara do projeto, respostas numa planilha que o Gabriel já sabe usar | 1 a 2 dias; precisa hospedar |
 | C. Site próprio na Cloudflare (Pages + banco) | mesma cara, dados no mesmo lugar do site e do futuro launcher | mais tempo; mais peças para configurar |
 
-**Escolhida: B.** O critério era chegar a sexta com o questionário no ar e com cara própria. **Hardware pelo navegador:** o site lê o que o navegador entrega (placa de vídeo, núcleos de CPU, RAM aproximada) e preenche como chute inicial. A pessoa confirma ou corrige, porque o navegador é impreciso: a RAM aparece no máximo como "8 GB ou mais", e alguns navegadores escondem a placa de vídeo.
+**Escolhida: B.** O critério era chegar a sexta com o questionário no ar e com cara própria. **Hardware:** sem detecção pelo navegador (ver Decisions); caixas de texto com exemplo e instruções.
 
 ## Look and feel
 
@@ -84,10 +85,9 @@ Como fazer o questionário e onde as respostas ficam:
 **O que não trazer:**
 
 - o logo e a marca do Minecraft;
-- loja, marketplace, preços, cupom e trailers;
-- a estrutura de site de loja (menu no topo, banner grande e grade de cards).
+- conteúdo de loja: preços, cupom, compra e trailers (a *forma* das seções das refs pode e deve ser usada).
 
-O questionário ganha estrutura própria. [ASSUMPTION: ele vira uma jornada, uma pergunta ou um bloco por tela, com o clima das refs, em vez de uma página longa.]
+O questionário segue as refs de perto (ver Decisions). [ASSUMPTION: continua em etapas, uma por tela, e cada etapa tem a cara de uma seção da ref: abertura como o hero com cena em pixel art, estilos como a grade de cards ilustrados, etapas na barra de abas creme, progresso no painel de personagem.]
 
 O questionário funcionando vem antes do capricho visual, por causa do prazo de sexta.
 
@@ -96,7 +96,8 @@ O questionário funcionando vem antes do capricho visual, por causa do prazo de 
 Blocos de perguntas:
 
 - **Quem é:** nick no jogo; tem conta original (Microsoft) ou não; vai jogar mesmo ou ainda não sabe, para dimensionar o host.
-- **Estilo:** em escolhas simples (aventura ou decoração, explorar ou construir, fácil ou difícil, máquinas ou magia, chefões ou tranquilidade); o que adora e o que detesta.
+- **Estilo:** múltipla escolha em cards (aventura, exploração, magia, tecnologia e máquinas, construção e decoração, chefões e RPG, sobrevivência difícil, fazenda e culinária, novas dimensões, criaturas novas, armas e combate, transporte, terror); dificuldade; o que adora e o que detesta.
+- **Mods:** "que tipo de modpack você quer?" e "já viu algum mod que acha interessante? Qual?", em texto livre.
 - **Experiência:** já jogou modpack? Quais?
 - **Ritmo:** quantas horas por semana, em que dias e horários.
 - **Hardware:** desktop ou notebook; CPU, placa de vídeo, RAM, SSD ou HD; sistema operacional; internet. Explicar onde achar cada informação.
@@ -112,6 +113,9 @@ Blocos de perguntas:
 - **Corte por data:** questionário primeiro, porque o modpack depende das respostas, e o grupo não responde em um dia.
 - **Questionário em site próprio com planilha do Google (B):** tem cara própria e cabe no prazo de sexta.
 - **Host pago, contratado depois das respostas:** o tamanho do grupo ainda não é certo (10 é estimativa).
+- **Visual segue as refs de perto (16/12, depois da primeira versão):** cenas em pixel art, cards ilustrados, molduras, painel de personagem (HUD), barra de abas creme, faixa de partículas douradas. A primeira versão pegou só cores e fontes, e o Gabriel achou que "não tem nada a ver com as refs". Para este site, isso vale mais que a regra autoral padrão de evitar a casca navbar + hero + cards.
+- **Estilos em múltipla escolha:** marcar quantos quiser, em vez de pares "isso ou aquilo", porque fecha melhor o modpack. Mais duas caixas de texto: que tipo de modpack quer, e que mod já viu e quer acrescentar.
+- **Sem detecção de hardware pelo navegador:** o Firefox devolve de propósito uma placa genérica ("or similar") e não informa a RAM, então o chute saía errado. Ficam só caixas de texto com exemplo ("Ex.: RTX 3060 Ti") e as instruções de onde achar.
 
 ## Build
 

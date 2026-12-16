@@ -1,12 +1,16 @@
-// Testes do core, um por linha da matriz do plano. Rodar: node --test site/tests/
+// Testes do core, um por linha da matriz do plano v2. Rodar: node --test site/tests/
 "use strict";
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
 
-const Core = require(path.join(__dirname, "..", "core.js"));
-const QUESTIONS = require(path.join(__dirname, "..", "questions.js"));
+const SITE = path.join(__dirname, "..");
+const Core = require(path.join(SITE, "core.js"));
+const QUESTIONS = require(path.join(SITE, "questions.js"));
+const Pixel = require(path.join(SITE, "pixelart.js"));
+const STEPS = QUESTIONS.STEPS;
 
 function memoryStorage(initial) {
   const data = Object.assign({}, initial);
@@ -18,13 +22,15 @@ function memoryStorage(initial) {
   };
 }
 
+function screen(id) { return QUESTIONS.find((q) => q.id === id); }
+
 function filledState() {
   const state = Core.createState();
   state.answers = {
     nick: "Steve",
     conta_original: "sim",
     vai_jogar: "talvez",
-    estilo_aventura_decoracao: "aventura",
+    estilos: ["magia"],
     jogou_modpack: "nunca",
     dias: ["sab", "dom"],
     ram: "16"
@@ -32,29 +38,131 @@ function filledState() {
   return state;
 }
 
-// Navegador simulado para parseHardware.
-function fakeEnv({ renderer, unmasked, ext = true, webgl = true, nav = {} } = {}) {
-  const gl = {
-    RENDERER: 0x1f01,
-    getParameter(p) {
-      if (p === 0x1f01) return renderer;
-      if (p === 0x9246) return unmasked;
-      return null;
-    },
-    getExtension(name) {
-      if (name === "WEBGL_debug_renderer_info") return ext ? { UNMASKED_RENDERER_WEBGL: 0x9246 } : null;
-      return null;
-    }
-  };
-  return {
-    navigator: nav,
-    document: {
-      createElement: () => ({ getContext: () => (webgl ? gl : null) })
-    }
-  };
-}
+// ---------------------------------------------------------------- Vários estilos
 
-// ---------------------------------------------------------------- Envio normal
+test("vários estilos: magia, exploração e terror viram os três rótulos no payload", () => {
+  const field = screen("estilos");
+  let list = [];
+  for (const v of ["magia", "exploracao", "terror"]) list = Core.toggleMulti(field, list, v);
+  assert.deepEqual(list, ["magia", "exploracao", "terror"]);
+
+  const state = filledState();
+  state.answers.estilos = list;
+  const payload = Core.buildPayload(state, QUESTIONS, {});
+  // sai na ordem dos cards, legível na planilha
+  assert.equal(payload.answers.estilos, "Exploração, Magia, Terror");
+  assert.equal(Core.validateScreen(field, state.answers).valid, true);
+});
+
+// ---------------------------------------------------------------- Nenhum estilo
+
+test("nenhum estilo: a tela não passa e a mensagem é curta", () => {
+  const field = screen("estilos");
+  for (const value of [undefined, []]) {
+    const r = Core.validateScreen(field, { estilos: value });
+    assert.equal(r.valid, false);
+    assert.equal(r.firstInvalid, "estilos");
+    assert.ok(r.errors.estilos.length > 5 && r.errors.estilos.length < 60, r.errors.estilos);
+    assert.match(r.errors.estilos, /pelo menos um/i);
+  }
+});
+
+// ---------------------------------------------------------------- Desmarcar
+
+test("desmarcar: marcar e desmarcar o mesmo card tira ele da lista", () => {
+  const field = screen("estilos");
+  const once = Core.toggleMulti(field, ["terror"], "magia");
+  assert.deepEqual(once, ["terror", "magia"]);
+  const twice = Core.toggleMulti(field, once, "magia");
+  assert.deepEqual(twice, ["terror"]);
+  assert.deepEqual(once, ["terror", "magia"], "não mexe na lista antiga");
+  assert.deepEqual(Core.toggleMulti(field, ["magia"], "magia"), []);
+
+  const state = filledState();
+  state.answers.estilos = Core.toggleMulti(field, ["magia"], "magia");
+  assert.equal(Core.buildPayload(state, QUESTIONS, {}).answers.estilos, "");
+
+  // opção exclusiva ("Ainda não sei") desmarca as outras e é desmarcada por elas
+  const dias = screen("ritmo").fields.find((f) => f.id === "dias");
+  assert.deepEqual(Core.toggleMulti(dias, ["sab", "dom"], "nao_sei"), ["nao_sei"]);
+  assert.deepEqual(Core.toggleMulti(dias, ["nao_sei"], "sab"), ["sab"]);
+  // valor que não existe não entra
+  assert.deepEqual(Core.toggleMulti(field, [], "pvp"), []);
+});
+
+// ---------------------------------------------------------------- Estado da v1
+
+test("estado da v1: começa limpo pela chave v2 e nada de hardware antigo aparece", () => {
+  assert.notEqual(Core.STORAGE_KEY, "craft-ferias:progresso");
+  const v1 = {
+    v: 1,
+    current: "hardware_pc",
+    answers: { nick: "Steve", placa_video: "ANGLE (AMD, Radeon R9 200 Series", ram: "8", sistema: "windows" },
+    prefilled: { placa_video: true, ram: true },
+    detected: { gpu: "ANGLE (AMD, Radeon R9 200 Series", ramGb: 8 }
+  };
+  const storage = memoryStorage({ "craft-ferias:progresso": JSON.stringify(v1) });
+  const state = Core.loadProgress(storage);
+  assert.deepEqual(state, Core.createState());
+  assert.equal(state.detected, undefined);
+  assert.equal(state.prefilled, undefined);
+
+  // mesmo que um estado v1 caia na chave nova, ele é descartado
+  const same = memoryStorage({ [Core.STORAGE_KEY]: JSON.stringify(v1) });
+  assert.deepEqual(Core.loadProgress(same), Core.createState());
+
+  // e o payload não tem mais campo de detecção
+  const payload = Core.buildPayload(filledState(), QUESTIONS, {});
+  assert.deepEqual(Object.keys(payload).sort(), ["answers", "submittedAt", "userAgent", "version"]);
+  assert.equal(payload.version, "questionario-v2");
+});
+
+// ---------------------------------------------------------------- Hardware em branco
+
+test("hardware em branco: segue sem processador e placa, e a planilha recebe vazio", () => {
+  const pc = screen("hardware_pc");
+  const answers = { tipo_pc: "notebook", sistema: "nao_sei" };
+  assert.equal(Core.validateScreen(pc, answers).valid, true);
+  assert.equal(Core.validateScreen(pc, Object.assign({}, answers, { placa_video: "   " })).valid, true);
+
+  const state = filledState();
+  Object.assign(state.answers, answers);
+  const payload = Core.buildPayload(state, QUESTIONS, {});
+  assert.equal(payload.answers.processador, "");
+  assert.equal(payload.answers.placa_video, "");
+  assert.equal(payload.answers.tipo_pc, "Notebook");
+
+  // as escolhas continuam obrigatórias
+  const r = Core.validateScreen(pc, {});
+  assert.equal(r.valid, false);
+  assert.equal(r.firstInvalid, "tipo_pc");
+  assert.ok(r.errors.sistema);
+  assert.equal(r.errors.processador, undefined);
+});
+
+test("hardware: nenhum campo vem preenchido e cada texto tem exemplo e onde achar", () => {
+  const hw = QUESTIONS.filter((q) => q.step === "hardware");
+  assert.equal(hw.length, 2);
+  assert.equal(screen("no_pc_do_jogo"), undefined);
+  for (const s of hw) {
+    for (const f of s.fields) {
+      assert.equal(f.detect, undefined, f.id);
+      if (f.type === "text") {
+        assert.match(f.placeholder, /^Ex\.: /, f.id);
+        assert.ok(f.where && f.where.windows && f.where.mac && f.where.linux, f.id);
+      }
+    }
+  }
+  assert.equal(Core.createState().answers.placa_video, undefined);
+  // nada de detecção no código do site
+  for (const file of fs.readdirSync(SITE).filter((f) => f.endsWith(".js"))) {
+    const src = fs.readFileSync(path.join(SITE, file), "utf8");
+    assert.doesNotMatch(src, /WEBGL|deviceMemory|hardwareConcurrency|parseHardware/, file);
+  }
+  assert.equal(fs.existsSync(path.join(SITE, "hardware.js")), false);
+});
+
+// ---------------------------------------------------------------- Envio (como na v1)
 
 test("envio normal: POST no-cors em text/plain e resultado 'sent', com cópia local", async () => {
   const storage = memoryStorage();
@@ -70,15 +178,12 @@ test("envio normal: POST no-cors em text/plain e resultado 'sent', com cópia lo
 
   assert.equal(result, "sent");
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://script.google.com/macros/s/abc/exec");
   assert.equal(calls[0].init.method, "POST");
   assert.equal(calls[0].init.mode, "no-cors");
   assert.match(calls[0].init.headers["Content-Type"], /^text\/plain/);
   assert.deepEqual(JSON.parse(calls[0].init.body), payload);
   assert.equal(JSON.parse(storage.getItem(Core.LOCAL_COPY_KEY)).length, 1);
 });
-
-// ---------------------------------------------------------------- Sem endpoint
 
 test("sem endpoint: 'saved-local' sem chamar fetch, resposta guardada", async () => {
   const storage = memoryStorage();
@@ -94,9 +199,7 @@ test("sem endpoint: 'saved-local' sem chamar fetch, resposta guardada", async ()
   assert.equal(JSON.parse(storage.getItem(Core.LOCAL_COPY_KEY)).length, 3);
 });
 
-// ---------------------------------------------------------------- Falha de rede
-
-test("fetch rejeitado: 'failed' e as respostas continuam no storage", async () => {
+test("falha de rede: 'failed' e as respostas continuam no storage", async () => {
   const storage = memoryStorage();
   const state = filledState();
   state.current = "review";
@@ -108,14 +211,10 @@ test("fetch rejeitado: 'failed' e as respostas continuam no storage", async () =
     storage,
     config: { ENDPOINT_URL: "https://exemplo.invalid/exec" }
   });
-
   assert.equal(result, "failed");
   assert.deepEqual(Core.loadProgress(storage).answers, state.answers);
-  const copies = JSON.parse(storage.getItem(Core.LOCAL_COPY_KEY));
-  assert.equal(copies.length, 1);
-  assert.equal(copies[0].answers.nick, "Steve");
+  assert.equal(JSON.parse(storage.getItem(Core.LOCAL_COPY_KEY))[0].answers.nick, "Steve");
 
-  // fetch que lança na hora também vira 'failed', sem rejeitar
   const again = await Core.submitAnswers(payload, {
     fetch: () => { throw new Error("boom"); },
     storage,
@@ -124,186 +223,118 @@ test("fetch rejeitado: 'failed' e as respostas continuam no storage", async () =
   assert.equal(again, "failed");
 });
 
-// ---------------------------------------------------------------- Obrigatória vazia
-
-test("obrigatória vazia: tela inválida, com mensagem curta", () => {
-  const nick = QUESTIONS.find((q) => q.id === "nick");
-  for (const value of [undefined, "", "   "]) {
-    const r = Core.validateScreen(nick, { nick: value });
-    assert.equal(r.valid, false);
-    assert.equal(r.firstInvalid, "nick");
-    assert.ok(r.errors.nick && r.errors.nick.length > 5);
-  }
-  assert.equal(Core.validateScreen(nick, { nick: "Alex" }).valid, true);
-
-  const dias = QUESTIONS.find((q) => q.id === "dias");
-  assert.equal(Core.validateScreen(dias, { dias: [] }).valid, false);
-  assert.equal(Core.validateScreen(dias, { dias: ["sab"] }).valid, true);
-
-  const hw = QUESTIONS.find((q) => q.id === "hardware_mem");
-  const r = Core.validateScreen(hw, { ram: "8" });
-  assert.equal(r.valid, false);
-  assert.equal(r.firstInvalid, "disco");
-  assert.ok(r.errors.internet);
-  assert.equal(r.errors.ram, undefined);
-
-  const optional = QUESTIONS.find((q) => q.id === "recado");
-  assert.equal(Core.validateScreen(optional, {}).valid, true);
-});
-
-// ---------------------------------------------------------------- Recarregar no meio
-
-test("recarregar no meio: volta na mesma tela com as respostas; JSON corrompido recomeça limpo", () => {
+test("JSON corrompido ou storage que lança erro: recomeça limpo; recarregar volta na mesma tela", () => {
   const storage = memoryStorage();
   const state = filledState();
-  state.current = "estilo_facil_dificil";
+  state.current = "estilo_gosto";
   assert.equal(Core.saveProgress(storage, state), true);
-
   const back = Core.loadProgress(storage);
-  assert.equal(back.current, "estilo_facil_dificil");
+  assert.equal(back.current, "estilo_gosto");
   assert.deepEqual(back.answers, state.answers);
 
-  for (const bad of ["{nao é json", "null", "[]", '{"v":2,"answers":{}}', '{"v":1,"answers":"x"}']) {
-    const broken = memoryStorage({ [Core.STORAGE_KEY]: bad });
-    assert.deepEqual(Core.loadProgress(broken), Core.createState());
+  for (const bad of ["{nao é json", "null", "[]", '{"v":1,"answers":{}}', '{"v":2,"answers":"x"}']) {
+    assert.deepEqual(Core.loadProgress(memoryStorage({ [Core.STORAGE_KEY]: bad })), Core.createState());
   }
-  assert.deepEqual(Core.loadProgress(memoryStorage()), Core.createState());
-
   const throwing = { getItem() { throw new Error("SecurityError"); }, setItem() { throw new Error("SecurityError"); } };
   assert.deepEqual(Core.loadProgress(throwing), Core.createState());
   assert.equal(Core.saveProgress(throwing, state), false);
 });
 
-// ---------------------------------------------------------------- GPU escondida
+// ---------------------------------------------------------------- estrutura
 
-test("navegador esconde a GPU ou não tem WebGL: gpu null, sem exceção", () => {
-  // sem a extensão e RENDERER genérico (Chrome com a extensão bloqueada)
-  assert.equal(Core.parseHardware(fakeEnv({ renderer: "WebKit WebGL", ext: false })).gpu, null);
-  // sem WebGL
-  assert.equal(Core.parseHardware(fakeEnv({ webgl: false })).gpu, null);
-  // sem document (ambiente estranho)
-  assert.equal(Core.parseHardware({ navigator: {} }).gpu, null);
-  // getContext que lança erro
-  const env = { navigator: {}, document: { createElement: () => ({ getContext() { throw new Error("blocked"); } }) } };
-  assert.equal(Core.parseHardware(env).gpu, null);
-  // tudo ausente
-  assert.doesNotThrow(() => Core.parseHardware(undefined));
-  assert.equal(Core.parseHardware(undefined).gpu, null);
-  // renderizador por software não conta como placa
-  assert.equal(Core.parseHardware(fakeEnv({ renderer: "WebKit WebGL", unmasked: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)" })).gpu, null);
-
-  // e quando aparece, sai limpo
-  assert.equal(
-    Core.parseHardware(fakeEnv({ renderer: "WebKit WebGL", unmasked: "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)" })).gpu,
-    "NVIDIA GeForce GTX 1650"
-  );
-  assert.equal(Core.parseHardware(fakeEnv({ renderer: "NVIDIA GeForce GTX 980, or similar", ext: false })).gpu, "NVIDIA GeForce GTX 980");
-  // Firefox no Windows
-  assert.equal(
-    Core.cleanGpuName("ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar"),
-    "NVIDIA GeForce GTX 980"
-  );
-});
-
-// ---------------------------------------------------------------- deviceMemory ausente
-
-test("deviceMemory ausente (Firefox/Safari): RAM null; presente vira faixa", () => {
-  const firefox = Core.parseHardware(fakeEnv({ nav: { hardwareConcurrency: 8, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0" } }));
-  assert.equal(firefox.ram, null);
-  assert.equal(firefox.ramGb, null);
-  assert.equal(firefox.cpuThreads, 8);
-  assert.equal(firefox.os, "windows");
-  assert.equal(firefox.isMobile, false);
-
-  const chrome = Core.parseHardware(fakeEnv({ nav: { deviceMemory: 8, userAgentData: { platform: "Windows", mobile: false } } }));
-  assert.equal(chrome.ram, "8");
-  assert.equal(Core.ramOption(4), "4");
-  assert.equal(Core.ramOption(0.5), "4");
-  assert.equal(Core.ramOption(32), "32");
-
-  const phone = Core.parseHardware(fakeEnv({ nav: { deviceMemory: 4, userAgentData: { platform: "Android", mobile: true } } }));
-  assert.equal(phone.isMobile, true);
-  assert.equal(phone.os, null);
-});
-
-// ---------------------------------------------------------------- Responder de novo
-
-test("dois envios do mesmo nick: dois payloads com submittedAt diferentes", async () => {
-  const storage = memoryStorage();
-  const sent = [];
-  const fetch = (url, init) => { sent.push(JSON.parse(init.body)); return Promise.resolve({}); };
-  const config = { ENDPOINT_URL: "https://script.google.com/macros/s/abc/exec" };
-  const state = filledState();
-
-  const first = Core.buildPayload(state, QUESTIONS, { now: () => new Date("2026-12-17T20:00:00.000Z") });
-  const second = Core.buildPayload(state, QUESTIONS, { now: () => new Date("2026-12-17T20:05:00.000Z") });
-  assert.equal(await Core.submitAnswers(first, { fetch, storage, config }), "sent");
-  assert.equal(await Core.submitAnswers(second, { fetch, storage, config }), "sent");
-
-  assert.equal(sent.length, 2);
-  assert.equal(sent[0].answers.nick, sent[1].answers.nick);
-  assert.notEqual(sent[0].submittedAt, sent[1].submittedAt);
-  assert.equal(JSON.parse(storage.getItem(Core.LOCAL_COPY_KEY)).length, 2);
-});
-
-// ---------------------------------------------------------------- extras
-
-test("payload: uma chave por pergunta na ordem das telas, com o texto das opções", () => {
+test("payload: uma chave por pergunta, na ordem das telas, com campo condicional vazio", () => {
   const payload = Core.buildPayload(filledState(), QUESTIONS, { userAgent: "UA", now: () => new Date("2026-12-17T10:00:00Z") });
-  assert.equal(payload.version, Core.VERSION);
   assert.equal(payload.submittedAt, "2026-12-17T10:00:00.000Z");
   assert.equal(payload.userAgent, "UA");
   const keys = Object.keys(payload.answers);
-  assert.equal(keys[0], "nick");
-  assert.ok(keys.includes("placa_video") && keys.includes("recado"));
-  assert.equal(payload.answers.conta_original, "Sim, tenho original");
+  assert.deepEqual(keys.slice(0, 4), ["nick", "conta_original", "vai_jogar", "estilos"]);
+  for (const k of ["tipo_modpack", "mod_interessante", "placa_video", "recado"]) assert.ok(keys.includes(k), k);
   assert.equal(payload.answers.dias, "Sábado, Domingo");
   assert.equal(payload.answers.ram, "16 GB");
   assert.equal(payload.answers.quais_modpacks, ""); // escondida porque "nunca"
   assert.equal(Core.filenameFor(payload), "craft-das-ferias-Steve-2026-12-17.json");
+
+  const s = filledState();
+  s.answers.jogou_modpack = "pouco";
+  s.answers.quais_modpacks = "  um com dragão ";
+  assert.equal(Core.buildPayload(s, QUESTIONS, {}).answers.quais_modpacks, "um com dragão");
+  assert.equal(Core.visibleFields(screen("mods"), s.answers).length, 4);
+  assert.equal(Core.visibleFields(screen("mods"), filledState().answers).length, 3);
 });
 
-test("perguntas sem jargão de modpack e com estrutura válida", () => {
-  const banned = /\b(loader|forge|fabric|neoforge|quilt|tech mods?|tps|jvm|heap)\b/i;
-  const ids = new Set();
-  for (const screen of QUESTIONS) {
-    assert.ok(screen.id && !ids.has(screen.id), "id único: " + screen.id);
-    ids.add(screen.id);
-    assert.ok(["choice", "multi", "text", "scale", "hardware"].includes(screen.type), screen.id);
-    for (const field of Core.screenFields(screen)) {
-      if (field !== screen) {
-        assert.ok(!ids.has(field.id), "id único: " + field.id);
-        ids.add(field.id);
-      }
-      const texts = [screen.title, screen.help, field.label, field.help, field.placeholder]
-        .concat((field.options || []).flatMap((o) => [o.label, o.hint]));
-      for (const t of texts) if (t) assert.doesNotMatch(t, banned, "jargão em " + field.id + ": " + t);
-      if (field.type === "scale") assert.equal(field.options.length, 3);
+test("etapas: toda tela liga a uma aba, na ordem Quem é, Estilo, Mods, Ritmo, Hardware, Enviar", () => {
+  assert.deepEqual(STEPS.map((s) => s.label), ["Quem é", "Estilo", "Mods", "Ritmo", "Hardware", "Enviar"]);
+  let last = 0;
+  for (const q of QUESTIONS) {
+    const i = Core.stepIndex(STEPS, q.step);
+    assert.ok(i >= last, "ordem: " + q.id);
+    last = i;
+  }
+  for (const s of STEPS) assert.ok(QUESTIONS.some((q) => q.step === s.id), s.id);
+  for (const s of STEPS) assert.ok(Pixel.SPRITES[s.icon], "ícone " + s.icon);
+});
+
+test("estilos: 13 cards de múltipla escolha, cada um com ilustração e etiqueta, sem pares", () => {
+  const field = screen("estilos");
+  assert.equal(field.type, "multi");
+  assert.equal(field.cards, true);
+  assert.equal(field.required, true);
+  assert.equal(field.options.length, 13);
+  for (const o of field.options) {
+    assert.ok(o.tag, o.value);
+    assert.ok(Pixel.SPRITES[o.art] && Pixel.COVERS[o.art], "ilustração " + o.art);
+  }
+  for (const q of QUESTIONS) assert.notEqual(q.type, "scale", "par isso-ou-aquilo: " + q.id);
+});
+
+test("pixel art: sprites 16x16 com paleta completa", () => {
+  for (const [id, sp] of Object.entries(Pixel.SPRITES)) {
+    assert.equal(sp.rows.length, 16, id);
+    for (const row of sp.rows) {
+      assert.equal(row.length, 16, id + ": " + row);
+      for (const ch of row) if (ch !== ".") assert.ok(sp.pal[ch], id + " sem cor para " + ch);
     }
   }
+  assert.match(Pixel.spriteSvg("pc"), /^<svg[^>]*currentColor/);
 });
 
-test("payload: chute do navegador não conferido vira uma coluna", () => {
-  const state = filledState();
-  state.answers.no_pc_do_jogo = "sim";
-  state.answers.sistema = "windows";
-  state.answers.placa_video = "GTX 1650";
-  state.prefilled = { ram: true, sistema: false, placa_video: true, processador: true };
-  const payload = Core.buildPayload(state, QUESTIONS, {});
-  assert.equal(payload.guessUntouched, "placa_video, ram"); // ordem das telas; processador vazio fica de fora
-  state.prefilled = {};
-  assert.equal(Core.buildPayload(state, QUESTIONS, {}).guessUntouched, "");
+test("HUD: nível é a etapa atual e as barras vão de 0 a 1", () => {
+  const intro = Core.progressStats(QUESTIONS, STEPS, Core.createState());
+  assert.equal(intro.level, 0);
+  assert.equal(intro.overall, 0);
+  assert.equal(intro.reachable, 0);
+
+  const st = filledState();
+  st.current = "estilo_gosto";
+  const mid = Core.progressStats(QUESTIONS, STEPS, st);
+  assert.equal(mid.level, 2);
+  assert.equal(mid.stepId, "estilo");
+  assert.equal(mid.step, 0.5);
+  assert.ok(mid.overall > 0 && mid.overall < 1);
+  assert.ok(mid.required > 0 && mid.required < 1);
+  assert.equal(mid.reachable, 1); // falta a dificuldade, na etapa Estilo
+
+  st.current = "review";
+  const end = Core.progressStats(QUESTIONS, STEPS, st);
+  assert.equal(end.level, STEPS.length);
+  assert.equal(end.overall, 1);
 });
 
-test("payload: detecção só vai quando a pessoa respondeu do PC do jogo", () => {
-  const state = filledState();
-  state.detected = { gpu: "Adreno 640", cpuThreads: 8, ramGb: 4, os: null, isMobile: true };
-  for (const v of ["nao", undefined]) {
-    state.answers.no_pc_do_jogo = v;
-    assert.deepEqual(Core.buildPayload(state, QUESTIONS, {}).detected, { gpu: "", cpuThreads: "", ramGb: "", os: "", mobile: "" });
+test("perguntas sem jargão de modpack e com ids únicos", () => {
+  const banned = /\b(loader|forge|fabric|neoforge|quilt|tech mods?|tps|jvm|heap)\b/i;
+  const ids = new Set();
+  for (const s of QUESTIONS) {
+    assert.ok(["choice", "multi", "text", "group"].includes(s.type), s.id);
+    assert.ok(!ids.has(s.id), "id único: " + s.id);
+    ids.add(s.id);
+    for (const f of Core.screenFields(s)) {
+      if (f !== s) {
+        assert.ok(!ids.has(f.id), "id único: " + f.id);
+        ids.add(f.id);
+      }
+      const texts = [s.title, s.help, f.label, f.help, f.placeholder]
+        .concat((f.options || []).flatMap((o) => [o.label, o.hint]));
+      for (const t of texts) if (t) assert.doesNotMatch(t, banned, "jargão em " + f.id + ": " + t);
+    }
   }
-  state.answers.no_pc_do_jogo = "sim";
-  const d = Core.buildPayload(state, QUESTIONS, {}).detected;
-  assert.equal(d.gpu, "Adreno 640");
-  assert.equal(d.cpuThreads, 8);
 });

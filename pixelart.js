@@ -668,7 +668,12 @@
       });
       return;
     }
-    var scale = list.length <= 10 ? 2 : 1;
+    // escala 2 só se todas as fileiras couberem acima do pedestal
+    var fits = function (sc) {
+      var pr = Math.max(1, Math.floor((w * 0.86) / (16 * sc + 4)));
+      return Math.ceil(list.length / pr) * (16 * sc + 3) <= h * 0.82;
+    };
+    var scale = fits(2) ? 2 : 1;
     var size = 16 * scale;
     var perRow = Math.max(1, Math.floor((w * 0.86) / (size + 4)));
     var rows = Math.ceil(list.length / perRow);

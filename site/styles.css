@@ -355,16 +355,9 @@ button {
   padding: 0 20px 0 0;
   flex-wrap: wrap;
 }
-.gallery-notch {
-  background: rgba(37, 37, 37, 0.94);
-  border-right: 1px solid rgba(235, 232, 198, 0.25);
-  border-bottom: 1px solid rgba(235, 232, 198, 0.25);
-  border-bottom-right-radius: 16px;
-  padding: 18px 22px;
-  max-width: 440px;
-}
-.gallery-notch p { font-size: 0.85rem; color: var(--cream-dim); margin-bottom: 12px; line-height: 1.5; }
-.gallery-notch-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-top-row { padding-top: 20px; }
+.hero-top-row .rpg-hud-widget { margin-left: auto; }
+.hero-reset { margin-top: 14px; }
 
 /* HUD do personagem */
 .rpg-hud-widget {
@@ -1032,7 +1025,6 @@ button {
   .hero-wrapper { padding: 20px 0 28px; }
   .hero-stage { min-height: 0; }
   .hero-top-row { padding: 0; }
-  .gallery-notch { max-width: none; border-right: 0; border-bottom-right-radius: 0; }
   .hero-top-row .rpg-hud-widget { margin: 0 12px; width: calc(100% - 24px); }
   .hero-bottom-row { padding: 36px 0 0; gap: 16px; }
   .hero-bottom-row .pixel-notch-card { padding: 24px 18px 20px; }

@@ -36,6 +36,19 @@ Provado: 34/34 testes; bundle `0.2.2` gerado (345 jars, 21 extras); servidor ded
 
 Incidente: o boot do cliente dentro do WSL (7 GB no total) com `-Xmx4608M` estourou a memória e derrubou o WSL. Boot do cliente com 0.2.2 fica `needs-verification`: fazer no Windows (Prism ou launcher Windows), nunca de novo no WSL com esse limite.
 
+Atualização (Gabriel): o launcher abriu com o pack `0.2.2` (RAM automática `4096M`), conta Microsoft conectada, "Modpack v0.2.2 pronto!". Boot do cliente = confirmado por ele.
+
+Arquivos mexidos nesta sessão (Claude Code, commit `490bbb2`): `launcher/src/renderer/app.js` (loop rAF da cena), `launcher/src/renderer/pixelart.js` (frame contínuo, piscadas com `fi`), `launcher/tests/pixelart.test.js` (novo), `modpack/extras.json` + `modpack/extras.mjs` (novos), `modpack/build-bundle.mjs` (`--extras`), `modpack/tests/extras.test.js` (novo), `modpack/README.md` (seção 1b e checklist do host), `.gitignore` (`modpack/cache/`). Fora do Git: `modpack/cache/extras/` (21 jars) e `modpack/out/atm9nf-bundle-0.2.2.zip` + `manifest.json` (com `bundleUrl` `file://` local).
+
+Pendente (para continuar no Antigravity):
+- Revisão `quick` deste plano não rodou; `status` continua `in-progress`.
+- Publicação: o launcher lê `https://github.com/gabrielhsp-sys/craft-das-ferias/releases/latest/download/manifest.json`, mas esse repositório não existe (único remoto: `questionario`). Criar repo/push só com ok explícito do Gabriel.
+- Host: contratar e seguir o checklist do `modpack/README.md`; depois regerar o manifest com `--server-address`.
+- `build:win` do launcher nunca gerado/testado.
+- Login Microsoft em outro PC: não testado.
+
+Como atualizar os jogadores (ex.: `0.2.3`): mexer em `extras.json` (ou na pasta `mods/` da instância Prism) → `extras.mjs lock && extras.mjs fetch` (o `lock` sobe **todos** os extras para a versão mais nova) → `build-bundle.mjs --extras --pack-version 0.2.3 --server-address ...` → publicar a Release. O launcher compara `packVersion`/`bundleSha256` e troca `mods/`, `config/`, `kubejs/`, `defaultconfigs/` e `packmenu/` inteiros, preservando `saves/` e `options.txt`. O servidor não se atualiza sozinho: subir de novo os jars de `extras.mjs server --out ...`.
+
 Fonte do pack: instância Prism no Windows (`.../PrismLauncher/instances/All the Mods 9 - No Frills/minecraft`, 325 jars, já com tombstone e skinrestorer). Lista do ATM10 completo lida da instância Prism do ATM10 (`mods/.index`).
 
 ## Verification

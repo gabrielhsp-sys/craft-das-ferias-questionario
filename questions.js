@@ -27,7 +27,7 @@
     { id: "enviar", label: "Enviar", title: "Enviar", icon: "bau" }
   ];
 
-  var TASK_MANAGER = "Aperte Ctrl + Shift + Esc, abra \"Desempenho\" e clique em ";
+  var TASK_MANAGER = "Ctrl + Shift + Esc → Desempenho → ";
 
   var questions = [
     // ---------------- quem é ----------------
@@ -35,14 +35,12 @@
       id: "quem",
       step: "quem",
       type: "group",
-      title: "Crie o seu personagem",
-      help: "Três perguntas rápidas para o Gabriel saber quem vem e preparar o programa de abrir o jogo.",
+      title: "Quem é você?",
       fields: [
         {
           id: "nick",
           short: "Nick",
-          label: "Qual é o seu nick no jogo?",
-          help: "O nome que aparece em cima da sua cabeça no Minecraft. Se ainda não tem, invente um agora.",
+          label: "Seu nick no jogo",
           type: "text",
           required: true,
           maxLength: 32,
@@ -51,21 +49,19 @@
         {
           id: "conta_original",
           short: "Conta original",
-          label: "Você tem Minecraft original?",
-          help: "Original é o comprado, que entra com conta da Microsoft. Os dois jeitos funcionam no servidor.",
+          label: "Tem Minecraft original?",
           type: "choice",
           required: true,
           options: [
-            { value: "sim", label: "Sim, tenho original" },
-            { value: "nao", label: "Não, jogo sem conta original" },
+            { value: "sim", label: "Sim (Microsoft)" },
+            { value: "nao", label: "Não (offline)" },
             { value: "nao_sei", label: "Não sei" }
           ]
         },
         {
           id: "vai_jogar",
           short: "Vai jogar?",
-          label: "Você vai jogar mesmo nas férias?",
-          help: "Serve para escolher o tamanho do servidor. \"Talvez\" é uma resposta honesta.",
+          label: "Vai jogar nas férias?",
           type: "choice",
           required: true,
           options: [
@@ -81,69 +77,66 @@
       id: "estilos",
       step: "estilo",
       short: "Estilos",
-      title: "Do que você curte no jogo?",
-      help: "Marque quantos quiser, pelo menos um. Toque de novo para desmarcar.",
+      title: "Do que você curte?",
+      help: "Toque nos cards (mín. 1).",
       type: "multi",
       cards: true,
       required: true,
       errorMessage: "Marque pelo menos um estilo para continuar.",
       options: [
-        { value: "aventura", label: "Aventura", tag: "Aventura", art: "aventura", hint: "sair por aí atrás de tesouro e masmorra" },
-        { value: "exploracao", label: "Exploração", tag: "Exploração", art: "exploracao", hint: "ver lugares novos, cavernas e biomas" },
-        { value: "magia", label: "Magia", tag: "Magia", art: "magia", hint: "feitiços, poções e varinhas" },
-        { value: "tecnologia", label: "Tecnologia e máquinas", tag: "Máquinas", art: "tecnologia", hint: "esteiras, fábricas, coisas que trabalham sozinhas" },
-        { value: "construcao", label: "Construção e decoração", tag: "Construção", art: "construcao", hint: "blocos e móveis novos para deixar a base bonita" },
-        { value: "chefoes", label: "Chefões e RPG", tag: "RPG", art: "chefoes", hint: "monstros gigantes, níveis e equipamento" },
-        { value: "sobrevivencia", label: "Sobrevivência difícil", tag: "Hardcore", art: "sobrevivencia", hint: "fome, frio e perigo de verdade" },
-        { value: "fazenda", label: "Fazenda e culinária", tag: "Fazenda", art: "fazenda", hint: "plantar, criar bicho e cozinhar" },
-        { value: "dimensoes", label: "Novas dimensões", tag: "Dimensões", art: "dimensoes", hint: "portais para outros mundos" },
-        { value: "criaturas", label: "Criaturas novas", tag: "Criaturas", art: "criaturas", hint: "bichos e monstros que não existem no jogo normal" },
-        { value: "combate", label: "Armas e combate", tag: "Combate", art: "combate", hint: "espadas, armaduras e lutas melhores" },
-        { value: "transporte", label: "Transporte", tag: "Transporte", art: "transporte", hint: "trens, barcos, balões e afins" },
-        { value: "terror", label: "Terror", tag: "Terror", art: "terror", hint: "sustos, escuro e coisa estranha à noite" }
+        { value: "aventura", label: "Aventura", tag: "Aventura", art: "aventura", hint: "tesouros e masmorras" },
+        { value: "exploracao", label: "Exploração", tag: "Exploração", art: "exploracao", hint: "biomas e cavernas" },
+        { value: "magia", label: "Magia", tag: "Magia", art: "magia", hint: "feitiços e poções" },
+        { value: "tecnologia", label: "Tecnologia e máquinas", tag: "Máquinas", art: "tecnologia", hint: "fábricas e esteiras" },
+        { value: "construcao", label: "Construção e decoração", tag: "Construção", art: "construcao", hint: "blocos e móveis" },
+        { value: "chefoes", label: "Chefões e RPG", tag: "RPG", art: "chefoes", hint: "bosses e níveis" },
+        { value: "sobrevivencia", label: "Sobrevivência difícil", tag: "Hardcore", art: "sobrevivencia", hint: "fome, frio e perigo" },
+        { value: "fazenda", label: "Fazenda e culinária", tag: "Fazenda", art: "fazenda", hint: "plantar e cozinhar" },
+        { value: "dimensoes", label: "Novas dimensões", tag: "Dimensões", art: "dimensoes", hint: "outros mundos" },
+        { value: "criaturas", label: "Criaturas novas", tag: "Criaturas", art: "criaturas", hint: "bichos novos" },
+        { value: "combate", label: "Armas e combate", tag: "Combate", art: "combate", hint: "espadas e lutas" },
+        { value: "transporte", label: "Transporte", tag: "Transporte", art: "transporte", hint: "trens, barcos e balões" },
+        { value: "terror", label: "Terror", tag: "Terror", art: "terror", hint: "sustos à noite" }
       ]
     },
     {
       id: "estilo_gosto",
       step: "estilo",
       type: "group",
-      title: "Do seu jeito",
-      help: "Agora o tempero: quão difícil, o que você adora e o que você não aguenta.",
+      title: "Preferências",
       fields: [
         {
           id: "dificuldade",
           short: "Dificuldade",
-          label: "O jogo deve ser fácil ou difícil?",
+          label: "Dificuldade",
           type: "choice",
           required: true,
           options: [
-            { value: "facil", label: "Fácil", hint: "jogar de boa, sem estresse" },
-            { value: "normal", label: "No meio", hint: "um pouco de perigo" },
-            { value: "dificil", label: "Difícil", hint: "morrer mais e precisar se preparar" },
+            { value: "facil", label: "Fácil" },
+            { value: "normal", label: "No meio" },
+            { value: "dificil", label: "Difícil" },
             { value: "tanto_faz", label: "Tanto faz" }
           ]
         },
         {
           id: "adora",
           short: "O que adora",
-          label: "O que você mais curte fazer no Minecraft?",
-          help: "Qualquer coisa vale: minerar, fazer fazenda, lutar, pegar cavalo, montar redstone, só conversar.",
+          label: "O que mais curte fazer?",
           type: "text",
-          multiline: true,
+          multiline: false,
           required: false,
           maxLength: 600,
-          placeholder: "Ex.: minerar com os amigos e fazer casa grande"
+          placeholder: "Ex.: minerar com a turma e construir"
         },
         {
           id: "detesta",
           short: "O que detesta",
-          label: "E o que você não aguenta?",
-          help: "O que faz você querer fechar o jogo.",
+          label: "O que não aguenta?",
           type: "text",
-          multiline: true,
+          multiline: false,
           required: false,
           maxLength: 600,
-          placeholder: "Ex.: morrer e perder tudo, monstro demais"
+          placeholder: "Ex.: morrer e perder tudo"
         }
       ]
     },
@@ -153,54 +146,51 @@
       id: "mods",
       step: "mods",
       type: "group",
-      title: "Conte do seu jeito",
-      help: "Mods são coisas que mudam o jogo: blocos, bichos, máquinas e magias novas. Um modpack é um pacote pronto de mods. Se não souber, deixe em branco.",
+      title: "Sobre mods",
+      help: "Se não souber, só marque a primeira e avance.",
       fields: [
-        {
-          id: "tipo_modpack",
-          short: "Modpack que quer",
-          label: "Que tipo de modpack você quer?",
-          help: "Do seu jeito, sem termo técnico.",
-          type: "text",
-          multiline: true,
-          required: false,
-          maxLength: 800,
-          placeholder: "Ex.: um com muita magia e chefão, mas leve"
-        },
-        {
-          id: "mod_interessante",
-          short: "Mod que viu",
-          label: "Já viu algum mod que acha interessante? Qual?",
-          help: "Nome, link ou só o que ele faz (\"aquele que tem trem\").",
-          type: "text",
-          multiline: true,
-          required: false,
-          maxLength: 800,
-          placeholder: "Ex.: aquele das esteiras e engrenagens"
-        },
         {
           id: "jogou_modpack",
           short: "Já jogou modpack?",
-          label: "Já jogou Minecraft com mods?",
+          label: "Já jogou com mods?",
           type: "choice",
           required: true,
           options: [
             { value: "varios", label: "Sim, vários" },
             { value: "pouco", label: "Um ou dois" },
-            { value: "nunca", label: "Nunca joguei" }
+            { value: "nunca", label: "Nunca" }
           ]
         },
         {
           id: "quais_modpacks",
           short: "Quais",
           label: "Quais você lembra?",
-          help: "Se lembrar o nome, ótimo. Se não, conte do que lembra e se gostou.",
           type: "text",
-          multiline: true,
+          multiline: false,
           required: false,
           maxLength: 600,
-          placeholder: "Ex.: um que tinha dragão",
+          placeholder: "Ex.: RLCraft, Pixelmon...",
           showIf: { id: "jogou_modpack", notIn: ["nunca"] }
+        },
+        {
+          id: "tipo_modpack",
+          short: "Modpack que quer",
+          label: "Algum estilo de modpack em mente?",
+          type: "text",
+          multiline: false,
+          required: false,
+          maxLength: 800,
+          placeholder: "Ex.: magia e chefão, mas leve"
+        },
+        {
+          id: "mod_interessante",
+          short: "Mod que viu",
+          label: "Algum mod que você quer colocar?",
+          type: "text",
+          multiline: false,
+          required: false,
+          maxLength: 800,
+          placeholder: "Ex.: aquele dos trens e engrenagens"
         }
       ]
     },
@@ -211,26 +201,24 @@
       step: "ritmo",
       type: "group",
       title: "Quando você joga?",
-      help: "Um chute para as férias está ótimo. Serve para marcar as sessões com todo mundo junto.",
       fields: [
         {
           id: "horas_semana",
           short: "Horas por semana",
-          label: "Quantas horas por semana?",
+          label: "Horas por semana",
           type: "choice",
           required: true,
           options: [
-            { value: "ate3", label: "Até 3 horas" },
-            { value: "3a6", label: "De 3 a 6 horas" },
-            { value: "6a12", label: "De 6 a 12 horas" },
-            { value: "mais12", label: "Mais de 12 horas" }
+            { value: "ate3", label: "Até 3h" },
+            { value: "3a6", label: "3h a 6h" },
+            { value: "6a12", label: "6h a 12h" },
+            { value: "mais12", label: "12h+" }
           ]
         },
         {
           id: "dias",
           short: "Dias",
           label: "Em que dias?",
-          help: "Marque todos que servem.",
           type: "multi",
           required: true,
           options: [
@@ -247,8 +235,7 @@
         {
           id: "horarios",
           short: "Horários",
-          label: "E em que horários?",
-          help: "Marque todos que servem.",
+          label: "Em que horários?",
           type: "multi",
           required: true,
           options: [
@@ -267,13 +254,13 @@
       id: "hardware_pc",
       step: "hardware",
       type: "group",
-      title: "O computador em que você vai jogar",
-      help: "Serve para o modpack rodar liso até no PC mais fraco da turma. Não sabe alguma coisa? Deixe em branco e siga.",
+      title: "Seu PC",
+      help: "Não sabe? Deixe em branco.",
       fields: [
         {
           id: "tipo_pc",
           short: "Tipo de PC",
-          label: "É um PC de mesa ou um notebook?",
+          label: "PC de mesa ou notebook?",
           type: "choice",
           required: true,
           options: [
@@ -284,7 +271,7 @@
         {
           id: "sistema",
           short: "Sistema",
-          label: "Qual sistema ele usa?",
+          label: "Qual sistema?",
           type: "choice",
           required: true,
           options: [
@@ -297,29 +284,29 @@
         {
           id: "processador",
           short: "Processador",
-          label: "Qual é o processador?",
+          label: "Processador",
           type: "text",
           required: false,
           maxLength: 120,
           placeholder: "Ex.: Ryzen 5 3600",
           where: {
-            windows: TASK_MANAGER + "\"CPU\". O nome aparece em cima, à direita.",
-            mac: "Menu da maçã, \"Sobre este Mac\". Aparece em \"Processador\" ou \"Chip\".",
-            linux: "\"Configurações\", \"Sobre\". Ou rode lscpu no terminal."
+            windows: TASK_MANAGER + "\"CPU\" (nome em cima à direita).",
+            mac: "Maçã → \"Sobre este Mac\" → Processador ou Chip.",
+            linux: "Configurações → Sobre (ou lscpu no terminal)."
           }
         },
         {
           id: "placa_video",
           short: "Placa de vídeo",
-          label: "Qual é a placa de vídeo?",
+          label: "Placa de vídeo",
           type: "text",
           required: false,
           maxLength: 120,
           placeholder: "Ex.: RTX 3060 Ti",
           where: {
-            windows: TASK_MANAGER + "\"GPU\". O nome aparece em cima, à direita. Se tiver duas, escreva as duas.",
-            mac: "Menu da maçã, \"Sobre este Mac\". Aparece em \"Gráficos\" ou \"Chip\".",
-            linux: "\"Configurações\", \"Sobre\", na linha \"Gráficos\"."
+            windows: TASK_MANAGER + "\"GPU\" (nome em cima à direita).",
+            mac: "Maçã → \"Sobre este Mac\" → Gráficos ou Chip.",
+            linux: "Configurações → Sobre → Gráficos."
           }
         }
       ]
@@ -328,13 +315,12 @@
       id: "hardware_mem",
       step: "hardware",
       type: "group",
-      title: "Memória, disco e internet",
-      help: "Quase lá. Se não souber, escolha \"Não sei\".",
+      title: "Memória e internet",
       fields: [
         {
           id: "ram",
           short: "RAM",
-          label: "Quanta memória (RAM) ele tem?",
+          label: "Memória RAM",
           type: "choice",
           required: true,
           options: [
@@ -342,20 +328,19 @@
             { value: "8", label: "8 GB" },
             { value: "12", label: "12 GB" },
             { value: "16", label: "16 GB" },
-            { value: "32", label: "32 GB ou mais" },
+            { value: "32", label: "32 GB+" },
             { value: "nao_sei", label: "Não sei" }
           ],
           where: {
-            windows: TASK_MANAGER + "\"Memória\". O total aparece em cima, à direita.",
-            mac: "Menu da maçã, \"Sobre este Mac\", na linha \"Memória\".",
-            linux: "\"Configurações\", \"Sobre\", na linha \"Memória\"."
+            windows: TASK_MANAGER + "\"Memória\" (total em cima à direita).",
+            mac: "Maçã → \"Sobre este Mac\" → Memória.",
+            linux: "Configurações → Sobre → Memória."
           }
         },
         {
           id: "disco",
           short: "Disco",
-          label: "O disco é SSD ou HD?",
-          help: "O SSD deixa o jogo carregar bem mais rápido.",
+          label: "Disco (SSD ou HD?)",
           type: "choice",
           required: true,
           options: [
@@ -364,21 +349,21 @@
             { value: "nao_sei", label: "Não sei" }
           ],
           where: {
-            windows: TASK_MANAGER + "\"Disco 0\". Em cima aparece SSD ou HDD.",
-            mac: "Menu da maçã, \"Sobre este Mac\", \"Mais informações\" ou \"Relatório do Sistema\", \"Armazenamento\": mostra o tipo do disco.",
-            linux: "O app \"Discos\" mostra o tipo."
+            windows: TASK_MANAGER + "\"Disco 0\" (mostra SSD ou HDD).",
+            mac: "Sobre este Mac → Mais informações → Armazenamento.",
+            linux: "App \"Discos\"."
           }
         },
         {
           id: "internet",
           short: "Internet",
-          label: "Como é a sua internet?",
+          label: "Sua internet",
           type: "choice",
           required: true,
           options: [
-            { value: "boa", label: "Boa", hint: "vídeo e chamada não travam" },
-            { value: "media", label: "Média", hint: "às vezes trava" },
-            { value: "fraca", label: "Fraca", hint: "trava bastante" }
+            { value: "boa", label: "Boa" },
+            { value: "media", label: "Média" },
+            { value: "fraca", label: "Fraca" }
           ]
         }
       ]
@@ -389,8 +374,7 @@
       id: "recado",
       step: "enviar",
       short: "Recado",
-      title: "Algum recado para o Gabriel?",
-      help: "Ideia, pedido, dúvida. Pode deixar em branco.",
+      title: "Algum recado pro Gabriel?",
       type: "text",
       multiline: true,
       required: false,

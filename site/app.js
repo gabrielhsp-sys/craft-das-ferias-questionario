@@ -108,6 +108,7 @@
     state.answers[id] = value;
     save();
     updateHud();
+    updateTabs();
   }
 
   // ------------------------------------------------------------ animação
@@ -471,6 +472,13 @@
   }
 
   // ------------------------------------------------------------ moldura
+
+  // Resposta nova pode liberar abas: refaz a barra no lugar.
+  function updateTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll(".steps-bar"), function (node) {
+      node.replaceWith(renderTabs());
+    });
+  }
 
   // Barra creme de abas: uma por etapa, com ícone.
   function renderTabs() {

@@ -365,7 +365,7 @@
           ],
           where: {
             windows: TASK_MANAGER + "\"Disco 0\". Em cima aparece SSD ou HDD.",
-            mac: "Mac de 2018 para cá é SSD.",
+            mac: "Menu da maçã, \"Sobre este Mac\", \"Mais informações\" ou \"Relatório do Sistema\", \"Armazenamento\": mostra o tipo do disco.",
             linux: "O app \"Discos\" mostra o tipo."
           }
         },

@@ -46,7 +46,13 @@ const recentLogs = [];
 
 function formatError(err, fallback = 'Erro desconhecido.') {
   if (!err) return fallback;
-  if (typeof err === 'string') return err.trim() || fallback;
+  if (typeof err === 'string') {
+    const code = err.trim();
+    if (code === 'error.gui.closed') return 'Login cancelado — janela fechada antes de concluir.';
+    if (code === 'error.auth.xsts.userNotFound') return 'Esta conta Microsoft não possui perfil Xbox Live/Minecraft.';
+    if (code === 'error.auth.minecraft.profile') return 'Esta conta Microsoft não possui Minecraft Java Edition comprado.';
+    return code || fallback;
+  }
   if (typeof err === 'object') {
     if (typeof err.message === 'string' && err.message.trim()) return err.message.trim();
     if (typeof err.error === 'string' && err.error.trim()) return err.error.trim();

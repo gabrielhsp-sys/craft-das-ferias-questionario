@@ -126,16 +126,19 @@ describe('Auth: offline nick & pluggable Microsoft (AD-2)', () => {
     }
   });
 
-  it('reports Microsoft login unavailable with clear notice when azureClientId is empty', () => {
+  it('enables Microsoft login via msmc default flow and uses custom azureClientId when provided', () => {
     const empty = checkMicrosoftAvailability({ azureClientId: '' });
-    assert.equal(empty.available, false);
-    assert.match(empty.reason, /Nick/i);
+    assert.equal(empty.available, true);
+    assert.equal(empty.mode, 'default');
+    assert.equal(empty.clientId, '');
 
     const missing = checkMicrosoftAvailability(null);
-    assert.equal(missing.available, false);
+    assert.equal(missing.available, true);
+    assert.equal(missing.mode, 'default');
 
     const enabled = checkMicrosoftAvailability({ azureClientId: '12345678-abcd-efgh' });
     assert.equal(enabled.available, true);
+    assert.equal(enabled.mode, 'custom');
     assert.equal(enabled.clientId, '12345678-abcd-efgh');
   });
 });

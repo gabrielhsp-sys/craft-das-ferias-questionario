@@ -92,10 +92,11 @@ function createOfflineAuth(nick) {
 }
 
 /**
- * Checks whether Microsoft OAuth login is enabled by the remote manifest.
+ * Resolves Microsoft OAuth login mode.
+ * Always available via msmc default OAuth flow; uses custom azureClientId when provided by manifest.
  *
  * @param {object|null|undefined} manifest
- * @returns {{ available: boolean, clientId?: string, reason?: string }}
+ * @returns {{ available: boolean, mode: 'custom'|'default', clientId: string }}
  */
 function checkMicrosoftAvailability(manifest) {
   const clientId =
@@ -103,16 +104,9 @@ function checkMicrosoftAvailability(manifest) {
       ? manifest.azureClientId.trim()
       : '';
 
-  if (!clientId) {
-    return {
-      available: false,
-      reason:
-        'O login com conta Microsoft ainda está aguardando ativação do Client ID. Use a aba "Nick (Offline)" com seu nome do Minecraft — no servidor Craft das Férias funciona igual.'
-    };
-  }
-
   return {
     available: true,
+    mode: clientId ? 'custom' : 'default',
     clientId
   };
 }

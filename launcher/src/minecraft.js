@@ -171,22 +171,31 @@ async function ensureForgeInstaller({
   return destPath;
 }
 
-async function authenticateMicrosoft({ azureClientId }) {
-  if (!azureClientId || !String(azureClientId).trim()) {
-    throw new Error('Client ID da Microsoft não configurado no manifesto.');
-  }
-
+function createMsmcAuth(azureClientId) {
   const { Auth } = require('msmc');
-  const authManager = new Auth({
-    client_id: String(azureClientId).trim(),
-    redirect: MICROSOFT_REDIRECT,
-    prompt: 'select_account'
-  });
+  const trimmed = typeof azureClientId === 'string' ? azureClientId.trim() : '';
+  if (trimmed) {
+    return new Auth({
+      client_id: trimmed,
+      redirect: MICROSOFT_REDIRECT,
+      prompt: 'select_account'
+    });
+  }
+  return new Auth('select_account');
+}
+
+async function authenticateMicrosoft({ azureClientId = '' } = {}) {
+  const authManager = createMsmcAuth(azureClientId);
 
   const xboxManager = await authManager.launch('electron', {
     width: 520,
     height: 680,
-    resizable: true
+    resizable: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true
+    }
   });
 
   const mcToken = await xboxManager.getMinecraft();
@@ -203,17 +212,12 @@ async function authenticateMicrosoft({ azureClientId }) {
   };
 }
 
-async function refreshMicrosoftAuth({ azureClientId, refreshToken }) {
-  if (!azureClientId || !refreshToken) {
+async function refreshMicrosoftAuth({ azureClientId = '', refreshToken }) {
+  if (!refreshToken) {
     throw new Error('Sessão Microsoft ausente para renovação.');
   }
 
-  const { Auth } = require('msmc');
-  const authManager = new Auth({
-    client_id: String(azureClientId).trim(),
-    redirect: MICROSOFT_REDIRECT
-  });
-
+  const authManager = createMsmcAuth(azureClientId);
   const xboxManager = await authManager.refresh(refreshToken);
   const mcToken = await xboxManager.getMinecraft();
   return {

@@ -1,0 +1,12 @@
+# bmad-code-review no ecossistema do Gabriel (D-281 b): as lentes do BMAD continuam; quando o alvo é código, o
+# relatório segue os dois eixos da skill pocock-code-review do ecossistema, sem fundi-los.
+# Instalado por ~/Dev/ai/ecosystem/workflows/bmad/bmad-projeto.sh. Listas acrescentam ao customize.toml.
+
+[workflow]
+activation_steps_prepend = [
+  "Se o alvo é código (diff, branch, commits): leia ~/Dev/ai/ecosystem/skills/pocock-code-review/SKILL.md. Rode as lentes do BMAD normalmente e entregue os achados sob '## Padrões' (regra documentada do repositório ou cheiro, citado) e '## Spec' (story, ticket ou PRD em _bmad-output, linha citada), sem fundir os eixos nem eleger um pior geral. Alvo que é só documento: siga o BMAD como está.",
+]
+
+persistent_facts = [
+  "Achado sem citação (regra, linha da spec ou trecho) é hipótese, não achado.",
+]

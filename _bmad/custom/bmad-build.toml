@@ -1,0 +1,15 @@
+# bmad-build no ecossistema do Gabriel (D-281 b): o fluxo do BMAD decide as etapas (plano, código,
+# revisão, verificação); pocock-tdd decide como escrever teste e código dentro da implementação;
+# akita-verification-planning decide o que conta como prova. Instalado por
+# ~/Dev/ai/ecosystem/workflows/bmad/bmad-projeto.sh. Listas acrescentam ao customize.toml da skill.
+
+[workflow]
+activation_steps_prepend = [
+  "Leia ~/Dev/ai/ecosystem/skills/akita-verification-planning/SKILL.md. O plano da story ganha uma seção 'Verificação': o que prova que está pronto, com o comando que vai rodar.",
+  "Leia ~/Dev/ai/ecosystem/skills/pocock-tdd/SKILL.md. Se o projeto tem como testar o comportamento, implemente no laço dela (um teste que falha, o mínimo para passar, repetir); sem como testar, diga por quê no plano.",
+]
+
+persistent_facts = [
+  "'Pronto', 'passou' e 'corrigido' só com a saída de um comando rodado agora, depois da última edição (regra do ecossistema do Gabriel).",
+  "Na revisão, separe os achados em 'Padrões' (regra documentada do repositório ou cheiro, citado) e 'Spec' (linha da story citada), como em ~/Dev/ai/ecosystem/skills/pocock-code-review/SKILL.md; achado sem citação é hipótese.",
+]

@@ -30,14 +30,14 @@ Certifique-se de que as dependências do launcher já estão instaladas (`cd lau
 node modpack/build-bundle.mjs \
   --source "/caminho/da/instancia/atm9-no-frills" \
   --extras \
-  --pack-version 0.2.2 \
+  --pack-version 0.2.3 \
   --mc-version 1.20.1 \
   --forge-version 47.4.0 \
-  --server-address "SEU_IP_OU_DOMINIO:25565"
+  --server-address "ultra-08.bedhosting.com.br:9003"
 ```
 
 Saída gerada em `modpack/out/` (fora do Git):
-- `atm9nf-bundle-0.2.2.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/`, `packmenu/`, `resourcepacks/`, `shaderpacks/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
+- `atm9nf-bundle-0.2.3.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/`, `packmenu/`, `resourcepacks/`, `shaderpacks/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
 - `manifest.json` — contém `packVersion`, `mcVersion`, `forgeVersion`, `serverAddress`, `azureClientId`, `bundleUrl`, `bundleSha256` e `bundleSize`.
 
 ## 3. Testar o launcher localmente antes de subir Release
@@ -58,9 +58,9 @@ npm start
 
 ## 4. Publicar no GitHub Releases (quando estiver pronto)
 
-1. Crie uma Release (ex.: tag `pack-v0.2.2`) no repositório.
+1. Crie uma Release (ex.: tag `pack-v0.2.3`) no repositório.
 2. Faça upload dos dois arquivos de `modpack/out/`:
-   - `atm9nf-bundle-0.2.2.zip`
+   - `atm9nf-bundle-0.2.3.zip`
    - `manifest.json`
 3. Quando precisar atualizar mods ou configs no futuro, basta incrementar `--pack-version` (ex.: `0.2.1`), gerar o novo bundle e publicar a nova Release — o launcher de todos os amigos detecta o novo `bundleSha256`, substitui apenas `mods/`/`config/`/`kubejs/`/`defaultconfigs/` e preserva `saves/`, `journeymap/`, `xaero/`, `screenshots/` e `options.txt` personalizados.
 4. Quando o **Azure Client ID** for aprovado pela Mojang, basta gerar/atualizar o `manifest.json` com `--azure-client-id "<SEU_CLIENT_ID>"` sem precisar recompilar o launcher.
@@ -74,7 +74,7 @@ npm start
 
 **Instalar**
 1. [ ] Instalar **All the Mods 9 - No Frills 0.2** pelo instalador do painel ou subindo `Server-Files-0.2.zip` (página do pack no CurseForge). Forge `47.4.0`.
-2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (17 jars: voz, Carry On, YUNG's, Towns and Towers, SkinRestorer etc.). Sem eles os jogadores com o bundle `0.2.2` não entram (mods de conteúdo precisam estar dos dois lados).
+2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (27 jars: voz, Carry On, YUNG's, Towns and Towers, SkinRestorer, Tempad, Easy Piglins, Cable Facades, Tesseract, Chunk Loaders, JEBr, Macaw's etc.). Sem eles os jogadores com o bundle `0.2.3` não entram (mods de conteúdo precisam estar dos dois lados).
 3. [ ] Conferir que `mods/` do servidor tem `tombstone-1.20.1-8.9.4.jar` (vem no Server-Files 0.2).
 4. [ ] **Não** subir os mods só-cliente (Embeddium, Oculus, ImmediatelyFast, Dynamic FPS...).
 

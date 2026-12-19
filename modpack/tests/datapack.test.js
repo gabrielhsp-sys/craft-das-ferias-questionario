@@ -51,7 +51,7 @@ describe('modpack/build-datapack.mjs', () => {
       const srcDir = path.join(tmp, 'src');
       const zipOutPath = path.join(tmp, 'craft_das_ferias_guia.zip');
       const res = buildDatapack({ srcDir, zipOutPath });
-      assert.equal(res.fileCount, 9);
+      assert.equal(res.fileCount, 10);
       assert.equal(res.pageCount, 16);
       assert.ok(fs.existsSync(zipOutPath));
 
@@ -62,6 +62,15 @@ describe('modpack/build-datapack.mjs', () => {
       assert.ok(entries.includes('data/minecraft/tags/functions/tick.json'));
       assert.ok(entries.includes('data/craft_guia/functions/entregar_livro.mcfunction'));
       assert.ok(entries.includes('data/craft_guia/functions/construir_praca.mcfunction'));
+      assert.ok(entries.includes('data/craft_guia/functions/limpar_praca_antiga.mcfunction'));
+
+      const fn = zip.readAsText('data/craft_guia/functions/construir_praca.mcfunction');
+      assert.ok(fn.includes('setworldspawn 0 65 2'));
+      assert.ok(fn.includes('waystones:waystone[facing=south,half=lower]'));
+      assert.ok(fn.includes('supplementaries:notice_board[facing=north,has_book=true]'));
+      assert.ok(fn.includes('mighty_mail:post_box[facing=north]'));
+      assert.ok(fn.includes('handcrafted:bench['));
+      assert.ok(fn.includes('cave_vines[berries=true]'));
 
       const mcmeta = JSON.parse(zip.readAsText('pack.mcmeta'));
       assert.equal(mcmeta.pack.pack_format, 15);

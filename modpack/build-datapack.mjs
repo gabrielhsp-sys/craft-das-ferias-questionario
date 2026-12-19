@@ -81,9 +81,9 @@ export function createGuidePages() {
       linkPage('4. Comandos e TP\n', 6),
       linkPage('5. Morte e Mochila\n', 7),
       linkPage('6. JEI, Mapa, Loot\n', 8),
-      linkPage('7. Mundo & Extras\n', 9),
-      linkPage('8. Hyperbox/Automa\n', 10),
-      linkPage('9. Progressao/Fim', 12)
+      linkPage('7. Mundo & Constru\n', 9),
+      linkPage('8. Sabor ATM 10\n', 10),
+      linkPage('9. Progressao/Fim', 13)
     ],
 
     // Page 2: First Steps
@@ -204,47 +204,61 @@ export function createGuidePages() {
     [
       txt('8. Mundo & Constru\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
-      txt('YUNG\'s & Towns: ', { color: 'dark_aqua', bold: true }),
-      txt('estruturas e dungeons novas!\n', { color: 'dark_gray' }),
+      txt('Estruturas: ', { color: 'dark_aqua', bold: true }),
+      txt("YUNG's, Towns, Explorify e Structory!\n", { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
       txt('Tempad: ', { color: 'dark_aqua', bold: true }),
       txt('portais p/ base/amigos.\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Decoracao: ', { color: 'black', bold: true }),
-      txt('Macaw\'s, Handcrafted e Cable Facades (esconde cabos!).', { color: 'dark_gray' })
+      txt('Decor: ', { color: 'black', bold: true }),
+      txt("Macaw's, Handcrafted e Cable Facades.", { color: 'dark_gray' })
     ],
 
-    // Page 10: Hyperbox, Tesseract & Chunk Loaders
+    // Page 10: Hyperbox, Tesseract, Chunk Loaders & SFM
     [
       txt('9. Hyperbox & Automa\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
       txt('Hyperbox: ', { color: 'black', bold: true }),
       txt('sala 13x13x13 num bloco (igual Compact Machines); cabos nas 6 faces!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Tesseract: ', { color: 'black', bold: true }),
-      txt('energia/itens sem fio.\n', { color: 'dark_gray' }),
+      txt('Tesseract + Chunks: ', { color: 'black', bold: true }),
+      txt('TP sem fio + Chunk Loaders.\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Chunk Loaders: ', { color: 'black', bold: true }),
-      txt('mantem maquinas!', { color: 'dark_gray' })
+      txt('SFM: ', { color: 'black', bold: true }),
+      txt('logistica programavel.', { color: 'dark_gray' })
     ],
 
-    // Page 11: Easy Piglins, Fishing & Enchantments
+    // Page 11: ATM 10 Flavor (Relics, Theurgy, MFFS, Dummy)
     [
-      txt('10. Extras & Encant\n', { color: 'dark_green', bold: true }),
+      txt('10. Sabor ATM 10\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
-      txt('Easy Piglins/Vill.: ', { color: 'black', bold: true }),
-      txt('trocas em 1 bloco sem lag.\n', { color: 'dark_gray' }),
+      txt('Relics + Artifacts: ', { color: 'black', bold: true }),
+      txt('itens RPG com niveis e skills!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Aquaculture 2: ', { color: 'black', bold: true }),
-      txt('pesca e Neptunium.\n', { color: 'dark_gray' }),
+      txt('Theurgy: ', { color: 'black', bold: true }),
+      txt('alquimia p/ multiplicar minerios.\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Apotheosis: ', { color: 'black', bold: true }),
-      txt('Shift no livro le encantos!', { color: 'dark_gray' })
+      txt('MFFS & Dummy: ', { color: 'black', bold: true }),
+      txt('escudos de forca e boneco de DPS!', { color: 'dark_gray' })
     ],
 
-    // Page 12: Progression Early -> Mid
+    // Page 12: Ars Additions, Piglins, Fishing & Enchantments
     [
-      txt('11. Early -> Mid\n', { color: 'dark_green', bold: true }),
+      txt('11. Magia & Extras\n', { color: 'dark_green', bold: true }),
+      txt('• ', { color: 'gold' }),
+      txt('Ars+ / Glyphs: ', { color: 'black', bold: true }),
+      txt('santuarios e novas magias.\n', { color: 'dark_gray' }),
+      txt('• ', { color: 'gold' }),
+      txt('Easy Piglins: ', { color: 'black', bold: true }),
+      txt('trocas em 1 bloco.\n', { color: 'dark_gray' }),
+      txt('• ', { color: 'gold' }),
+      txt('Aquaculture / Apoth.: ', { color: 'black', bold: true }),
+      txt('pesca e Shift p/ ler encantos!', { color: 'dark_gray' })
+    ],
+
+    // Page 13: Progression Early -> Mid
+    [
+      txt('12. Early -> Mid\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
       txt('Silent Gear: ', { color: 'black', bold: true }),
       txt('ferramentas reparaveis.\n', { color: 'dark_gray' }),
@@ -256,9 +270,9 @@ export function createGuidePages() {
       txt('Powah, Mekanism ou Thermal + Pipez!', { color: 'dark_gray' })
     ],
 
-    // Page 13: Progression Mid -> End
+    // Page 14: Progression Mid -> End
     [
-      txt('12. Mid -> End Game\n', { color: 'dark_green', bold: true }),
+      txt('13. Mid -> End Game\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
       txt('Armazem: ', { color: 'black', bold: true }),
       txt('AE2 ou Refined Storage.\n', { color: 'dark_gray' }),
@@ -271,9 +285,9 @@ export function createGuidePages() {
       txt('ATM Star!', { color: 'dark_purple', bold: true })
     ],
 
-    // Page 14: Golden Rules & Re-obtain Guide
+    // Page 15: Golden Rules & Re-obtain Guide
     [
-      txt('13. Regras & Reabrir\n', { color: 'dark_green', bold: true }),
+      txt('14. Regras & Reabrir\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
       txt('Sem lag-machines: ', { color: 'black', bold: true }),
       txt('desligue mob farms paradas.\n', { color: 'dark_gray' }),

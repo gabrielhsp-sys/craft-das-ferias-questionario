@@ -198,16 +198,16 @@ export function createGuidePages() {
 
     // Page 9: World, Bosses & Exploration Extras
     [
-      txt('8. Mundo & Bosses\n', { color: 'dark_green', bold: true }),
+      txt('8. Mundo & Chefes\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
-      txt('Mundos & Dungeons: ', { color: 'dark_aqua', bold: true }),
-      txt("YUNG's, Towns, Explorify, Structory!\n", { color: 'dark_gray' }),
+      txt('Dungeons: ', { color: 'dark_aqua', bold: true }),
+      txt("YUNG's, Dungeons Arise e Moog's!\n", { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Bosses: ', { color: 'dark_red', bold: true }),
-      txt("Mowzie's Mobs e Cataclysm.\n", { color: 'dark_gray' }),
+      txt('Aether: ', { color: 'dark_aqua', bold: true }),
+      txt('portal de Glowstone + agua!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Tempad / Macaw: ', { color: 'black', bold: true }),
-      txt('portais e decoracao!', { color: 'dark_gray' })
+      txt('Chefes: ', { color: 'dark_red', bold: true }),
+      txt("Dragoes, Mowzie's, BOMD e Cataclysm!", { color: 'dark_gray' })
     ],
 
     // Page 10: Hyperbox, Tesseract, Chunk Loaders & SFM
@@ -224,32 +224,32 @@ export function createGuidePages() {
       txt('logistica programavel.', { color: 'dark_gray' })
     ],
 
-    // Page 11: ATM 10 Flavor (Relics, Theurgy, MFFS, Dummy)
+    // Page 11: ATM 10 Flavor (Relics, Malum, SecurityCraft, Rechiseled, MFFS)
     [
       txt('10. Sabor ATM 10\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
       txt('Relics + Artifacts: ', { color: 'black', bold: true }),
-      txt('itens RPG com niveis e skills!\n', { color: 'dark_gray' }),
+      txt('itens RPG com skills!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Theurgy: ', { color: 'black', bold: true }),
-      txt('alquimia p/ multiplicar minerios.\n', { color: 'dark_gray' }),
+      txt('SecurityCraft: ', { color: 'black', bold: true }),
+      txt('cofres e portas com senha!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('MFFS & Dummy: ', { color: 'black', bold: true }),
-      txt('escudos de forca e boneco de DPS!', { color: 'dark_gray' })
+      txt('Rechiseled & MekCover: ', { color: 'black', bold: true }),
+      txt('blocos e capas p/ cabos!', { color: 'dark_gray' })
     ],
 
-    // Page 12: Ars Additions, Piglins, Fishing & Enchantments
+    // Page 12: Magic, Fauna & Extras
     [
-      txt('11. Magia & Extras\n', { color: 'dark_green', bold: true }),
+      txt('11. Magia & Fauna\n', { color: 'dark_green', bold: true }),
       txt('• ', { color: 'gold' }),
-      txt('Ars+ / Glyphs: ', { color: 'black', bold: true }),
-      txt('santuarios e novas magias.\n', { color: 'dark_gray' }),
+      txt('Malum / Ars+ / Theurgy: ', { color: 'black', bold: true }),
+      txt('almas, magias e alquimia.\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Easy Piglins: ', { color: 'black', bold: true }),
-      txt('trocas em 1 bloco.\n', { color: 'dark_gray' }),
+      txt("Alex's Mobs: ", { color: 'black', bold: true }),
+      txt('dezenas de animais novos!\n', { color: 'dark_gray' }),
       txt('• ', { color: 'gold' }),
-      txt('Aquaculture / Apoth.: ', { color: 'black', bold: true }),
-      txt('pesca e Shift p/ ler encantos!', { color: 'dark_gray' })
+      txt('Easy Piglins & Dummy: ', { color: 'black', bold: true }),
+      txt('trocas e boneco de DPS!', { color: 'dark_gray' })
     ],
 
     // Page 13: Social & Vacation Extras (Camera Mod, Emotecraft, Mighty Mail)

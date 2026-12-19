@@ -119,6 +119,12 @@ async function ensureJava17({
     fs.chmodSync(javaBin, 0o755);
   }
 
+  try {
+    fs.rmSync(archivePath, { force: true });
+  } catch {
+    // Non-fatal: archive is already extracted into runtimeDir.
+  }
+
   onProgress({ phase: 'java', percent: 100, message: 'Java 17 instalado!' });
   return javaBin;
 }

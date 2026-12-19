@@ -29,7 +29,8 @@ const {
 const {
   readInstalledState,
   isInstanceInstalled,
-  applyBundle
+  applyBundle,
+  cleanupDownloadCaches
 } = require('../src/core/sync');
 const {
   encodeServersDat,
@@ -435,6 +436,32 @@ describe('Modpack sync & player data preservation (AD-3)', () => {
       assert.equal(fs.readFileSync(path.join(instanceDir, 'options.txt'), 'utf8'), 'renderDistance:10\n');
       assert.equal(fs.existsSync(path.join(instanceDir, 'Options.txt')), false);
       assert.ok(res.skippedExisting.includes('Options.txt'));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('cleanupDownloadCaches removes bundle/temurin archives without touching Forge or Chromium cache', () => {
+    const tmp = makeTempDir();
+    try {
+      const cacheDir = path.join(tmp, 'Cache');
+      fs.mkdirSync(path.join(cacheDir, 'Cache_Data'), { recursive: true });
+      fs.writeFileSync(path.join(cacheDir, 'bundle-0.2.13.zip'), 'old');
+      fs.writeFileSync(path.join(cacheDir, 'bundle-0.2.14.zip.tmp'), 'partial');
+      fs.writeFileSync(path.join(cacheDir, 'temurin-jre17-windows-x64.zip'), 'jre');
+      fs.writeFileSync(path.join(cacheDir, 'temurin-jre17-linux-x64.tar.gz'), 'jre-linux');
+      fs.writeFileSync(path.join(cacheDir, 'forge-1.20.1-47.4.0-installer.jar'), 'keep-forge');
+      fs.writeFileSync(path.join(cacheDir, 'Cache_Data', 'data_0'), 'keep-chromium');
+
+      const removed = cleanupDownloadCaches(cacheDir).sort();
+      assert.deepEqual(removed, [
+        'bundle-0.2.13.zip',
+        'bundle-0.2.14.zip.tmp',
+        'temurin-jre17-linux-x64.tar.gz',
+        'temurin-jre17-windows-x64.zip'
+      ]);
+      assert.equal(fs.existsSync(path.join(cacheDir, 'forge-1.20.1-47.4.0-installer.jar')), true);
+      assert.equal(fs.existsSync(path.join(cacheDir, 'Cache_Data', 'data_0')), true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

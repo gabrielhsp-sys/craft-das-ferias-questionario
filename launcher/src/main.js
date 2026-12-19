@@ -16,7 +16,8 @@ const { parseManifestJson, needsSync, resolveLaunchSource, buildExitReport } = r
 const {
   readInstalledState,
   isInstanceInstalled,
-  applyBundle
+  applyBundle,
+  cleanupDownloadCaches
 } = require('./core/sync');
 const { ensureServerEntry } = require('./core/servers');
 const {
@@ -439,6 +440,11 @@ function registerIpcHandlers() {
           );
         } else {
           appendLog(`Modpack v${currentManifest.packVersion} já está atualizado.`);
+        }
+
+        const removedCaches = cleanupDownloadCaches(paths.cacheDir);
+        if (removedCaches.length) {
+          appendLog(`Cache limpo automaticamente: ${removedCaches.join(', ')}.`);
         }
       } else {
         appendLog('Modo offline ativo: usando instância local já instalada.');

@@ -304,6 +304,29 @@ async function applyBundle({
   }
 }
 
+function cleanupDownloadCaches(cacheDir) {
+  if (!cacheDir || !fs.existsSync(cacheDir)) {
+    return [];
+  }
+  const removed = [];
+  for (const entry of fs.readdirSync(cacheDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const name = entry.name;
+    if (
+      /^bundle-.*\.zip(\.tmp)?$/i.test(name) ||
+      /^temurin-jre17-.*\.(zip|tar\.gz|tmp)$/i.test(name)
+    ) {
+      try {
+        fs.rmSync(path.join(cacheDir, name), { force: true });
+        removed.push(name);
+      } catch {
+        // Ignore transient lock on Windows; next launch cleans it up.
+      }
+    }
+  }
+  return removed;
+}
+
 module.exports = {
   STATE_FILENAME,
   MANAGED_DIRS,
@@ -311,5 +334,6 @@ module.exports = {
   FIRST_INSTALL_ONLY_FILES,
   readInstalledState,
   isInstanceInstalled,
-  applyBundle
+  applyBundle,
+  cleanupDownloadCaches
 };

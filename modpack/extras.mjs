@@ -67,6 +67,13 @@ async function lock(data, file) {
   const mc = data.minecraft;
   const loader = data.loader;
   for (const mod of data.mods) {
+    if (mod.source === 'direct') {
+      if (!mod.url || !mod.sha512 || !mod.filename) {
+        throw new Error(`${mod.slug}: mod direct precisa de filename, url e sha512 preenchidos.`);
+      }
+      console.log(`lock  ${mod.slug.padEnd(32)} ${mod.versionNumber || 'direct'} (direct)`);
+      continue;
+    }
     const q = new URLSearchParams({
       loaders: JSON.stringify([loader]),
       game_versions: JSON.stringify([mc])

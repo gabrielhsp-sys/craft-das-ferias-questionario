@@ -51,7 +51,8 @@ describe('modpack/build-datapack.mjs', () => {
       const srcDir = path.join(tmp, 'src');
       const zipOutPath = path.join(tmp, 'craft_das_ferias_guia.zip');
       const res = buildDatapack({ srcDir, zipOutPath });
-      assert.equal(res.fileCount, 8);
+      assert.equal(res.fileCount, 9);
+      assert.equal(res.pageCount, 16);
       assert.ok(fs.existsSync(zipOutPath));
 
       const zip = new AdmZip(zipOutPath);
@@ -60,6 +61,7 @@ describe('modpack/build-datapack.mjs', () => {
       assert.ok(entries.includes('data/minecraft/tags/functions/load.json'));
       assert.ok(entries.includes('data/minecraft/tags/functions/tick.json'));
       assert.ok(entries.includes('data/craft_guia/functions/entregar_livro.mcfunction'));
+      assert.ok(entries.includes('data/craft_guia/functions/construir_praca.mcfunction'));
 
       const mcmeta = JSON.parse(zip.readAsText('pack.mcmeta'));
       assert.equal(mcmeta.pack.pack_format, 15);

@@ -40,7 +40,10 @@ describe('modpack/extras.mjs', () => {
     assert.ok(data.mods.length > 0);
     for (const m of data.mods) {
       assert.match(m.sha512 || '', /^[0-9a-f]{128}$/, `${m.slug} sem sha512`);
-      assert.ok(m.url && m.url.startsWith('https://cdn.modrinth.com/'), `${m.slug} sem url do Modrinth`);
+      assert.ok(
+        m.url && (m.url.startsWith('https://cdn.modrinth.com/') || m.url.startsWith('https://github.com/')),
+        `${m.slug} sem url válida (Modrinth ou GitHub)`
+      );
     }
   });
 

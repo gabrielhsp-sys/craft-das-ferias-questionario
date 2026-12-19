@@ -93,9 +93,14 @@ describe('RAM calculation (AD-4)', () => {
     assert.equal(overAbsoluteMax.clamped, true);
   });
 
-  it('provides G1GC JVM args', () => {
-    const args = getJvmArgs();
-    assert.ok(args.includes('-XX:+UseG1GC'));
+  it('provides G1GC JVM args and Windows LWJGL system allocator override', () => {
+    const winArgs = getJvmArgs('win32');
+    assert.ok(winArgs.includes('-XX:+UseG1GC'));
+    assert.ok(winArgs.includes('-Dorg.lwjgl.system.allocator=system'));
+
+    const linuxArgs = getJvmArgs('linux');
+    assert.ok(linuxArgs.includes('-XX:+UseG1GC'));
+    assert.equal(linuxArgs.includes('-Dorg.lwjgl.system.allocator=system'), false);
   });
 });
 

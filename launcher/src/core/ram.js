@@ -101,8 +101,8 @@ function calculateRam(totalBytes = os.totalmem(), manualMb = null) {
   };
 }
 
-function getJvmArgs() {
-  return [
+function getJvmArgs(platform = process.platform) {
+  const args = [
     '-XX:+UseG1GC',
     '-XX:+ParallelRefProcEnabled',
     '-XX:MaxGCPauseMillis=200',
@@ -116,6 +116,13 @@ function getJvmArgs() {
     '-XX:G1MixedGCLiveThresholdPercent=90',
     '-XX:SurvivorRatio=32'
   ];
+
+  // LWJGL 3.3.1's bundled jemalloc.dll faults on Windows 11 (26100) during Oculus shader reload
+  if (platform === 'win32') {
+    args.unshift('-Dorg.lwjgl.system.allocator=system');
+  }
+
+  return args;
 }
 
 module.exports = {

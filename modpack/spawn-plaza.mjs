@@ -200,8 +200,8 @@ export function buildSpawnPlazaMcfunction() {
       const wave = Math.sin(angle * 5) * 0.7 + Math.cos(angle * 3 + 0.8) * 0.6;
       const effR = r + wave * 0.55;
 
-      // Clear volume above water inside main footprint
-      if (effR <= 13.4) {
+      // Clear volume above water inside main footprint (covers all outer terraces cleanly)
+      if (r <= 13.8) {
         for (let y = 63; y <= 84; y++) {
           scene.setSolid(x, y, z, 'minecraft:air');
         }
@@ -336,33 +336,33 @@ export function buildSpawnPlazaMcfunction() {
     }
   };
 
-  // --- South Terrace (0, 11): Covered Notice Kiosk, Notice Board, Goals Signs, Post Box, Community Chest ---
-  buildTerraceBase(0, 11, 2.85);
-  // Make clean floor on reception pad
+  // --- North Terrace (0, -11): Covered Notice Kiosk, Notice Board, Goals Signs, Post Box, Community Chest ---
+  // Back wall faces open water (-Z North); open front faces South (+Z) toward Waystone & mainland shore!
+  buildTerraceBase(0, -11, 2.85);
   for (let x = -2; x <= 2; x++) {
-    for (let z = 9; z <= 12; z++) {
+    for (let z = -12; z <= -9; z++) {
       scene.setSolid(x, 63, z, pickPalette(x, 63, z, STONE_RUIN_FLOOR));
     }
   }
-  // Kiosk back pillars & mossy roof at z=12..13
+  // Kiosk back pillars & wall at z=-12
   for (let y = 64; y <= 67; y++) {
-    scene.setSolid(-2, y, 12, 'minecraft:stripped_spruce_log[axis=y]');
-    scene.setSolid(2, y, 12, 'minecraft:stripped_spruce_log[axis=y]');
+    scene.setSolid(-2, y, -12, 'minecraft:stripped_spruce_log[axis=y]');
+    scene.setSolid(2, y, -12, 'minecraft:stripped_spruce_log[axis=y]');
   }
   for (let x = -1; x <= 1; x++) {
-    scene.setSolid(x, 64, 12, 'minecraft:spruce_planks');
-    scene.setSolid(x, 65, 12, 'minecraft:spruce_planks');
+    scene.setSolid(x, 64, -12, 'minecraft:spruce_planks');
+    scene.setSolid(x, 65, -12, 'minecraft:spruce_planks');
   }
-  // Roof overhang
+  // Roof overhang opening toward South (+Z)
   for (let x = -2; x <= 2; x++) {
-    scene.addDetail(x, 67, 11, 'minecraft:deepslate_tile_stairs[facing=south,half=bottom]', 1);
-    scene.setSolid(x, 67, 12, hash3(x, 67, 12, 31) < 0.4 ? 'minecraft:moss_block' : 'minecraft:spruce_planks');
-    scene.addDetail(x, 68, 12, hash3(x, 68, 12, 37) < 0.45 ? 'minecraft:moss_carpet' : 'minecraft:deepslate_tile_slab[type=bottom]', 2);
+    scene.addDetail(x, 67, -11, 'minecraft:deepslate_tile_stairs[facing=north,half=bottom]', 1);
+    scene.setSolid(x, 67, -12, hash3(x, 67, -12, 31) < 0.4 ? 'minecraft:moss_block' : 'minecraft:spruce_planks');
+    scene.addDetail(x, 68, -12, hash3(x, 68, -12, 37) < 0.45 ? 'minecraft:moss_carpet' : 'minecraft:deepslate_tile_slab[type=bottom]', 2);
   }
-  scene.addDetail(-2, 66, 11, 'minecraft:lantern[hanging=true]', 2);
-  scene.addDetail(2, 66, 11, 'minecraft:lantern[hanging=true]', 2);
+  scene.addDetail(-2, 66, -11, 'minecraft:lantern[hanging=true]', 2);
+  scene.addDetail(2, 66, -11, 'minecraft:lantern[hanging=true]', 2);
 
-  // Notice Board + Written Book in center of kiosk (facing north toward spawn)
+  // Notice Board + Written Book in center of kiosk (facing south toward spawn & mainland)
   const boardBook = escapeSnbtSingleQuoted(
     JSON.stringify([
       { text: 'MURAL DA PRACA\n\n', bold: true, color: 'dark_green' },
@@ -373,17 +373,17 @@ export function buildSpawnPlazaMcfunction() {
   scene.addDetail(
     0,
     64,
-    11,
-    `supplementaries:notice_board[facing=north,has_book=true]{Items:[{Slot:0b,id:"minecraft:written_book",Count:1b,tag:{title:"Mural das Ferias",author:"Craft das Ferias",pages:[${boardBook}]}}]}`,
+    -11,
+    `supplementaries:notice_board[facing=south,has_book=true]{Items:[{Slot:0b,id:"minecraft:written_book",Count:1b,tag:{title:"Mural das Ferias",author:"Craft das Ferias",pages:[${boardBook}]}}]}`,
     3
   );
 
-  // Flanking glowing oak/spruce wall signs with metas & comandos
+  // Flanking glowing spruce wall signs facing South (+Z)
   scene.addDetail(
     -1,
     64,
-    11,
-    `minecraft:spruce_wall_sign[facing=north]{front_text:{has_glowing_text:1b,color:"white",messages:[${escapeSnbtSingleQuoted(
+    -11,
+    `minecraft:spruce_wall_sign[facing=south]{front_text:{has_glowing_text:1b,color:"white",messages:[${escapeSnbtSingleQuoted(
       JSON.stringify({ text: 'CRAFT DAS FERIAS', bold: true, color: 'green' })
     )},${escapeSnbtSingleQuoted(JSON.stringify({ text: '/trigger guia' }))},${escapeSnbtSingleQuoted(
       JSON.stringify({ text: 'Voz: V | /skin set' })
@@ -393,8 +393,8 @@ export function buildSpawnPlazaMcfunction() {
   scene.addDetail(
     1,
     64,
-    11,
-    `minecraft:spruce_wall_sign[facing=north]{front_text:{has_glowing_text:1b,color:"white",messages:[${escapeSnbtSingleQuoted(
+    -11,
+    `minecraft:spruce_wall_sign[facing=south]{front_text:{has_glowing_text:1b,color:"white",messages:[${escapeSnbtSingleQuoted(
       JSON.stringify({ text: '== METAS SERVER ==', bold: true, color: 'gold' })
     )},${escapeSnbtSingleQuoted(JSON.stringify({ text: '1. Cataclysm' }))},${escapeSnbtSingleQuoted(
       JSON.stringify({ text: "2. Twilight & Mowzie's" })
@@ -402,17 +402,17 @@ export function buildSpawnPlazaMcfunction() {
     3
   );
 
-  // Mighty Mail Post Box & Community Chest on reception sides
-  scene.addDetail(-2, 64, 10, 'mighty_mail:post_box[facing=north]', 2);
+  // Mighty Mail Post Box & Community Chest on kiosk sides (facing South)
+  scene.addDetail(2, 64, -10, 'mighty_mail:post_box[facing=south]', 2);
   scene.addDetail(
-    2,
+    -2,
     64,
-    10,
-    'minecraft:chest[facing=north]{CustomName:\'{"text":"Bau Comunitario"}\',Items:[{Slot:0b,id:"minecraft:bread",Count:32b},{Slot:1b,id:"minecraft:cooked_beef",Count:16b},{Slot:2b,id:"minecraft:torch",Count:64b},{Slot:3b,id:"minecraft:oak_boat",Count:4b},{Slot:4b,id:"minecraft:white_bed",Count:4b},{Slot:5b,id:"minecraft:stone_pickaxe",Count:1b},{Slot:6b,id:"minecraft:stone_axe",Count:1b},{Slot:7b,id:"camera:camera",Count:2b}]}',
+    -10,
+    'minecraft:chest[facing=south]{CustomName:\'{"text":"Bau Comunitario"}\',Items:[{Slot:0b,id:"minecraft:bread",Count:32b},{Slot:1b,id:"minecraft:cooked_beef",Count:16b},{Slot:2b,id:"minecraft:torch",Count:64b},{Slot:3b,id:"minecraft:oak_boat",Count:4b},{Slot:4b,id:"minecraft:white_bed",Count:4b},{Slot:5b,id:"minecraft:stone_pickaxe",Count:1b},{Slot:6b,id:"minecraft:stone_axe",Count:1b},{Slot:7b,id:"camera:camera",Count:2b}]}',
     2
   );
-  scene.addDetail(2, 64, 11, 'minecraft:barrel[facing=north]', 2);
-  scene.addDetail(-2, 64, 11, 'supplementaries:flower_box[facing=north,face=floor]', 2);
+  scene.addDetail(-2, 64, -11, 'minecraft:barrel[facing=south]', 2);
+  scene.addDetail(2, 64, -11, 'supplementaries:flower_box[facing=south,face=floor]', 2);
 
   // --- East Terrace (11, 0): Target Dummy & Workbench ---
   buildTerraceBase(11, 0, 2.55);
@@ -431,12 +431,12 @@ export function buildSpawnPlazaMcfunction() {
   scene.addDetail(-10, 64, -2, 'minecraft:spruce_fence', 1);
   scene.addDetail(-10, 65, -2, 'minecraft:lantern[hanging=false]', 2);
 
-  // --- North Terrace (0, -11): Overlook Pedestal + Supplementaries Globe ---
-  buildTerraceBase(0, -11, 2.45);
-  scene.addDetail(0, 64, -11, 'supplementaries:pedestal[up=true,down=false]', 2);
-  scene.addDetail(0, 65, -11, 'supplementaries:globe[facing=south]', 3);
-  scene.addDetail(-2, 64, -11, 'minecraft:flowering_azalea', 2);
-  scene.addDetail(2, 64, -11, 'minecraft:azalea', 2);
+  // --- South Terrace (0, 11): Open Mainland Entry & Side Globe Pedestal ---
+  buildTerraceBase(0, 11, 2.55);
+  scene.addDetail(-2, 64, 11, 'supplementaries:pedestal[up=true,down=false]', 2);
+  scene.addDetail(-2, 65, 11, 'supplementaries:globe[facing=north]', 3);
+  scene.addDetail(2, 64, 11, 'minecraft:flowering_azalea', 2);
+  scene.addDetail(-1, 64, 12, 'minecraft:azalea', 2);
 
   // 5. Diagonal Ruined Mossy Pillars + Floating Monoliths (Refs 2 & 3)
   const ruins = [
@@ -592,7 +592,7 @@ export function buildSpawnPlazaMcfunction() {
     ...scene.compile(),
     'kill @e[type=dummmmmmy:target_dummy,tag=craft_praca_dummy]',
     'summon dummmmmmy:target_dummy 10.5 64 0.5 {Tags:["craft_praca_dummy"],PersistenceRequired:1b,CustomName:\'{"text":"Boneco de Treino"}\',CustomNameVisible:1b,Rotation:[90.0f,0.0f]}',
-    'setworldspawn 0 65 2',
+    'setworldspawn 0 65 2 180',
     'gamerule spawnRadius 0',
     'forceload remove -16 -16 16 16',
     'tellraw @a [{"text":"[Craft das Ferias] ","color":"gold","bold":true},{"text":"Santuario de Spawn construido em (0, 65, 0)!","color":"green"}]'

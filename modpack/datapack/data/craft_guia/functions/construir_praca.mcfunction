@@ -1,69 +1,68 @@
 execute in minecraft:overworld run forceload add -16 -16 16 16
-execute in minecraft:overworld run fill 0 63 -14 1 84 -14 minecraft:air
-execute in minecraft:overworld run fill -3 63 -13 -2 84 -13 minecraft:air
+execute in minecraft:overworld run fill -4 63 -13 -3 64 -4 minecraft:air
 execute in minecraft:overworld run fill 2 63 -13 4 84 -13 minecraft:air
-execute in minecraft:overworld run fill -5 63 -12 -3 84 -7 minecraft:air
-execute in minecraft:overworld run fill 3 63 -12 5 84 -8 minecraft:air
-execute in minecraft:overworld run fill -6 63 -11 -6 84 -9 minecraft:air
-execute in minecraft:overworld run fill 6 63 -11 7 84 -9 minecraft:air
-execute in minecraft:overworld run fill -7 63 -10 -7 84 -9 minecraft:air
-execute in minecraft:overworld run fill 8 63 -10 8 84 -9 minecraft:air
-execute in minecraft:overworld run fill -9 63 -9 -8 84 -9 minecraft:air
-execute in minecraft:overworld run fill -2 63 -9 -2 84 -9 minecraft:air
-execute in minecraft:overworld run fill 2 63 -9 2 84 -9 minecraft:air
-execute in minecraft:overworld run fill 9 63 -9 9 84 -2 minecraft:air
-execute in minecraft:overworld run fill -10 63 -8 -9 84 -3 minecraft:air
-execute in minecraft:overworld run fill 10 63 -8 10 84 -3 minecraft:air
-execute in minecraft:overworld run fill -11 63 -7 -11 84 -3 minecraft:air
+execute in minecraft:overworld run fill -6 63 -12 -5 84 -9 minecraft:air
+execute in minecraft:overworld run fill 3 63 -12 6 84 -9 minecraft:air
+execute in minecraft:overworld run fill -8 63 -11 -7 84 -9 minecraft:air
+execute in minecraft:overworld run fill 7 63 -11 8 84 -9 minecraft:air
+execute in minecraft:overworld run fill -9 63 -10 -9 84 -2 minecraft:air
+execute in minecraft:overworld run fill 9 63 -10 9 84 -2 minecraft:air
+execute in minecraft:overworld run fill -10 63 -9 -10 84 -3 minecraft:air
+execute in minecraft:overworld run fill 10 63 -9 10 84 -3 minecraft:air
+execute in minecraft:overworld run fill -11 63 -8 -11 84 -3 minecraft:air
+execute in minecraft:overworld run fill -5 63 -8 -5 84 -7 minecraft:air
+execute in minecraft:overworld run fill 3 63 -8 5 84 -8 minecraft:air
+execute in minecraft:overworld run fill 11 63 -8 11 84 -3 minecraft:air
 execute in minecraft:overworld run fill -2 63 -7 -2 84 -5 minecraft:air
 execute in minecraft:overworld run fill 2 63 -7 4 65 -5 minecraft:air
-execute in minecraft:overworld run fill 11 63 -7 11 84 -3 minecraft:air
 execute in minecraft:overworld run fill -12 63 -6 -12 84 -3 minecraft:air
-execute in minecraft:overworld run fill -4 63 -6 -3 64 -4 minecraft:air
+execute in minecraft:overworld run fill 12 63 -6 12 84 -3 minecraft:air
 execute in minecraft:overworld run fill -8 63 -5 -8 84 -3 minecraft:air
 execute in minecraft:overworld run fill 7 63 -5 8 63 -3 minecraft:air
-execute in minecraft:overworld run fill 12 63 -5 12 84 -3 minecraft:air
 execute in minecraft:overworld run fill -13 63 -4 -13 84 -3 minecraft:air
 execute in minecraft:overworld run fill -7 63 -4 -5 64 -2 minecraft:air
 execute in minecraft:overworld run fill 3 63 -4 6 64 -4 minecraft:air
+execute in minecraft:overworld run fill 13 63 -4 13 84 -2 minecraft:air
 execute in minecraft:overworld run fill -4 63 -3 -4 67 -3 minecraft:air
 execute in minecraft:overworld run fill 4 63 -3 6 67 -3 minecraft:air
-execute in minecraft:overworld run fill 13 63 -3 13 84 -2 minecraft:air
-execute in minecraft:overworld run fill -9 63 -2 -9 84 -2 minecraft:air
 execute in minecraft:overworld run fill 5 63 -2 7 70 -2 minecraft:air
-execute in minecraft:overworld run fill -13 63 2 -13 84 3 minecraft:air
+execute in minecraft:overworld run fill -13 63 2 -13 84 4 minecraft:air
 execute in minecraft:overworld run fill -9 63 2 -9 84 10 minecraft:air
 execute in minecraft:overworld run fill -7 63 2 -5 65 4 minecraft:air
 execute in minecraft:overworld run fill 5 63 2 7 65 4 minecraft:air
 execute in minecraft:overworld run fill 9 63 2 9 84 10 minecraft:air
-execute in minecraft:overworld run fill -12 63 3 -10 84 5 minecraft:air
+execute in minecraft:overworld run fill 13 63 2 13 84 4 minecraft:air
+execute in minecraft:overworld run fill -12 63 3 -10 84 6 minecraft:air
 execute in minecraft:overworld run fill -8 63 3 -8 84 5 minecraft:air
-execute in minecraft:overworld run fill -4 63 3 -4 64 12 minecraft:air
-execute in minecraft:overworld run fill 4 63 3 4 65 12 minecraft:air
+execute in minecraft:overworld run fill -4 63 3 -4 64 13 minecraft:air
+execute in minecraft:overworld run fill 4 63 3 4 65 13 minecraft:air
 execute in minecraft:overworld run fill 8 63 3 8 84 5 minecraft:air
-execute in minecraft:overworld run fill 10 63 3 12 84 5 minecraft:air
-execute in minecraft:overworld run fill -3 63 4 -3 67 12 minecraft:air
-execute in minecraft:overworld run fill 3 63 4 3 68 12 minecraft:air
+execute in minecraft:overworld run fill 10 63 3 12 84 6 minecraft:air
+execute in minecraft:overworld run fill -3 63 4 -3 67 13 minecraft:air
+execute in minecraft:overworld run fill 3 63 4 3 68 13 minecraft:air
 execute in minecraft:overworld run fill -2 63 5 -2 84 7 minecraft:air
 execute in minecraft:overworld run fill 2 63 5 2 84 7 minecraft:air
 execute in minecraft:overworld run setblock 7 63 5 minecraft:air
-execute in minecraft:overworld run fill -11 63 6 -10 84 7 minecraft:air
-execute in minecraft:overworld run fill 10 63 6 11 84 8 minecraft:air
+execute in minecraft:overworld run fill -11 63 7 -10 84 8 minecraft:air
 execute in minecraft:overworld run fill -5 63 7 -5 64 12 minecraft:air
-execute in minecraft:overworld run fill -10 63 8 -10 84 9 minecraft:air
+execute in minecraft:overworld run fill 10 63 7 11 84 8 minecraft:air
 execute in minecraft:overworld run fill 5 63 8 5 84 12 minecraft:air
+execute in minecraft:overworld run fill -10 63 9 -10 84 9 minecraft:air
 execute in minecraft:overworld run fill -8 63 9 -6 84 11 minecraft:air
+execute in minecraft:overworld run fill -2 63 9 -2 84 9 minecraft:air
+execute in minecraft:overworld run fill 2 63 9 2 84 9 minecraft:air
 execute in minecraft:overworld run fill 6 63 9 8 84 11 minecraft:air
 execute in minecraft:overworld run fill 10 63 9 10 84 9 minecraft:air
-execute in minecraft:overworld run fill 6 63 12 7 84 12 minecraft:air
-execute in minecraft:overworld run fill -1 64 -13 1 72 -3 minecraft:air
-execute in minecraft:overworld run fill -2 64 -12 -2 84 -10 minecraft:air
-execute in minecraft:overworld run fill 2 64 -12 2 84 -10 minecraft:air
+execute in minecraft:overworld run fill -6 63 12 -6 84 12 minecraft:air
+execute in minecraft:overworld run fill 6 63 12 6 84 12 minecraft:air
+execute in minecraft:overworld run fill -2 63 13 -2 84 13 minecraft:air
+execute in minecraft:overworld run fill 2 63 13 2 84 13 minecraft:air
+execute in minecraft:overworld run fill -2 64 -13 1 84 -13 minecraft:air
+execute in minecraft:overworld run fill -2 64 -11 2 84 -8 minecraft:air
 execute in minecraft:overworld run fill -8 64 -8 -6 84 -8 minecraft:air
-execute in minecraft:overworld run fill -2 64 -8 -2 84 -8 minecraft:air
-execute in minecraft:overworld run fill 2 64 -8 2 84 -8 minecraft:air
 execute in minecraft:overworld run fill 6 64 -8 8 84 -8 minecraft:air
 execute in minecraft:overworld run fill -8 64 -7 -8 84 -6 minecraft:air
+execute in minecraft:overworld run fill -1 64 -7 1 72 -3 minecraft:air
 execute in minecraft:overworld run fill 5 64 -7 5 84 -7 minecraft:air
 execute in minecraft:overworld run fill 8 64 -7 8 84 2 minecraft:air
 execute in minecraft:overworld run fill -2 64 -4 -2 70 -2 minecraft:air
@@ -84,15 +83,17 @@ execute in minecraft:overworld run fill 13 64 -1 13 84 1 minecraft:air
 execute in minecraft:overworld run fill -12 64 2 -10 84 2 minecraft:air
 execute in minecraft:overworld run fill -2 64 2 -2 70 4 minecraft:air
 execute in minecraft:overworld run fill 2 64 2 2 70 4 minecraft:air
-execute in minecraft:overworld run fill -1 64 3 1 72 11 minecraft:air
+execute in minecraft:overworld run fill -1 64 3 1 72 13 minecraft:air
 execute in minecraft:overworld run fill -8 64 6 -8 84 8 minecraft:air
 execute in minecraft:overworld run fill 8 64 6 8 84 8 minecraft:air
 execute in minecraft:overworld run fill -7 64 8 -6 84 8 minecraft:air
-execute in minecraft:overworld run fill -2 64 8 -2 84 11 minecraft:air
-execute in minecraft:overworld run fill 2 64 8 2 84 11 minecraft:air
+execute in minecraft:overworld run fill -2 64 8 -2 84 8 minecraft:air
+execute in minecraft:overworld run fill 2 64 8 2 84 8 minecraft:air
 execute in minecraft:overworld run fill 6 64 8 7 84 8 minecraft:air
+execute in minecraft:overworld run fill -2 64 10 -2 84 12 minecraft:air
+execute in minecraft:overworld run fill 2 64 10 2 84 12 minecraft:air
+execute in minecraft:overworld run fill -4 65 -13 -3 65 -6 minecraft:air
 execute in minecraft:overworld run fill -7 65 -6 -7 84 -2 minecraft:air
-execute in minecraft:overworld run fill -4 65 -6 -3 65 -6 minecraft:air
 execute in minecraft:overworld run fill 7 65 -6 7 84 -6 minecraft:air
 execute in minecraft:overworld run fill -3 65 -5 -3 67 -4 minecraft:air
 execute in minecraft:overworld run setblock -4 65 -4 minecraft:air
@@ -105,6 +106,9 @@ execute in minecraft:overworld run fill -4 65 3 -4 65 5 minecraft:air
 execute in minecraft:overworld run fill -7 65 5 -7 84 6 minecraft:air
 execute in minecraft:overworld run fill 5 65 7 5 84 7 minecraft:air
 execute in minecraft:overworld run fill -5 65 8 -4 84 12 minecraft:air
+execute in minecraft:overworld run fill -4 65 13 -4 84 13 minecraft:air
+execute in minecraft:overworld run fill -4 66 -13 -3 84 -7 minecraft:air
+execute in minecraft:overworld run fill -1 66 -12 1 66 -12 minecraft:air
 execute in minecraft:overworld run fill -6 66 -7 -6 84 -6 minecraft:air
 execute in minecraft:overworld run fill 2 66 -7 4 84 -7 minecraft:air
 execute in minecraft:overworld run fill 6 66 -7 6 84 -6 minecraft:air
@@ -120,10 +124,9 @@ execute in minecraft:overworld run fill 4 66 3 4 67 4 minecraft:air
 execute in minecraft:overworld run fill -7 66 4 -6 66 4 minecraft:air
 execute in minecraft:overworld run fill 6 66 4 7 66 4 minecraft:air
 execute in minecraft:overworld run fill 7 66 5 7 84 6 minecraft:air
-execute in minecraft:overworld run fill 4 66 6 4 84 12 minecraft:air
+execute in minecraft:overworld run fill 4 66 6 4 84 13 minecraft:air
 execute in minecraft:overworld run fill -6 66 7 -6 84 7 minecraft:air
 execute in minecraft:overworld run fill -4 66 7 -4 84 7 minecraft:air
-execute in minecraft:overworld run fill -1 66 12 1 66 12 minecraft:air
 execute in minecraft:overworld run fill 4 67 -6 4 84 -6 minecraft:air
 execute in minecraft:overworld run setblock -4 67 -4 minecraft:air
 execute in minecraft:overworld run setblock 6 67 -4 minecraft:air
@@ -131,6 +134,7 @@ execute in minecraft:overworld run fill -7 67 4 -7 84 4 minecraft:air
 execute in minecraft:overworld run fill 7 67 4 7 84 4 minecraft:air
 execute in minecraft:overworld run fill -5 67 7 -5 84 7 minecraft:air
 execute in minecraft:overworld run fill 6 67 7 6 84 7 minecraft:air
+execute in minecraft:overworld run fill -2 68 -12 2 84 -12 minecraft:air
 execute in minecraft:overworld run fill -4 68 -6 -4 84 -6 minecraft:air
 execute in minecraft:overworld run fill 5 68 -6 5 84 -6 minecraft:air
 execute in minecraft:overworld run fill -6 68 -5 -6 84 -5 minecraft:air
@@ -143,9 +147,8 @@ execute in minecraft:overworld run fill -6 68 4 -5 68 4 minecraft:air
 execute in minecraft:overworld run fill 6 68 4 6 84 4 minecraft:air
 execute in minecraft:overworld run fill -6 68 5 -6 84 6 minecraft:air
 execute in minecraft:overworld run fill -5 68 6 -5 84 6 minecraft:air
-execute in minecraft:overworld run fill -3 68 6 -3 84 12 minecraft:air
+execute in minecraft:overworld run fill -3 68 6 -3 84 13 minecraft:air
 execute in minecraft:overworld run fill -7 68 7 -7 71 7 minecraft:air
-execute in minecraft:overworld run fill -2 68 12 2 84 12 minecraft:air
 execute in minecraft:overworld run fill -7 69 -7 -7 72 -7 minecraft:air
 execute in minecraft:overworld run fill -5 69 -6 -5 84 -6 minecraft:air
 execute in minecraft:overworld run fill 2 69 -6 3 84 -6 minecraft:air
@@ -158,7 +161,7 @@ execute in minecraft:overworld run setblock 5 69 -3 minecraft:air
 execute in minecraft:overworld run fill 5 69 2 7 84 2 minecraft:air
 execute in minecraft:overworld run fill 6 69 3 7 84 3 minecraft:air
 execute in minecraft:overworld run fill -6 69 4 -6 84 4 minecraft:air
-execute in minecraft:overworld run fill 3 69 6 3 84 12 minecraft:air
+execute in minecraft:overworld run fill 3 69 6 3 84 13 minecraft:air
 execute in minecraft:overworld run fill 6 69 6 6 84 6 minecraft:air
 execute in minecraft:overworld run fill 7 70 -7 7 73 -7 minecraft:air
 execute in minecraft:overworld run fill -5 70 -5 -5 84 -5 minecraft:air
@@ -205,7 +208,7 @@ execute in minecraft:overworld run fill 5 72 3 5 84 5 minecraft:air
 execute in minecraft:overworld run fill -4 72 4 -4 84 4 minecraft:air
 execute in minecraft:overworld run setblock -2 72 4 minecraft:air
 execute in minecraft:overworld run fill 3 72 5 3 84 5 minecraft:air
-execute in minecraft:overworld run fill -1 73 -13 1 84 -4 minecraft:air
+execute in minecraft:overworld run fill -1 73 -7 1 84 -4 minecraft:air
 execute in minecraft:overworld run fill -4 73 -4 -4 84 -4 minecraft:air
 execute in minecraft:overworld run fill 2 73 -4 2 84 -4 minecraft:air
 execute in minecraft:overworld run fill 4 73 -4 4 84 -4 minecraft:air
@@ -219,11 +222,11 @@ execute in minecraft:overworld run fill -3 73 0 -1 73 0 minecraft:air
 execute in minecraft:overworld run fill 2 73 0 3 73 0 minecraft:air
 execute in minecraft:overworld run fill -3 73 1 -3 84 1 minecraft:air
 execute in minecraft:overworld run fill 3 73 1 3 84 1 minecraft:air
-execute in minecraft:overworld run fill 0 73 3 0 84 11 minecraft:air
+execute in minecraft:overworld run fill 0 73 3 0 84 13 minecraft:air
 execute in minecraft:overworld run fill -3 73 4 -3 84 5 minecraft:air
-execute in minecraft:overworld run fill -1 73 4 -1 84 11 minecraft:air
+execute in minecraft:overworld run fill -1 73 4 -1 84 13 minecraft:air
 execute in minecraft:overworld run fill 1 73 4 2 84 4 minecraft:air
-execute in minecraft:overworld run fill 1 73 5 1 84 11 minecraft:air
+execute in minecraft:overworld run fill 1 73 5 1 84 13 minecraft:air
 execute in minecraft:overworld run fill 4 73 5 4 84 5 minecraft:air
 execute in minecraft:overworld run fill -3 74 -4 -3 84 -3 minecraft:air
 execute in minecraft:overworld run fill 3 74 -4 3 84 -4 minecraft:air
@@ -268,7 +271,6 @@ execute in minecraft:overworld run fill 3 61 -11 3 62 -4 minecraft:water
 execute in minecraft:overworld run fill -4 61 -10 -4 62 -3 minecraft:water
 execute in minecraft:overworld run fill 4 61 -10 5 62 -3 minecraft:water
 execute in minecraft:overworld run fill -5 61 -9 -5 62 10 minecraft:water
-execute in minecraft:overworld run fill -2 61 -9 -2 62 -9 minecraft:water
 execute in minecraft:overworld run fill 2 61 -9 2 62 -9 minecraft:water
 execute in minecraft:overworld run fill 6 61 -9 6 62 -9 minecraft:water
 execute in minecraft:overworld run fill -1 61 -8 1 62 -5 minecraft:water
@@ -305,12 +307,13 @@ execute in minecraft:overworld run fill 0 61 5 2 62 7 minecraft:water
 execute in minecraft:overworld run fill 5 61 6 5 62 10 minecraft:water
 execute in minecraft:overworld run fill 0 61 8 1 62 8 minecraft:water
 execute in minecraft:overworld run fill -7 61 9 -6 62 9 minecraft:water
+execute in minecraft:overworld run fill -2 61 9 -2 62 9 minecraft:water
 execute in minecraft:overworld run fill 2 61 9 2 62 9 minecraft:water
 execute in minecraft:overworld run fill 6 61 9 8 62 9 minecraft:water
 execute in minecraft:overworld run fill 6 61 10 6 62 10 minecraft:water
 execute in minecraft:overworld run setblock 3 60 -10 minecraft:moss_block
 execute in minecraft:overworld run fill -5 60 -9 -5 60 -8 minecraft:moss_block
-execute in minecraft:overworld run fill -3 60 -9 -2 60 -9 minecraft:moss_block
+execute in minecraft:overworld run setblock -3 60 -9 minecraft:moss_block
 execute in minecraft:overworld run setblock 2 60 -9 minecraft:moss_block
 execute in minecraft:overworld run setblock 0 60 -8 minecraft:moss_block
 execute in minecraft:overworld run fill 5 60 -7 5 60 -6 minecraft:moss_block
@@ -336,10 +339,8 @@ execute in minecraft:overworld run setblock 1 60 7 minecraft:moss_block
 execute in minecraft:overworld run setblock 9 60 7 minecraft:moss_block
 execute in minecraft:overworld run fill 4 60 9 5 60 9 minecraft:moss_block
 execute in minecraft:overworld run setblock -5 60 10 minecraft:moss_block
+execute in minecraft:overworld run setblock -2 63 -13 minecraft:moss_block
 execute in minecraft:overworld run setblock 1 63 -13 minecraft:moss_block
-execute in minecraft:overworld run setblock 2 63 -11 minecraft:moss_block
-execute in minecraft:overworld run setblock -2 63 -10 minecraft:moss_block
-execute in minecraft:overworld run fill 0 63 -9 1 63 -9 minecraft:moss_block
 execute in minecraft:overworld run setblock -6 63 -5 minecraft:moss_block
 execute in minecraft:overworld run setblock 1 63 -3 minecraft:moss_block
 execute in minecraft:overworld run fill -13 63 -2 -10 63 -2 minecraft:moss_block
@@ -352,13 +353,15 @@ execute in minecraft:overworld run fill -11 63 2 -10 63 2 minecraft:moss_block
 execute in minecraft:overworld run fill 3 63 2 3 63 3 minecraft:moss_block
 execute in minecraft:overworld run setblock 11 63 2 minecraft:moss_block
 execute in minecraft:overworld run fill -3 63 3 -2 63 3 minecraft:moss_block
-execute in minecraft:overworld run setblock -2 63 13 minecraft:moss_block
-execute in minecraft:overworld run setblock 0 63 14 minecraft:moss_block
+execute in minecraft:overworld run setblock -2 63 10 minecraft:moss_block
+execute in minecraft:overworld run setblock -2 63 12 minecraft:moss_block
+execute in minecraft:overworld run setblock 0 63 13 minecraft:moss_block
 execute in minecraft:overworld run setblock -7 64 7 minecraft:moss_block
 execute in minecraft:overworld run setblock 5 65 -5 minecraft:moss_block
 execute in minecraft:overworld run setblock -4 65 7 minecraft:moss_block
 execute in minecraft:overworld run setblock -5 66 -6 minecraft:moss_block
 execute in minecraft:overworld run setblock 4 66 5 minecraft:moss_block
+execute in minecraft:overworld run setblock 0 67 -12 minecraft:moss_block
 execute in minecraft:overworld run setblock -5 68 -4 minecraft:moss_block
 execute in minecraft:overworld run setblock 4 68 -4 minecraft:moss_block
 execute in minecraft:overworld run setblock 5 68 6 minecraft:moss_block
@@ -386,13 +389,8 @@ execute in minecraft:overworld run setblock 1 74 2 minecraft:moss_block
 execute in minecraft:overworld run setblock -1 75 -2 minecraft:moss_block
 execute in minecraft:overworld run setblock 0 75 -1 minecraft:moss_block
 execute in minecraft:overworld run setblock 2 75 1 minecraft:moss_block
-execute in minecraft:overworld run fill -1 63 -13 -1 63 -12 minecraft:spruce_planks
-execute in minecraft:overworld run setblock -2 63 -12 minecraft:spruce_planks
-execute in minecraft:overworld run fill 1 63 -12 1 63 -11 minecraft:spruce_planks
-execute in minecraft:overworld run setblock 0 63 -10 minecraft:spruce_planks
-execute in minecraft:overworld run setblock 2 63 -10 minecraft:spruce_planks
-execute in minecraft:overworld run fill -1 63 -9 -1 63 -5 minecraft:spruce_planks
-execute in minecraft:overworld run fill 0 63 -8 0 63 -5 minecraft:spruce_planks
+execute in minecraft:overworld run setblock -1 63 -13 minecraft:spruce_planks
+execute in minecraft:overworld run fill -1 63 -8 0 63 -5 minecraft:spruce_planks
 execute in minecraft:overworld run fill 1 63 -7 1 63 -5 minecraft:spruce_planks
 execute in minecraft:overworld run fill 11 63 -2 12 63 -2 minecraft:spruce_planks
 execute in minecraft:overworld run fill -13 63 -1 -13 63 0 minecraft:spruce_planks
@@ -409,12 +407,17 @@ execute in minecraft:overworld run setblock 8 63 1 minecraft:spruce_planks
 execute in minecraft:overworld run fill 10 63 1 11 63 1 minecraft:spruce_planks
 execute in minecraft:overworld run setblock -12 63 2 minecraft:spruce_planks
 execute in minecraft:overworld run fill -1 63 4 0 63 7 minecraft:spruce_planks
-execute in minecraft:overworld run fill 1 63 5 1 63 8 minecraft:spruce_planks
+execute in minecraft:overworld run fill 1 63 5 1 63 9 minecraft:spruce_planks
 execute in minecraft:overworld run setblock -1 63 8 minecraft:spruce_planks
+execute in minecraft:overworld run setblock 0 63 9 minecraft:spruce_planks
+execute in minecraft:overworld run setblock -1 63 10 minecraft:spruce_planks
+execute in minecraft:overworld run setblock -2 63 11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 0 63 11 0 63 12 minecraft:spruce_planks
+execute in minecraft:overworld run fill 1 63 12 1 63 13 minecraft:spruce_planks
 execute in minecraft:overworld run setblock -1 63 13 minecraft:spruce_planks
-execute in minecraft:overworld run fill 1 63 13 2 63 13 minecraft:spruce_planks
-execute in minecraft:overworld run fill -1 64 12 1 65 12 minecraft:spruce_planks
-execute in minecraft:overworld run fill -2 67 12 2 67 12 minecraft:spruce_planks
+execute in minecraft:overworld run fill -1 64 -12 1 65 -12 minecraft:spruce_planks
+execute in minecraft:overworld run fill -2 67 -12 -1 67 -12 minecraft:spruce_planks
+execute in minecraft:overworld run fill 1 67 -12 2 67 -12 minecraft:spruce_planks
 execute in minecraft:overworld run fill -7 55 -8 -7 56 -8 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 8 55 -7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 7 55 -6 minecraft:deepslate_bricks
@@ -460,6 +463,7 @@ execute in minecraft:overworld run setblock -8 62 8 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 7 62 8 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 2 63 -12 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -1 63 -10 minecraft:deepslate_bricks
+execute in minecraft:overworld run setblock 0 63 -9 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -7 63 -8 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 8 63 -6 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 0 63 -2 minecraft:deepslate_bricks
@@ -471,15 +475,13 @@ execute in minecraft:overworld run setblock 3 63 0 minecraft:deepslate_bricks
 execute in minecraft:overworld run fill 8 63 6 8 63 7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -8 63 7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -7 63 8 minecraft:deepslate_bricks
-execute in minecraft:overworld run setblock 0 63 9 minecraft:deepslate_bricks
-execute in minecraft:overworld run setblock 2 63 9 minecraft:deepslate_bricks
-execute in minecraft:overworld run setblock -2 63 10 minecraft:deepslate_bricks
-execute in minecraft:overworld run setblock 0 63 11 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -7 65 7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock -7 66 -7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 7 66 -7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 7 67 7 minecraft:deepslate_bricks
 execute in minecraft:overworld run setblock 7 70 7 minecraft:deepslate_bricks
+execute in minecraft:overworld run setblock 1 63 -11 minecraft:tuff
+execute in minecraft:overworld run setblock -1 63 -9 minecraft:tuff
 execute in minecraft:overworld run setblock -3 63 -3 minecraft:tuff
 execute in minecraft:overworld run fill -1 63 -3 0 63 -3 minecraft:tuff
 execute in minecraft:overworld run setblock 2 63 -2 minecraft:tuff
@@ -490,7 +492,6 @@ execute in minecraft:overworld run setblock 1 63 0 minecraft:tuff
 execute in minecraft:overworld run setblock 10 63 2 minecraft:tuff
 execute in minecraft:overworld run setblock 12 63 2 minecraft:tuff
 execute in minecraft:overworld run fill 2 63 10 2 63 11 minecraft:tuff
-execute in minecraft:overworld run setblock -2 63 11 minecraft:tuff
 execute in minecraft:overworld run setblock -4 60 -8 minecraft:gravel
 execute in minecraft:overworld run setblock -1 60 -8 minecraft:gravel
 execute in minecraft:overworld run fill 2 60 -6 2 60 -5 minecraft:gravel
@@ -520,7 +521,7 @@ execute in minecraft:overworld run setblock -4 60 10 minecraft:gravel
 execute in minecraft:overworld run fill 3 60 10 4 60 10 minecraft:gravel
 execute in minecraft:overworld run fill -1 55 -13 -1 55 -11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 55 -12 1 55 -11 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 55 -11 -2 55 -10 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 55 -11 -2 55 -9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 55 -10 0 56 -10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -1 55 -9 -1 57 -9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -8 55 -8 -8 56 -6 minecraft:cobbled_deepslate
@@ -552,10 +553,9 @@ execute in minecraft:overworld run setblock -1 55 3 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 8 55 7 8 56 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -6 55 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 6 55 8 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 55 9 -2 55 10 minecraft:cobbled_deepslate
+execute in minecraft:overworld run setblock -2 55 10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 55 11 1 56 11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -1 55 12 0 55 12 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock -2 55 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 56 -13 1 56 -12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -1 56 -12 0 57 -12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -2 56 -11 -2 58 -11 minecraft:cobbled_deepslate
@@ -596,9 +596,10 @@ execute in minecraft:overworld run fill -1 56 10 -1 57 10 minecraft:cobbled_deep
 execute in minecraft:overworld run setblock 2 56 11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 0 56 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 1 56 13 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill 0 56 14 0 57 14 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 57 -13 -2 58 -13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 57 -12 2 59 -12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 57 -11 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 57 -9 -2 59 -9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 57 -9 1 57 -9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 0 57 -4 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -3 57 -3 minecraft:cobbled_deepslate
@@ -629,11 +630,11 @@ execute in minecraft:overworld run fill 8 57 6 8 58 6 minecraft:cobbled_deepslat
 execute in minecraft:overworld run setblock -7 57 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 7 57 7 7 57 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 6 57 8 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 57 9 -1 57 9 minecraft:cobbled_deepslate
+execute in minecraft:overworld run setblock -1 57 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 57 9 1 58 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -2 57 10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -1 57 11 0 57 11 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 57 12 -2 57 13 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 57 12 -2 58 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 57 12 2 57 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 57 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 58 -13 1 58 -10 minecraft:cobbled_deepslate
@@ -661,7 +662,8 @@ execute in minecraft:overworld run fill -3 58 3 -3 60 3 minecraft:cobbled_deepsl
 execute in minecraft:overworld run fill -1 58 3 0 58 3 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 58 3 2 62 3 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 58 10 1 61 10 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 58 11 -1 58 12 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 58 11 -1 58 11 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -1 58 12 -1 60 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 58 12 2 60 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 58 13 0 59 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 1 59 -13 minecraft:cobbled_deepslate
@@ -699,10 +701,10 @@ execute in minecraft:overworld run setblock 1 59 4 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -8 59 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -6 59 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -7 59 8 -7 60 8 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 59 9 -1 59 9 minecraft:cobbled_deepslate
+execute in minecraft:overworld run setblock -1 59 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 59 11 2 60 11 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -1 59 12 1 59 12 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill 1 59 13 2 59 13 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill 0 59 12 1 59 12 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill 1 59 13 1 60 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 60 -12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 60 -12 1 61 -12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 60 -11 0 60 -9 minecraft:cobbled_deepslate
@@ -758,17 +760,17 @@ execute in minecraft:overworld run fill 5 60 7 6 60 7 minecraft:cobbled_deepslat
 execute in minecraft:overworld run setblock -5 60 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 5 60 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -6 60 9 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -4 60 9 -2 60 9 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -4 60 9 -3 60 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 60 9 0 62 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 3 60 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -2 60 11 -2 60 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 60 11 0 60 12 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -1 60 12 -1 60 13 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock 1 60 13 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -1 60 13 -1 62 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 1 61 -13 1 62 -13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 61 -12 0 61 -10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 61 -12 2 62 -10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -2 61 -11 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill -2 61 -9 -2 62 -9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -7 61 -8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -6 61 -6 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 61 -3 minecraft:cobbled_deepslate
@@ -797,9 +799,8 @@ execute in minecraft:overworld run fill 7 61 8 8 61 8 minecraft:cobbled_deepslat
 execute in minecraft:overworld run fill -1 61 9 -1 63 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -2 61 10 -2 62 10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 61 11 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -2 61 12 -2 61 13 minecraft:cobbled_deepslate
-execute in minecraft:overworld run fill -1 61 13 0 62 13 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock 0 61 14 minecraft:cobbled_deepslate
+execute in minecraft:overworld run setblock -2 61 12 minecraft:cobbled_deepslate
+execute in minecraft:overworld run fill 0 61 13 0 62 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 62 -13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 0 62 -12 0 62 -11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 1 62 -11 minecraft:cobbled_deepslate
@@ -836,14 +837,13 @@ execute in minecraft:overworld run fill 8 62 6 8 62 8 minecraft:cobbled_deepslat
 execute in minecraft:overworld run setblock -8 62 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill -6 62 7 -6 62 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 6 62 8 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock -2 62 9 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -1 62 10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 2 62 10 2 62 11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -2 62 11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 1 62 11 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 0 62 12 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock -2 62 13 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 0 63 -13 minecraft:cobbled_deepslate
+execute in minecraft:overworld run setblock 2 63 -10 minecraft:cobbled_deepslate
 execute in minecraft:overworld run fill 7 63 -8 8 63 -8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -8 63 -7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -11 63 -1 minecraft:cobbled_deepslate
@@ -855,8 +855,6 @@ execute in minecraft:overworld run setblock -7 63 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 7 63 7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -6 63 8 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 8 63 8 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock 1 63 9 minecraft:cobbled_deepslate
-execute in minecraft:overworld run setblock 1 63 12 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -7 64 -7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock 7 64 -7 minecraft:cobbled_deepslate
 execute in minecraft:overworld run setblock -7 66 7 minecraft:cobbled_deepslate
@@ -893,7 +891,6 @@ execute in minecraft:overworld run setblock 2 55 10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -2 55 11 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 55 12 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -1 55 13 minecraft:stone_bricks
-execute in minecraft:overworld run setblock 2 55 13 minecraft:stone_bricks
 execute in minecraft:overworld run fill -1 56 -13 0 56 -13 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 2 56 -12 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -2 56 -10 minecraft:stone_bricks
@@ -952,10 +949,10 @@ execute in minecraft:overworld run setblock -11 58 2 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 2 58 2 minecraft:stone_bricks
 execute in minecraft:overworld run fill 11 58 2 12 58 2 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 3 58 3 minecraft:stone_bricks
-execute in minecraft:overworld run fill -2 58 9 -1 58 10 minecraft:stone_bricks
+execute in minecraft:overworld run fill -1 58 9 -1 58 10 minecraft:stone_bricks
+execute in minecraft:overworld run setblock -2 58 10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 58 12 minecraft:stone_bricks
 execute in minecraft:overworld run fill -1 58 13 -1 59 13 minecraft:stone_bricks
-execute in minecraft:overworld run setblock 0 58 14 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -1 59 -13 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -1 59 -10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 0 59 -9 minecraft:stone_bricks
@@ -993,9 +990,7 @@ execute in minecraft:overworld run setblock 0 60 3 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 3 60 3 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 60 4 minecraft:stone_bricks
 execute in minecraft:overworld run fill 1 60 11 1 60 12 minecraft:stone_bricks
-execute in minecraft:overworld run setblock -2 60 13 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 0 60 13 minecraft:stone_bricks
-execute in minecraft:overworld run setblock 2 60 13 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 61 -10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -1 61 -4 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -3 61 -3 minecraft:stone_bricks
@@ -1015,9 +1010,9 @@ execute in minecraft:overworld run setblock -1 61 10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 2 61 10 minecraft:stone_bricks
 execute in minecraft:overworld run fill 0 61 11 0 62 11 minecraft:stone_bricks
 execute in minecraft:overworld run fill 1 61 12 1 61 13 minecraft:stone_bricks
-execute in minecraft:overworld run setblock -2 62 -12 minecraft:stone_bricks
+execute in minecraft:overworld run fill -2 62 -12 -2 63 -12 minecraft:stone_bricks
 execute in minecraft:overworld run fill -1 62 -11 -1 63 -11 minecraft:stone_bricks
-execute in minecraft:overworld run setblock -2 62 -10 minecraft:stone_bricks
+execute in minecraft:overworld run fill -2 62 -10 -2 63 -10 minecraft:stone_bricks
 execute in minecraft:overworld run fill 2 62 -3 2 62 -1 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -12 62 -2 minecraft:stone_bricks
 execute in minecraft:overworld run fill 0 62 -2 1 62 -2 minecraft:stone_bricks
@@ -1037,7 +1032,12 @@ execute in minecraft:overworld run setblock 12 62 2 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 62 4 minecraft:stone_bricks
 execute in minecraft:overworld run fill 1 62 10 1 63 10 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -1 62 11 minecraft:stone_bricks
+execute in minecraft:overworld run setblock -1 63 -12 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 1 63 -12 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -2 63 -11 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 2 63 -11 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 0 63 -10 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 2 63 -9 minecraft:stone_bricks
 execute in minecraft:overworld run fill 2 63 -3 3 63 -3 minecraft:stone_bricks
 execute in minecraft:overworld run setblock -2 63 -2 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 1 63 -2 minecraft:stone_bricks
@@ -1045,9 +1045,9 @@ execute in minecraft:overworld run setblock 3 63 -2 minecraft:stone_bricks
 execute in minecraft:overworld run fill 1 63 1 3 63 1 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 2 63 3 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 0 63 10 minecraft:stone_bricks
-execute in minecraft:overworld run fill -1 63 12 0 63 12 minecraft:stone_bricks
+execute in minecraft:overworld run setblock -1 63 12 minecraft:stone_bricks
 execute in minecraft:overworld run setblock 2 63 12 minecraft:stone_bricks
-execute in minecraft:overworld run setblock 0 63 13 minecraft:stone_bricks
+execute in minecraft:overworld run fill -2 55 -13 -2 56 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 55 -13 1 55 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 2 55 -12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -1 55 -10 minecraft:mossy_cobblestone
@@ -1085,10 +1085,10 @@ execute in minecraft:overworld run setblock 0 55 10 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 2 55 11 2 55 12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -2 55 12 -2 56 12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 55 13 1 55 13 minecraft:mossy_cobblestone
-execute in minecraft:overworld run setblock 0 55 14 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 56 -12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 56 -11 1 56 -11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 56 -10 1 56 -9 minecraft:mossy_cobblestone
+execute in minecraft:overworld run setblock -2 56 -9 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 0 56 -9 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -3 56 -3 2 56 -3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 56 -2 minecraft:mossy_cobblestone
@@ -1109,13 +1109,11 @@ execute in minecraft:overworld run setblock -11 56 2 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 11 56 2 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 56 3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 0 56 4 minecraft:mossy_cobblestone
-execute in minecraft:overworld run fill -2 56 9 -2 56 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 56 9 1 56 9 minecraft:mossy_cobblestone
+execute in minecraft:overworld run fill -2 56 10 -2 56 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 2 56 10 2 60 10 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 56 11 -1 56 13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 1 56 12 minecraft:mossy_cobblestone
-execute in minecraft:overworld run setblock -2 56 13 minecraft:mossy_cobblestone
-execute in minecraft:overworld run fill 2 56 13 2 58 13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 57 -13 -1 58 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 57 -13 1 57 -10 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 0 57 -11 minecraft:mossy_cobblestone
@@ -1161,7 +1159,7 @@ execute in minecraft:overworld run setblock -2 58 3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 0 58 4 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 58 10 0 58 12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 58 11 2 58 11 minecraft:mossy_cobblestone
-execute in minecraft:overworld run fill -2 58 13 -2 59 13 minecraft:mossy_cobblestone
+execute in minecraft:overworld run fill -2 59 -13 -2 62 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 59 -13 0 62 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 59 -12 -1 59 -11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 59 -12 1 59 -11 minecraft:mossy_cobblestone
@@ -1190,11 +1188,11 @@ execute in minecraft:overworld run fill -1 59 3 -1 60 3 minecraft:mossy_cobblest
 execute in minecraft:overworld run fill -2 59 10 -1 59 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 59 11 1 59 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 59 12 minecraft:mossy_cobblestone
-execute in minecraft:overworld run fill 0 59 14 0 60 14 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 60 -13 -1 61 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 1 60 -13 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 0 60 -12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 60 -11 2 60 -11 minecraft:mossy_cobblestone
+execute in minecraft:overworld run setblock -2 60 -9 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 0 60 -4 0 61 -3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -2 60 -3 -2 61 -3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -10 60 -2 minecraft:mossy_cobblestone
@@ -1239,11 +1237,10 @@ execute in minecraft:overworld run fill 0 61 1 0 61 2 minecraft:mossy_cobbleston
 execute in minecraft:overworld run setblock 11 61 2 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -2 61 3 -2 62 3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 61 3 1 62 3 minecraft:mossy_cobblestone
-execute in minecraft:overworld run setblock -2 61 9 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 61 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 61 11 2 61 11 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -1 61 12 0 61 12 minecraft:mossy_cobblestone
-execute in minecraft:overworld run fill 2 61 12 2 62 13 minecraft:mossy_cobblestone
+execute in minecraft:overworld run fill 2 61 12 2 62 12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -1 62 -12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock 1 62 -12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -2 62 -11 minecraft:mossy_cobblestone
@@ -1265,7 +1262,6 @@ execute in minecraft:overworld run fill 0 62 3 0 62 4 minecraft:mossy_cobbleston
 execute in minecraft:overworld run setblock 3 62 3 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill -2 62 12 -1 62 12 minecraft:mossy_cobblestone
 execute in minecraft:overworld run fill 1 62 12 1 62 13 minecraft:mossy_cobblestone
-execute in minecraft:overworld run setblock 0 62 14 minecraft:mossy_cobblestone
 execute in minecraft:overworld run setblock -3 60 -11 minecraft:clay
 execute in minecraft:overworld run setblock -4 60 -10 minecraft:clay
 execute in minecraft:overworld run fill 4 60 -10 4 60 -7 minecraft:clay
@@ -1358,6 +1354,7 @@ execute in minecraft:overworld run fill -5 60 7 -4 60 7 minecraft:sand
 execute in minecraft:overworld run setblock 3 60 7 minecraft:sand
 execute in minecraft:overworld run setblock 0 60 8 minecraft:sand
 execute in minecraft:overworld run setblock -7 60 9 minecraft:sand
+execute in minecraft:overworld run setblock -2 60 9 minecraft:sand
 execute in minecraft:overworld run setblock 2 60 9 minecraft:sand
 execute in minecraft:overworld run fill 6 60 9 6 60 10 minecraft:sand
 execute in minecraft:overworld run setblock -3 60 10 minecraft:sand
@@ -1414,6 +1411,7 @@ execute in minecraft:overworld run setblock 7 62 -6 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 7 62 6 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 6 62 7 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock -7 62 8 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1 63 -9 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 6 63 -8 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 8 63 -7 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock -2 63 -3 minecraft:mossy_stone_bricks
@@ -1424,9 +1422,6 @@ execute in minecraft:overworld run setblock 0 63 0 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 11 63 0 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock -3 63 2 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 2 63 2 minecraft:mossy_stone_bricks
-execute in minecraft:overworld run setblock -2 63 9 minecraft:mossy_stone_bricks
-execute in minecraft:overworld run setblock -1 63 10 minecraft:mossy_stone_bricks
-execute in minecraft:overworld run setblock -2 63 12 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run fill -1 64 -2 -1 64 -1 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock -2 64 -1 minecraft:mossy_stone_bricks
 execute in minecraft:overworld run setblock 1 64 1 minecraft:mossy_stone_bricks
@@ -1512,10 +1507,10 @@ execute in minecraft:overworld run setblock -6 63 -6 minecraft:stripped_spruce_l
 execute in minecraft:overworld run fill -5 63 -5 -5 65 -5 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run fill -5 63 5 -5 64 6 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock -6 63 6 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run fill -2 64 -12 -2 66 -12 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run fill 2 64 -12 2 66 -12 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock 5 64 -5 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock 5 64 5 minecraft:stripped_spruce_log[axis=y]
-execute in minecraft:overworld run fill -2 64 12 -2 66 12 minecraft:stripped_spruce_log[axis=y]
-execute in minecraft:overworld run fill 2 64 12 2 66 12 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock -5 65 5 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock 0 75 0 minecraft:stripped_spruce_log[axis=y]
 execute in minecraft:overworld run setblock 1 63 -8 minecraft:oak_planks
@@ -1768,6 +1763,7 @@ execute in minecraft:overworld run fill 1 75 2 2 75 2 minecraft:flowering_azalea
 execute in minecraft:overworld run setblock 1 76 -1 minecraft:flowering_azalea_leaves[persistent=true]
 execute in minecraft:overworld run fill 0 63 -12 0 63 -11 minecraft:cracked_stone_bricks
 execute in minecraft:overworld run setblock 1 63 -10 minecraft:cracked_stone_bricks
+execute in minecraft:overworld run setblock -2 63 -9 minecraft:cracked_stone_bricks
 execute in minecraft:overworld run setblock -3 63 -2 minecraft:cracked_stone_bricks
 execute in minecraft:overworld run setblock -1 63 -2 minecraft:cracked_stone_bricks
 execute in minecraft:overworld run setblock -1 63 0 minecraft:cracked_stone_bricks
@@ -1849,11 +1845,11 @@ execute in minecraft:overworld run setblock -7 64 0 minecraft:spruce_slab[type=b
 execute in minecraft:overworld run setblock -7 64 1 minecraft:spruce_slab[type=bottom]
 execute in minecraft:overworld run setblock -8 64 -2 minecraft:spruce_fence
 execute in minecraft:overworld run setblock -8 64 2 minecraft:spruce_fence
-execute in minecraft:overworld run setblock -2 67 11 minecraft:deepslate_tile_stairs[facing=south,half=bottom]
-execute in minecraft:overworld run setblock -1 67 11 minecraft:deepslate_tile_stairs[facing=south,half=bottom]
-execute in minecraft:overworld run setblock 0 67 11 minecraft:deepslate_tile_stairs[facing=south,half=bottom]
-execute in minecraft:overworld run setblock 1 67 11 minecraft:deepslate_tile_stairs[facing=south,half=bottom]
-execute in minecraft:overworld run setblock 2 67 11 minecraft:deepslate_tile_stairs[facing=south,half=bottom]
+execute in minecraft:overworld run setblock -2 67 -11 minecraft:deepslate_tile_stairs[facing=north,half=bottom]
+execute in minecraft:overworld run setblock -1 67 -11 minecraft:deepslate_tile_stairs[facing=north,half=bottom]
+execute in minecraft:overworld run setblock 0 67 -11 minecraft:deepslate_tile_stairs[facing=north,half=bottom]
+execute in minecraft:overworld run setblock 1 67 -11 minecraft:deepslate_tile_stairs[facing=north,half=bottom]
+execute in minecraft:overworld run setblock 2 67 -11 minecraft:deepslate_tile_stairs[facing=north,half=bottom]
 execute in minecraft:overworld run setblock 12 64 1 minecraft:spruce_fence
 execute in minecraft:overworld run setblock -10 64 -2 minecraft:spruce_fence
 execute in minecraft:overworld run setblock 0 73 0 minecraft:chain[axis=y]
@@ -1878,17 +1874,17 @@ execute in minecraft:overworld run setblock 8 65 -2 minecraft:lantern[hanging=fa
 execute in minecraft:overworld run setblock 8 65 2 minecraft:lantern[hanging=false]
 execute in minecraft:overworld run setblock -8 65 -2 minecraft:lantern[hanging=false]
 execute in minecraft:overworld run setblock -8 65 2 minecraft:lantern[hanging=false]
-execute in minecraft:overworld run setblock -2 68 12 minecraft:moss_carpet
-execute in minecraft:overworld run setblock -1 68 12 minecraft:deepslate_tile_slab[type=bottom]
-execute in minecraft:overworld run setblock 0 68 12 minecraft:deepslate_tile_slab[type=bottom]
-execute in minecraft:overworld run setblock 1 68 12 minecraft:deepslate_tile_slab[type=bottom]
-execute in minecraft:overworld run setblock 2 68 12 minecraft:deepslate_tile_slab[type=bottom]
-execute in minecraft:overworld run setblock -2 66 11 minecraft:lantern[hanging=true]
-execute in minecraft:overworld run setblock 2 66 11 minecraft:lantern[hanging=true]
-execute in minecraft:overworld run setblock -2 64 10 mighty_mail:post_box[facing=north]
-execute in minecraft:overworld run setblock 2 64 10 minecraft:chest[facing=north]{CustomName:'{"text":"Bau Comunitario"}',Items:[{Slot:0b,id:"minecraft:bread",Count:32b},{Slot:1b,id:"minecraft:cooked_beef",Count:16b},{Slot:2b,id:"minecraft:torch",Count:64b},{Slot:3b,id:"minecraft:oak_boat",Count:4b},{Slot:4b,id:"minecraft:white_bed",Count:4b},{Slot:5b,id:"minecraft:stone_pickaxe",Count:1b},{Slot:6b,id:"minecraft:stone_axe",Count:1b},{Slot:7b,id:"camera:camera",Count:2b}]}
-execute in minecraft:overworld run setblock 2 64 11 minecraft:barrel[facing=north]
-execute in minecraft:overworld run setblock -2 64 11 supplementaries:flower_box[facing=north,face=floor]
+execute in minecraft:overworld run setblock -2 68 -12 minecraft:moss_carpet
+execute in minecraft:overworld run setblock -1 68 -12 minecraft:deepslate_tile_slab[type=bottom]
+execute in minecraft:overworld run setblock 0 68 -12 minecraft:deepslate_tile_slab[type=bottom]
+execute in minecraft:overworld run setblock 1 68 -12 minecraft:moss_carpet
+execute in minecraft:overworld run setblock 2 68 -12 minecraft:moss_carpet
+execute in minecraft:overworld run setblock -2 66 -11 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 2 66 -11 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 2 64 -10 mighty_mail:post_box[facing=south]
+execute in minecraft:overworld run setblock -2 64 -10 minecraft:chest[facing=south]{CustomName:'{"text":"Bau Comunitario"}',Items:[{Slot:0b,id:"minecraft:bread",Count:32b},{Slot:1b,id:"minecraft:cooked_beef",Count:16b},{Slot:2b,id:"minecraft:torch",Count:64b},{Slot:3b,id:"minecraft:oak_boat",Count:4b},{Slot:4b,id:"minecraft:white_bed",Count:4b},{Slot:5b,id:"minecraft:stone_pickaxe",Count:1b},{Slot:6b,id:"minecraft:stone_axe",Count:1b},{Slot:7b,id:"camera:camera",Count:2b}]}
+execute in minecraft:overworld run setblock -2 64 -11 minecraft:barrel[facing=south]
+execute in minecraft:overworld run setblock 2 64 -11 supplementaries:flower_box[facing=south,face=floor]
 execute in minecraft:overworld run setblock 11 64 -1 minecraft:crafting_table
 execute in minecraft:overworld run setblock 11 64 1 minecraft:anvil[facing=south]
 execute in minecraft:overworld run setblock 12 64 -1 minecraft:barrel[facing=west]
@@ -1898,9 +1894,9 @@ execute in minecraft:overworld run setblock -11 64 -1 handcrafted:bench[facing=e
 execute in minecraft:overworld run setblock -11 64 0 handcrafted:bench[facing=east,shape=right,waterlogged=false]
 execute in minecraft:overworld run setblock -11 64 2 supplementaries:urn
 execute in minecraft:overworld run setblock -10 65 -2 minecraft:lantern[hanging=false]
-execute in minecraft:overworld run setblock 0 64 -11 supplementaries:pedestal[up=true,down=false]
-execute in minecraft:overworld run setblock -2 64 -11 minecraft:flowering_azalea
-execute in minecraft:overworld run setblock 2 64 -11 minecraft:azalea
+execute in minecraft:overworld run setblock -2 64 11 supplementaries:pedestal[up=true,down=false]
+execute in minecraft:overworld run setblock 2 64 11 minecraft:flowering_azalea
+execute in minecraft:overworld run setblock -1 64 12 minecraft:azalea
 execute in minecraft:overworld run setblock -7 69 -7 minecraft:moss_carpet
 execute in minecraft:overworld run setblock -6 65 -7 minecraft:azalea
 execute in minecraft:overworld run setblock 7 70 -7 minecraft:moss_carpet
@@ -1951,10 +1947,10 @@ execute in minecraft:overworld run setblock -9 63 -9 minecraft:bamboo[age=0,leav
 execute in minecraft:overworld run setblock 9 63 -9 minecraft:bamboo[age=0,leaves=small,stage=0]
 execute in minecraft:overworld run setblock -9 63 9 minecraft:bamboo[age=0,leaves=small,stage=0]
 execute in minecraft:overworld run setblock 9 63 9 minecraft:bamboo[age=0,leaves=small,stage=0]
-execute in minecraft:overworld run setblock 0 64 11 supplementaries:notice_board[facing=north,has_book=true]{Items:[{Slot:0b,id:"minecraft:written_book",Count:1b,tag:{title:"Mural das Ferias",author:"Craft das Ferias",pages:['[{"text":"MURAL DA PRACA\\n\\n","bold":true,"color":"dark_green"},{"text":"• Guia: /trigger guia\\n• Voz: tecla V\\n• Skin: /skin set <nick>\\n• TP: /tpa, /sethome, /rtp\\n\\n","color":"black"},{"text":"METAS DO SERVER:\\n1. Cataclysm\\n2. Twilight Forest\\n3. Mowzie\'s Mobs\\n4. Allthemodium\\n5. ATM Star!","color":"dark_purple"}]']}}]}
-execute in minecraft:overworld run setblock -1 64 11 minecraft:spruce_wall_sign[facing=north]{front_text:{has_glowing_text:1b,color:"white",messages:['{"text":"CRAFT DAS FERIAS","bold":true,"color":"green"}','{"text":"/trigger guia"}','{"text":"Voz: V | /skin set"}','{"text":"/tpa  /home  /rtp"}']}}
-execute in minecraft:overworld run setblock 1 64 11 minecraft:spruce_wall_sign[facing=north]{front_text:{has_glowing_text:1b,color:"white",messages:['{"text":"== METAS SERVER ==","bold":true,"color":"gold"}','{"text":"1. Cataclysm"}','{"text":"2. Twilight & Mowzie\'s"}','{"text":"3. ATM Star!","color":"light_purple"}']}}
-execute in minecraft:overworld run setblock 0 65 -11 supplementaries:globe[facing=south]
+execute in minecraft:overworld run setblock 0 64 -11 supplementaries:notice_board[facing=south,has_book=true]{Items:[{Slot:0b,id:"minecraft:written_book",Count:1b,tag:{title:"Mural das Ferias",author:"Craft das Ferias",pages:['[{"text":"MURAL DA PRACA\\n\\n","bold":true,"color":"dark_green"},{"text":"• Guia: /trigger guia\\n• Voz: tecla V\\n• Skin: /skin set <nick>\\n• TP: /tpa, /sethome, /rtp\\n\\n","color":"black"},{"text":"METAS DO SERVER:\\n1. Cataclysm\\n2. Twilight Forest\\n3. Mowzie\'s Mobs\\n4. Allthemodium\\n5. ATM Star!","color":"dark_purple"}]']}}]}
+execute in minecraft:overworld run setblock -1 64 -11 minecraft:spruce_wall_sign[facing=south]{front_text:{has_glowing_text:1b,color:"white",messages:['{"text":"CRAFT DAS FERIAS","bold":true,"color":"green"}','{"text":"/trigger guia"}','{"text":"Voz: V | /skin set"}','{"text":"/tpa  /home  /rtp"}']}}
+execute in minecraft:overworld run setblock 1 64 -11 minecraft:spruce_wall_sign[facing=south]{front_text:{has_glowing_text:1b,color:"white",messages:['{"text":"== METAS SERVER ==","bold":true,"color":"gold"}','{"text":"1. Cataclysm"}','{"text":"2. Twilight & Mowzie\'s"}','{"text":"3. ATM Star!","color":"light_purple"}']}}
+execute in minecraft:overworld run setblock -2 65 11 supplementaries:globe[facing=north]
 execute in minecraft:overworld run setblock -7 65 -6 supplementaries:sconce_wall[facing=south,lit=true]
 execute in minecraft:overworld run setblock -7 72 -7 minecraft:amethyst_cluster[facing=down]
 execute in minecraft:overworld run setblock -7 75 -7 minecraft:lantern[hanging=false]
@@ -1981,7 +1977,7 @@ execute in minecraft:overworld run setblock -9 64 9 minecraft:bamboo[age=0,leave
 execute in minecraft:overworld run setblock 9 64 9 minecraft:bamboo[age=0,leaves=large,stage=0]
 execute in minecraft:overworld run kill @e[type=dummmmmmy:target_dummy,tag=craft_praca_dummy]
 execute in minecraft:overworld run summon dummmmmmy:target_dummy 10.5 64 0.5 {Tags:["craft_praca_dummy"],PersistenceRequired:1b,CustomName:'{"text":"Boneco de Treino"}',CustomNameVisible:1b,Rotation:[90.0f,0.0f]}
-execute in minecraft:overworld run setworldspawn 0 65 2
+execute in minecraft:overworld run setworldspawn 0 65 2 180
 execute in minecraft:overworld run gamerule spawnRadius 0
 execute in minecraft:overworld run forceload remove -16 -16 16 16
 execute in minecraft:overworld run tellraw @a [{"text":"[Craft das Ferias] ","color":"gold","bold":true},{"text":"Santuario de Spawn construido em (0, 65, 0)!","color":"green"}]

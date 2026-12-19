@@ -65,10 +65,10 @@ describe('modpack/build-datapack.mjs', () => {
       assert.ok(entries.includes('data/craft_guia/functions/limpar_praca_antiga.mcfunction'));
 
       const fn = zip.readAsText('data/craft_guia/functions/construir_praca.mcfunction');
-      assert.ok(fn.includes('setworldspawn 0 65 2'));
+      assert.ok(fn.includes('setworldspawn 0 65 2 180'));
       assert.ok(fn.includes('waystones:waystone[facing=south,half=lower]'));
-      assert.ok(fn.includes('supplementaries:notice_board[facing=north,has_book=true]'));
-      assert.ok(fn.includes('mighty_mail:post_box[facing=north]'));
+      assert.ok(fn.includes('supplementaries:notice_board[facing=south,has_book=true]'));
+      assert.ok(fn.includes('mighty_mail:post_box[facing=south]'));
       assert.ok(fn.includes('handcrafted:bench['));
       assert.ok(fn.includes('cave_vines[berries=true]'));
 

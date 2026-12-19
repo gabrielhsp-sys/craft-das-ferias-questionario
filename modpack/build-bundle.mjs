@@ -157,6 +157,15 @@ export function buildBundle(options = {}) {
       if (rel.startsWith('mods/')) existing.set(rel.slice(5).toLowerCase(), rel);
     }
     for (const { mod, jar } of resolveCachedJars(readExtras(extrasFile), extrasCacheDir)) {
+      if (mod.replacesPrefix) {
+        const prefix = mod.replacesPrefix.toLowerCase();
+        for (const [lowerName, rel] of existing.entries()) {
+          if (lowerName.startsWith(prefix) && lowerName.endsWith('.jar')) {
+            fileMap.delete(rel);
+            existing.delete(lowerName);
+          }
+        }
+      }
       const sameName = existing.get(mod.filename.toLowerCase());
       if (sameName) {
         // Mesmo arquivo já na origem: aceita só se for byte a byte o travado.

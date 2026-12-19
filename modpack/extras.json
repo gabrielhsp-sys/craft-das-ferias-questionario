@@ -300,7 +300,8 @@
       "filename": "tesseract-1.0.37-forge-mc1.20.1.jar",
       "url": "https://cdn.modrinth.com/data/OUhp5O2m/versions/5uAFSAA4/tesseract-1.0.37-forge-mc1.20.1.jar",
       "sha512": "908cc868dd6cc00127c3a5bc9e9d9d93c6320089ea2c194c748309ee81f8379c510117681050ce5626de065cc6754327cc87373730c40aabc98866929ec7fdd1",
-      "size": 1204169
+      "size": 1204169,
+      "pinVersion": "1.0.37-forge-mc1.20.1"
     },
     {
       "slug": "chunk-loaders",
@@ -480,7 +481,8 @@
       "filename": "dummmmmmy-1.20-2.0.9.jar",
       "url": "https://cdn.modrinth.com/data/Adega8YN/versions/zAahRq2q/dummmmmmy-1.20-2.0.9.jar",
       "sha512": "43d86873c4463f483daaacba7c3d4df419c95c78327ad248ae0c18ff3439a6d07f0f6386421b043b231b4e57f52699ae56d95a7346ac174f98726ef690c5c48b",
-      "size": 363044
+      "size": 363044,
+      "pinVersion": "1.20-2.0.9"
     },
     {
       "slug": "explorify",
@@ -517,6 +519,20 @@
       "url": "https://cdn.modrinth.com/data/j3FONRYr/versions/fTl6NfPL/Structory_Towers_1.20.x_v1.0.7.jar",
       "sha512": "b3a04babcdac8c66f974d10b9ec0beee2d9ba33c34144adfe9dbf80ee7cdb64e1e598168160aa10778975f6e5c3dc4bba396a2520ee609793714f22bb320ebc6",
       "size": 526681
+    },
+    {
+      "slug": "oculus",
+      "name": "Oculus",
+      "side": "client",
+      "pinVersion": "1.20.1-1.7.0",
+      "replacesPrefix": "oculus-mc1.20.1-",
+      "why": "Mantém Oculus 1.7.0 para compatibilidade com irisflw 1.1.2 ao ativar shaders",
+      "versionId": "vVuYfukI",
+      "versionNumber": "1.20.1-1.7.0",
+      "filename": "oculus-mc1.20.1-1.7.0.jar",
+      "url": "https://cdn.modrinth.com/data/GchcoXML/versions/vVuYfukI/oculus-mc1.20.1-1.7.0.jar",
+      "sha512": "8f7e56e65a12c7cfa4719c69e1de552dc8651ab202ff9bf78ff180c4bf81a82f3e569641046b1915b6f9e60f54451ae4b8b0d9a688a0c966473b91de9cefb923",
+      "size": 2831148
     }
   ]
 }

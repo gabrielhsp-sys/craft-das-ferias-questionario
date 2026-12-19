@@ -102,4 +102,26 @@ describe('modpack/extras.mjs', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('replacesPrefix remove jar incompatível da origem antes de aplicar o fixado', () => {
+    const { tmp, source, cache, extrasFile } = setup();
+    try {
+      fs.writeFileSync(path.join(source, 'mods', 'oculus-mc1.20.1-1.8.0.jar'), 'old-oculus');
+      fs.writeFileSync(path.join(cache, 'oculus-mc1.20.1-1.7.0.jar'), 'oculus-170');
+      const data = readExtras(extrasFile);
+      data.mods.push({
+        slug: 'oculus',
+        side: 'client',
+        replacesPrefix: 'oculus-mc1.20.1-',
+        filename: 'oculus-mc1.20.1-1.7.0.jar',
+        sha512: crypto.createHash('sha512').update('oculus-170').digest('hex')
+      });
+      fs.writeFileSync(extrasFile, JSON.stringify(data));
+      const res = buildBundle({ sourceDir: source, outDir: path.join(tmp, 'out'), overridesDir: null, extras: true, extrasFile, extrasCacheDir: cache });
+      const names = new AdmZip(res.bundlePath).getEntries().map((e) => e.entryName).sort();
+      assert.deepEqual(names, ['mods/base.jar', 'mods/fps.jar', 'mods/oculus-mc1.20.1-1.7.0.jar', 'mods/voice.jar']);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { Readable } = require('stream');
 const { fileURLToPath } = require('url');
+const { version: LAUNCHER_VERSION } = require('../package.json');
 
 const DEFAULT_MANIFEST_URL =
   'https://github.com/gabrielhsp-sys/craft-das-ferias-questionario/releases/latest/download/manifest.json';
@@ -89,7 +90,7 @@ async function fetchText(url, { timeoutMs = 15000 } = {}) {
     redirect: 'follow',
     signal: AbortSignal.timeout(timeoutMs),
     headers: {
-      'User-Agent': 'craft-das-ferias-launcher/0.1.0'
+      'User-Agent': `craft-das-ferias-launcher/${LAUNCHER_VERSION}`
     }
   });
 
@@ -161,7 +162,7 @@ async function downloadFile(url, destPath, { onProgress = () => {}, timeoutMs = 
       redirect: 'follow',
       signal: AbortSignal.timeout(timeoutMs),
       headers: {
-        'User-Agent': 'craft-das-ferias-launcher/0.1.0'
+        'User-Agent': `craft-das-ferias-launcher/${LAUNCHER_VERSION}`
       }
     });
 

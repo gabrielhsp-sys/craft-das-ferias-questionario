@@ -448,7 +448,9 @@ describe('Modpack sync & player data preservation (AD-3)', () => {
       fs.mkdirSync(path.join(cacheDir, 'Cache_Data'), { recursive: true });
       fs.writeFileSync(path.join(cacheDir, 'bundle-0.2.13.zip'), 'old');
       fs.writeFileSync(path.join(cacheDir, 'bundle-0.2.14.zip.tmp'), 'partial');
+      fs.writeFileSync(path.join(cacheDir, 'bundle-0.2.14.zip.part-1797717265'), 'orphaned-part');
       fs.writeFileSync(path.join(cacheDir, 'temurin-jre17-windows-x64.zip'), 'jre');
+      fs.writeFileSync(path.join(cacheDir, 'temurin-jre17-windows-x64.zip.part-123'), 'jre-part');
       fs.writeFileSync(path.join(cacheDir, 'temurin-jre17-linux-x64.tar.gz'), 'jre-linux');
       fs.writeFileSync(path.join(cacheDir, 'forge-1.20.1-47.4.0-installer.jar'), 'keep-forge');
       fs.writeFileSync(path.join(cacheDir, 'Cache_Data', 'data_0'), 'keep-chromium');
@@ -456,9 +458,11 @@ describe('Modpack sync & player data preservation (AD-3)', () => {
       const removed = cleanupDownloadCaches(cacheDir).sort();
       assert.deepEqual(removed, [
         'bundle-0.2.13.zip',
+        'bundle-0.2.14.zip.part-1797717265',
         'bundle-0.2.14.zip.tmp',
         'temurin-jre17-linux-x64.tar.gz',
-        'temurin-jre17-windows-x64.zip'
+        'temurin-jre17-windows-x64.zip',
+        'temurin-jre17-windows-x64.zip.part-123'
       ]);
       assert.equal(fs.existsSync(path.join(cacheDir, 'forge-1.20.1-47.4.0-installer.jar')), true);
       assert.equal(fs.existsSync(path.join(cacheDir, 'Cache_Data', 'data_0')), true);

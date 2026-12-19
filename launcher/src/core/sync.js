@@ -313,8 +313,9 @@ function cleanupDownloadCaches(cacheDir) {
     if (!entry.isFile()) continue;
     const name = entry.name;
     if (
-      /^bundle-.*\.zip(\.tmp)?$/i.test(name) ||
-      /^temurin-jre17-.*\.(zip|tar\.gz|tmp)$/i.test(name)
+      /^bundle-.*\.zip(\.tmp|\.part-\d+)?$/i.test(name) ||
+      /^temurin-jre17-.*\.(zip|tar\.gz)(\.tmp|\.part-\d+)?$/i.test(name) ||
+      /^temurin-jre17-.*\.tmp$/i.test(name)
     ) {
       try {
         fs.rmSync(path.join(cacheDir, name), { force: true });

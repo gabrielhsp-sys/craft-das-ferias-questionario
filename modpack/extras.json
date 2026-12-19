@@ -3,30 +3,6 @@
   "loader": "forge",
   "mods": [
     {
-      "slug": "immediatelyfast",
-      "name": "ImmediatelyFast",
-      "side": "client",
-      "why": "FPS: acelera HUD, texto e itens na tela",
-      "versionId": "6XSg01MA",
-      "versionNumber": "1.5.6+1.20.4-forge",
-      "filename": "ImmediatelyFast-Forge-1.5.6+1.20.4.jar",
-      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/6XSg01MA/ImmediatelyFast-Forge-1.5.6%2B1.20.4.jar",
-      "sha512": "7fe3a5a42c72c220e4aad0f7e525d491fbc3efd90365c69dee45fe3bd68c84d3f12293200850aa919b599faf780d811c72b11b329aef1c1e9a6808bcf789a1a9",
-      "size": 532088
-    },
-    {
-      "slug": "badoptimizations",
-      "name": "BadOptimizations",
-      "side": "client",
-      "why": "FPS: corta recálculos de luz, céu e lightmap",
-      "versionId": "o0bSalN4",
-      "versionNumber": "3.0.1",
-      "filename": "BadOptimizations-3.0.1-1.20.1.jar",
-      "url": "https://cdn.modrinth.com/data/g96Z4WVZ/versions/o0bSalN4/BadOptimizations-3.0.1-1.20.1.jar",
-      "sha512": "cd95bc7ec81455790d2e288d7f29c03e21d92d1646467cd4375653a175e3e8ae5144a9884f39784c8ce6bcb7ba07704edf2f8ca4dec7a1ea2e71f945b7f4fe3a",
-      "size": 444649
-    },
-    {
       "slug": "dynamic-fps",
       "name": "Dynamic FPS",
       "side": "client",
@@ -614,19 +590,6 @@
       "size": 45246
     },
     {
-      "slug": "rrls",
-      "name": "Remove Reloading Screen (RRLS)",
-      "side": "client",
-      "pinVersion": "3.2.0-1.20.1-forge",
-      "why": "FO: recarrega resource packs em segundo plano sem travar a tela (compatível com Forge 47.4.0)",
-      "versionId": "RS0hlZYU",
-      "versionNumber": "3.2.0-1.20.1-forge",
-      "filename": "Rrls-3.2.0-1.20.1-forge.jar",
-      "url": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/RS0hlZYU/Rrls-3.2.0-1.20.1-forge.jar",
-      "sha512": "14071eabae167e9a240e624339af3fcfbf7e7b1208f86e8788d5fa2ec55e9fb4e846e11e806f5ad227bc9458585713771d77672b66ebf0e2e588323f69689da5",
-      "size": 137085
-    },
-    {
       "slug": "cubes-without-borders",
       "name": "Cubes Without Borders",
       "side": "client",
@@ -836,18 +799,6 @@
       "url": "https://cdn.modrinth.com/data/atHH8NyV/versions/JhxD2e6J/LegendaryTooltips-1.20.1-forge-1.4.5.jar",
       "sha512": "20d973e57ac7c20fe8f3a6f5cd75b46d3362a7f7ec408750f15894ce98c14174f083535abeff8640c21e53411cceef6387442141bf98a694b0e3ba4d18804257",
       "size": 55258
-    },
-    {
-      "slug": "euphoria-patches",
-      "name": "Euphoria Patches",
-      "side": "client",
-      "why": "ATM10 Bloco 1: extras visuais para Complementary Shaders",
-      "versionId": "EgFskvwn",
-      "versionNumber": "1.11.7-r5.10.1-forge",
-      "filename": "EuphoriaPatcher-1.11.7-r5.10.1-forge.jar",
-      "url": "https://cdn.modrinth.com/data/4H6sumDB/versions/EgFskvwn/EuphoriaPatcher-1.11.7-r5.10.1-forge.jar",
-      "sha512": "de81cbf8ab08c48685b87b04d799bf0163cbd7127dc14f9180a9f272b6265e0d868b84987e374664de8cdfbefbb53a57a70fb271301c7bc0d8453cc570ca1eca",
-      "size": 4113295
     },
     {
       "slug": "mes-moogs-end-structures",

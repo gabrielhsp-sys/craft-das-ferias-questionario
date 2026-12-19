@@ -535,19 +535,6 @@
       "size": 2831148
     },
     {
-      "slug": "textrues-embeddium-options",
-      "name": "TexTrue's Embeddium Options",
-      "side": "client",
-      "pinVersion": "0.1.5+mc1.20.1",
-      "why": "FO: menu limpo estilo Reese's Sodium Options",
-      "versionId": "r66v9j9a",
-      "versionNumber": "0.1.5+mc1.20.1",
-      "filename": "textrues_embeddium_options-0.1.5+mc1.20.1.jar",
-      "url": "https://cdn.modrinth.com/data/S1tndFDa/versions/r66v9j9a/textrues_embeddium_options-0.1.5%2Bmc1.20.1.jar",
-      "sha512": "8ab09307f7bf1b61e1486839fddfeef821f50a4c225d41fe500ce60d116ef30d7aaed512286eef7a4609142d7d57968ae441863f1498ffd32f1c7de112a7febe",
-      "size": 163631
-    },
-    {
       "slug": "rubidium-extra",
       "name": "Embeddium (Rubidium) Extra",
       "side": "client",
@@ -630,27 +617,27 @@
       "slug": "rrls",
       "name": "Remove Reloading Screen (RRLS)",
       "side": "client",
-      "pinVersion": "4.0.6.1+mc1.20.1-forge",
-      "why": "FO: recarrega resource packs em segundo plano sem travar a tela",
-      "versionId": "DMHJY7vL",
-      "versionNumber": "4.0.6.1+mc1.20.1-forge",
-      "filename": "rrls-4.0.6.1+mc1.20.1-forge.jar",
-      "url": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/DMHJY7vL/rrls-4.0.6.1%2Bmc1.20.1-forge.jar",
-      "sha512": "825f037e40e904b11f2744e2b6fa2823b7cef41ec9e71c10cf71dd89233ed15a9c4687376af32d9e2ec50be92db3bb0ef818712eb88654489aedf35efd726079",
-      "size": 277896
+      "pinVersion": "3.2.0-1.20.1-forge",
+      "why": "FO: recarrega resource packs em segundo plano sem travar a tela (compatível com Forge 47.4.0)",
+      "versionId": "RS0hlZYU",
+      "versionNumber": "3.2.0-1.20.1-forge",
+      "filename": "Rrls-3.2.0-1.20.1-forge.jar",
+      "url": "https://cdn.modrinth.com/data/ZP7xHXtw/versions/RS0hlZYU/Rrls-3.2.0-1.20.1-forge.jar",
+      "sha512": "14071eabae167e9a240e624339af3fcfbf7e7b1208f86e8788d5fa2ec55e9fb4e846e11e806f5ad227bc9458585713771d77672b66ebf0e2e588323f69689da5",
+      "size": 137085
     },
     {
       "slug": "cubes-without-borders",
       "name": "Cubes Without Borders",
       "side": "client",
-      "pinVersion": "5.0.1+1.20.0.forge",
-      "why": "FO: fullscreen borderless leve no lugar do Chloride",
-      "versionId": "yd6WzSC4",
-      "versionNumber": "5.0.1+1.20.0.forge",
-      "filename": "cwb-5.0.1+1.20.0.forge.jar",
-      "url": "https://cdn.modrinth.com/data/ETlrkaYF/versions/yd6WzSC4/cwb-5.0.1%2B1.20.0.forge.jar",
-      "sha512": "bceb0a36a31ff297bf013a7de69c4360119ef986050ac6ac9fe947d700fc30e484e27f94dd0ac1b8b064faf021bee698ec282411cb7371852955b78bb3626fbd",
-      "size": 715556
+      "pinVersion": "3.0.0+1.20.0.forge",
+      "why": "FO: fullscreen borderless leve compatível com Forge 47.4.0",
+      "versionId": "QzVMYIfG",
+      "versionNumber": "3.0.0+1.20.0.forge",
+      "filename": "cwb-forge-3.0.0+mc1.20.jar",
+      "url": "https://cdn.modrinth.com/data/ETlrkaYF/versions/QzVMYIfG/cwb-forge-3.0.0%2Bmc1.20.jar",
+      "sha512": "0eb5f0d4ec7739c4cd767fbabf37c00b23c7435546072d82431e08b1b72c87cff5f36fd800f85881497ab764b62f15908fbca8f92b25620975d8a0da9c945765",
+      "size": 258613
     },
     {
       "slug": "polytone",

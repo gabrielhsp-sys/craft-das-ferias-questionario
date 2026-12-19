@@ -1,0 +1,1114 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "relics"
+	group: "7F4E9D2C1B8A6035"
+	icon: "relics:researching_table"
+	id: "11919EBB416B2BD0"
+	images: [
+		{
+			height: 3.0d
+			image: "atm:textures/questpics/relics/relics_title.png"
+			rotation: 0.0d
+			width: 8.55d
+			x: 0.0d
+			y: -7.5d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_bastion.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: -6.5d
+			y: 2.0d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_fortress.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: -5.5d
+			y: 4.8d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_endcity.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: 6.5d
+			y: 2.0d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_endship.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: 5.5d
+			y: 4.8d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_village.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: -6.2d
+			y: -3.5d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_shipwreck.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: 6.2d
+			y: -3.5d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_mine.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: 2.8d
+			y: -6.0d
+		}
+		{
+			height: 2.0d
+			image: "atm:textures/questpics/relics/relics_chest_stronghold.png"
+			rotation: 0.0d
+			width: 3.5555555555555554d
+			x: -2.8d
+			y: -6.0d
+		}
+	]
+	order_index: 3
+	quests: [
+		{
+			description: [
+				"O mod &6Relics&r adiciona quase 30 relíquias exclusivas espalhadas pelos baús do Overworld, Nether e The End."
+				""
+				"Diferente de itens comuns, cada relíquia tem habilidades ativas e passivas que evoluem usando &aExperiência de Relíquia&r e níveis no &eMenu da Mesa de Pesquisa&r (segure Shift sobre a relíquia para ver detalhes!)."
+			]
+			icon: "relics:researching_table"
+			id: "78A305FC4BE057D3"
+			rewards: [
+				{
+					count: 5
+					id: "65E051CD9E92819D"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					id: "51213497C5B66029"
+					type: "xp"
+					xp: 50
+				}
+			]
+			shape: "hexagon"
+			size: 1.8d
+			subtitle: "Artefatos únicos encontrados em baús pelo mundo!"
+			tasks: [
+				{
+					id: "53E001511A7975CB"
+					item: "relics:researching_table"
+					title: "Mesa de Pesquisa de Relíquias"
+					type: "item"
+				}
+			]
+			title: "&6&lRelics — Tesouros Antigos"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["78A305FC4BE057D3"]
+			description: [
+				"Explore &aVilas&r, &aMinas Abandonadas&r, &aNaufrágios&r, &aRuínas Oceânicas&r e &aTemplos&r para encontrar suas primeiras relíquias!"
+				""
+				"Dica: use a &eBússola do Explorador&r para achar estruturas rápido."
+			]
+			icon: "minecraft:grass_block"
+			id: "005390CB67A4C05A"
+			rewards: [
+				{
+					count: 3
+					id: "08B89AB2B3BF4792"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			size: 1.3d
+			subtitle: "Vilas, Minas, Naufrágios, Fortalezas e Ruínas"
+			tasks: [
+				{
+					dimension: "minecraft:overworld"
+					id: "7B00E1B3DAD842BE"
+					title: "Visitar o Overworld"
+					type: "dimension"
+				}
+			]
+			title: "&aRelíquias do Overworld"
+			x: 0.0d
+			y: -2.2d
+		}
+		{
+			dependencies: ["78A305FC4BE057D3"]
+			description: [
+				"As relíquias de fogo e combate pesado dormem nos baús de &cFortalezas do Nether&r e &6Bastiões&r."
+				""
+				"Leve resistência ao fogo antes de saquear os Bastiões!"
+			]
+			icon: "minecraft:netherrack"
+			id: "3E0027B3014AC84B"
+			rewards: [
+				{
+					count: 4
+					id: "2C40F884CF8D348D"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			size: 1.3d
+			subtitle: "Fortalezas, Bastiões e Portais em Ruínas"
+			tasks: [
+				{
+					dimension: "minecraft:the_nether"
+					id: "4B72A4643440D6EF"
+					title: "Explorar o Nether"
+					type: "dimension"
+				}
+			]
+			title: "&cRelíquias do Nether"
+			x: -2.2d
+			y: 2.0d
+		}
+		{
+			dependencies: ["78A305FC4BE057D3"]
+			description: ["No &dThe End&r estão algumas das relíquias mais apelonas do pack: teleporte, voo turbinado, manipulação espacial e dano cósmico!"]
+			icon: "minecraft:end_stone"
+			id: "27802C53AC71EEF5"
+			rewards: [
+				{
+					count: 5
+					id: "1D5A8CE3C8601349"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+			]
+			shape: "rsquare"
+			size: 1.3d
+			subtitle: "Cidades e Navios do End"
+			tasks: [
+				{
+					dimension: "minecraft:the_end"
+					id: "4FAE862FA40E5803"
+					title: "Explorar o End"
+					type: "dimension"
+				}
+			]
+			title: "&dRelíquias do End"
+			x: 2.2d
+			y: 2.0d
+		}
+		{
+			dependencies: ["78A305FC4BE057D3"]
+			description: [
+				"Cada relíquia pode ser estudada na &eResearching Table&r e evoluída até o nível máximo com pontos de experiência próprios."
+				""
+				"Quanto mais você usa uma habilidade da relíquia, mais XP ela ganha naturalmente!"
+			]
+			icon: "relics:relic_experience_bottle"
+			id: "5692C9D9C3B47447"
+			rewards: [
+				{
+					exclude_from_claim_all: true
+					id: "1E8B5D77CE030F33"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			subtitle: "Evolua e aprimore suas habilidades"
+			tasks: [
+				{
+					count: 8L
+					id: "372426A6591751E5"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+			]
+			title: "&bExperiência de Relíquia"
+			x: 0.0d
+			y: 2.2d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Caminhe sobre a água como se fosse gelo sólido."]
+			id: "4DAD729A30FD28DB"
+			rewards: [
+				{
+					count: 2
+					id: "7B22BEA7436A30EF"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "0ABE4E060B223D0F"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "0E29959EA4BE54C9"
+					item: "relics:aqua_walker"
+					type: "item"
+				}
+			]
+			title: "&aBotas Aquáticas"
+			x: -3.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Nade em alta velocidade e explore oceanos sem sufocar."]
+			id: "68A5F61104DEBA8A"
+			rewards: [
+				{
+					count: 2
+					id: "68238585415035F6"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "003777F5FF0711C0"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "081EBE6F2422049A"
+					item: "relics:amphibian_boot"
+					type: "item"
+				}
+			]
+			title: "&aBota Anfíbia"
+			x: -2.0d
+			y: -4.2d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Dispara raios subaquáticos e melhora combate na água."]
+			id: "717992E7350EA6D4"
+			rewards: [
+				{
+					count: 2
+					id: "4EF8BFB902EB9754"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "59B9553A0FA4ED58"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "2545781111D29D27"
+					item: "relics:drowned_belt"
+					type: "item"
+				}
+			]
+			title: "&aCinto do Afogado"
+			x: -1.0d
+			y: -4.6d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Choque elétrico em quem te atacar na água + respiração."]
+			id: "172F5E77FC14951B"
+			rewards: [
+				{
+					count: 2
+					id: "6A4DB24032A1ADBC"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "0D6BD26BE378CDE2"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "4A0C800810219611"
+					item: "relics:jellyfish_necklace"
+					type: "item"
+				}
+			]
+			title: "&aColar de Água-viva"
+			x: 0.0d
+			y: -4.8d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Buffa o dano e vida dos seus pets domados!"]
+			id: "2B5FCAC26A119848"
+			rewards: [
+				{
+					count: 2
+					id: "0EE5FE65E17232BA"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "7145036D959DDDFD"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "7263AACBF4895B66"
+					item: "relics:hunter_belt"
+					type: "item"
+				}
+			]
+			title: "&aCinto do Caçador"
+			x: 1.0d
+			y: -4.6d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Guarda e invoca sua montaria de qualquer lugar."]
+			id: "3939A4A37277A228"
+			rewards: [
+				{
+					count: 2
+					id: "069E141775CA3786"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "25418683F7C98B6A"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "5A87D63F38F268B7"
+					item: "relics:horse_flute"
+					type: "item"
+				}
+			]
+			title: "&aFlauta de Cavalo"
+			x: 2.0d
+			y: -4.2d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Velocidade absurda no chão e impulso em ladeiras."]
+			id: "73ED9BFA7798E473"
+			rewards: [
+				{
+					count: 2
+					id: "04BBB6906D05652E"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "5A5F8292364ABC03"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "5BCAE84401DAD41E"
+					item: "relics:roller_skates"
+					type: "item"
+				}
+			]
+			title: "&aPatins"
+			x: 3.0d
+			y: -3.5d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Desliza no gelo em velocidade supersônica."]
+			id: "3861DC8C7D957205"
+			rewards: [
+				{
+					count: 2
+					id: "661A7FF86678D459"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "49B15AFD18122C4E"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "2877CD75C328DD25"
+					item: "relics:ice_skates"
+					type: "item"
+				}
+			]
+			title: "&aPatins de Gelo"
+			x: -3.8d
+			y: -2.5d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Cria ondas de choque ao cair de lugares altos."]
+			id: "1828CC5184D38DCC"
+			rewards: [
+				{
+					count: 2
+					id: "2E042DC35FC266FC"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "34B3EA9FD0D7AC54"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "7799E59FACBEB7F3"
+					item: "relics:ice_breaker"
+					type: "item"
+				}
+			]
+			title: "&aQuebra-Gelo"
+			x: -2.6d
+			y: -2.8d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Transforma neve em bolas congelantes mais fortes."]
+			id: "412A4332ED261BA3"
+			rewards: [
+				{
+					count: 2
+					id: "66FFFE6BC42C6B91"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "15318EED6F5781B8"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "44AF105793BD18EF"
+					item: "relics:wool_mitten"
+					type: "item"
+				}
+			]
+			title: "&aLuva de Lã"
+			x: 2.6d
+			y: -2.8d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Projétil gelado pesado com congelamento."]
+			id: "7A2C3828B9D13BC5"
+			rewards: [
+				{
+					count: 2
+					id: "525D066F4449D9AD"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "30CD92F98B8FBF9E"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "7C67D9D34C7061B9"
+					item: "relics:solid_snowball"
+					type: "item"
+				}
+			]
+			title: "&aBola de Neve Congelada"
+			x: 3.8d
+			y: -2.5d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Esporos tóxicos e cogumelos explosivos em área."]
+			id: "2E9F6C5126F22D9F"
+			rewards: [
+				{
+					count: 2
+					id: "0414130FECF63041"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "1F32BBA253FD6ED9"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "44CA888A5BB264BB"
+					item: "relics:spore_sack"
+					type: "item"
+				}
+			]
+			title: "&aSaco de Esporos"
+			x: -1.3d
+			y: -3.2d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Adiciona slots extras de Curios na cintura."]
+			id: "0249AEBBF3B72258"
+			rewards: [
+				{
+					count: 2
+					id: "7F5AA0A80CCBB7D6"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "0450DDEEC7EFCE43"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "72934EAF1F90F31A"
+					item: "relics:leather_belt"
+					type: "item"
+				}
+			]
+			title: "&aCinto de Couro"
+			x: 1.3d
+			y: -3.2d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Melhora arcos com flechas especiais e recarga."]
+			id: "35270E39C6DB0C4E"
+			rewards: [
+				{
+					count: 2
+					id: "766705DDE9600BF8"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "0244CC3EA5BC0127"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "085164680E5926B7"
+					item: "relics:arrow_quiver"
+					type: "item"
+				}
+			]
+			title: "&aAljava"
+			x: 0.0d
+			y: -3.4d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Comida infinita que regenera cargas sozinha!"]
+			id: "415C49A17B4D056E"
+			rewards: [
+				{
+					count: 2
+					id: "4782B43EAC779699"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "6651307D48F0375D"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "0CA924BAD7F5E052"
+					item: "relics:infinity_ham"
+					type: "item"
+				}
+			]
+			title: "&aPresunto Infinito"
+			x: 1.6d
+			y: -1.5d
+		}
+		{
+			dependencies: ["005390CB67A4C05A"]
+			description: ["Teletransporta você de volta para seu ponto de spawn/cama!"]
+			id: "3926F78C53E1F404"
+			rewards: [
+				{
+					count: 2
+					id: "0FD55B120881889F"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "294A59227223D66E"
+					table_id: 4196188979167302596L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "390B407B9F8558BC"
+					item: "relics:magic_mirror"
+					type: "item"
+				}
+			]
+			title: "&aEspelho Mágico"
+			x: -1.6d
+			y: -1.5d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Permite planar/levitar sobre lava e usar jatos de fogo."]
+			id: "732071862CB8512E"
+			rewards: [
+				{
+					count: 3
+					id: "6B443654C3D07EB6"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "42908321A4DAC6A5"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "341AAB470EB019E6"
+					item: "relics:blazing_flask"
+					type: "item"
+				}
+			]
+			title: "&cFrasco Flamejante"
+			x: -4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Solidifica lava sob seus pés para atravessar lagos do Nether."]
+			id: "4B7E808C8C4440F4"
+			rewards: [
+				{
+					count: 3
+					id: "5DA76659A665D5E1"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "2366D7FEAC640A34"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "75DBA079A62E2B0B"
+					item: "relics:magma_walker"
+					type: "item"
+				}
+			]
+			title: "&cBotas Magmáticas"
+			x: -4.2d
+			y: 2.7d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Mostra bastiões próximos e pacifica Piglins!"]
+			id: "15C499FDAD383A12"
+			rewards: [
+				{
+					count: 3
+					id: "596016CC85075662"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "4CD4B6A6CA8E1510"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "258C3B309873EF4B"
+					item: "relics:bastion_ring"
+					type: "item"
+				}
+			]
+			title: "&cAnel do Bastião"
+			x: -3.5d
+			y: 3.8d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Cada golpe consecutivo aumenta muito seu dano!"]
+			id: "1DBF00D280C54DB3"
+			rewards: [
+				{
+					count: 3
+					id: "4498B404E03F1C9F"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "4F0204DA210F5353"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "68958D8E0CDB4881"
+					item: "relics:rage_glove"
+					type: "item"
+				}
+			]
+			title: "&cLuva da Fúria"
+			x: -2.5d
+			y: 4.2d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Cria um escudo que reflete projéteis e dano de volta."]
+			id: "4EDE1CFDFF6AE068"
+			rewards: [
+				{
+					count: 3
+					id: "7CDD3E69BF50F959"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "77C0655051C7BBF6"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "5E0697EDE4E80F50"
+					item: "relics:reflection_necklace"
+					type: "item"
+				}
+			]
+			title: "&cColar Reflexivo"
+			x: -1.4d
+			y: 3.7d
+		}
+		{
+			dependencies: ["3E0027B3014AC84B"]
+			description: ["Dano extra e queimadura sagrada contra mortos-vivos."]
+			id: "5768985AACEE69EF"
+			rewards: [
+				{
+					count: 3
+					id: "2E0F6E58705AD885"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "4883B1313905367E"
+					table_id: 5564196992594175882L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "749DFC9F66C68EDF"
+					item: "relics:holy_locket"
+					type: "item"
+				}
+			]
+			title: "&cMedalhão Sagrado"
+			x: -3.0d
+			y: 0.7d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Impulsiona sua Elytra usando energia recarregável sem precisar de foguetes!"]
+			id: "1C3BD36CF7653E8A"
+			rewards: [
+				{
+					count: 4
+					id: "089B79DEF3795438"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "1DC6FB60006F1E0B"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "0EFC7A7B2637FD0D"
+					item: "relics:elytra_booster"
+					type: "item"
+				}
+			]
+			title: "&dPotencializador de Élitros"
+			x: 4.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Controla exatamente para onde a Fruta do Coro teletransporta."]
+			id: "0742DBCDD30E3317"
+			rewards: [
+				{
+					count: 4
+					id: "28C0B21A92BE8223"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "1BA6B2A119105173"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "62FBA9C6BB516D0A"
+					item: "relics:chorus_inhibitor"
+					type: "item"
+				}
+			]
+			title: "&dInibidor do Coro"
+			x: 4.2d
+			y: 2.7d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Teleporte rápido estilo Ender Pearl + acesso remoto ao Ender Chest."]
+			id: "60B7C1571A9EFFB2"
+			rewards: [
+				{
+					count: 4
+					id: "5A13E0F53801C06E"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "072730031C88CFBD"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "769A59D1D5C91FE9"
+					item: "relics:enders_hand"
+					type: "item"
+				}
+			]
+			title: "&dMão de Ender"
+			x: 3.5d
+			y: 3.8d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Marca uma coordenada e teletransporta de volta ao ativar!"]
+			id: "7B8024B385AE238B"
+			rewards: [
+				{
+					count: 4
+					id: "69A0C8B8EAA636C1"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "6D5C6AB06A46CAD1"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "5F184391D66A2A95"
+					item: "relics:spatial_sign"
+					type: "item"
+				}
+			]
+			title: "&dSelo Espacial"
+			x: 2.5d
+			y: 4.2d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Dispara um disco cortante que teleporta você até onde bater!"]
+			id: "639E091A9DCC7467"
+			rewards: [
+				{
+					count: 4
+					id: "5C2C44A46DCD106F"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "102CE6F8BA22C8A8"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "366F96F136828067"
+					item: "relics:space_dissector"
+					type: "item"
+				}
+			]
+			title: "&dDissecador Espacial"
+			x: 1.4d
+			y: 3.7d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Invisibilidade parcial nas sombras e velocidade noturna."]
+			id: "1DCD0F8FD02EFA9E"
+			rewards: [
+				{
+					count: 4
+					id: "7C4BA6229810A86F"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "2EC549FCB53DC0E1"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "316026C6228ECF59"
+					item: "relics:midnight_robe"
+					type: "item"
+				}
+			]
+			title: "&dManto da Meia-Noite"
+			x: 3.0d
+			y: 0.7d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Lâmina arremessável que ricocheteia entre vários inimigos!"]
+			id: "3F7918E150CEA6BD"
+			rewards: [
+				{
+					count: 4
+					id: "5CF0EDD78D4FEB07"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "3876A6DAC8B8A4CD"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "2D7FE73DC181A833"
+					item: "relics:shadow_glaive"
+					type: "item"
+				}
+			]
+			title: "&dGlaive das Sombras"
+			x: 4.8d
+			y: 3.5d
+		}
+		{
+			dependencies: ["27802C53AC71EEF5"]
+			description: ["Invoca estrelas cadentes sobre inimigos acertados em combate!"]
+			id: "77726BE5EE121F6F"
+			rewards: [
+				{
+					count: 4
+					id: "28F5A9F36A2F128C"
+					item: "relics:relic_experience_bottle"
+					type: "item"
+				}
+				{
+					exclude_from_claim_all: true
+					id: "736964294A2D2198"
+					table_id: 7025454341029952768L
+					type: "loot"
+				}
+			]
+			tasks: [
+				{
+					id: "2D2BA50E9FE09D3B"
+					item: "relics:stellar_catalyst"
+					type: "item"
+				}
+			]
+			title: "&dCatalisador Estelar"
+			x: 4.8d
+			y: 2.0d
+		}
+	]
+	title: "Relics"
+}

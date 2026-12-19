@@ -40,6 +40,7 @@
   var retryManifestBtn = document.getElementById('retryManifestBtn');
 
   var serverAddressValue = document.getElementById('serverAddressValue');
+  var serverPlayersBadge = document.getElementById('serverPlayersBadge');
   var progressMessage = document.getElementById('progressMessage');
   var progressPercent = document.getElementById('progressPercent');
   var progressFill = document.getElementById('progressFill');
@@ -205,6 +206,7 @@
       (state.installedState && state.installedState.serverAddress) ||
       '';
     serverAddressValue.textContent = srv || 'Singleplayer pronto (IP pendente)';
+    refreshServerStatus(srv);
 
     // Auth controls
     if (document.activeElement !== nickInput && cfg.nick) {
@@ -503,6 +505,54 @@
     window.requestAnimationFrame(tick);
   }
 
+  var serverStatusPending = false;
+  function refreshServerStatus(explicitServer) {
+    if (!api || !serverPlayersBadge || typeof api.getServerStatus !== 'function') return;
+    var srv =
+      explicitServer !== undefined
+        ? explicitServer
+        : (state && state.manifest && state.manifest.serverAddress) ||
+          (state && state.installedState && state.installedState.serverAddress) ||
+          '';
+    if (!srv) {
+      serverPlayersBadge.hidden = true;
+      return;
+    }
+    if (serverStatusPending) return;
+    serverStatusPending = true;
+    api
+      .getServerStatus()
+      .then(function (status) {
+        serverPlayersBadge.classList.remove('is-ok', 'is-err');
+        if (!status || status.unconfigured) {
+          serverPlayersBadge.hidden = true;
+          return;
+        }
+        serverPlayersBadge.hidden = false;
+        if (status.online) {
+          var count = Number(status.playersOnline) || 0;
+          var max = Number(status.playersMax) || 0;
+          serverPlayersBadge.textContent = max > 0 ? count + '/' + max + ' online' : count + ' online';
+          serverPlayersBadge.classList.add('is-ok');
+          if (Array.isArray(status.playerNames) && status.playerNames.length) {
+            serverPlayersBadge.title = 'Online agora: ' + status.playerNames.join(', ');
+          } else {
+            serverPlayersBadge.title = count > 0 ? count + ' jogador(es) online' : 'Servidor online (ninguém jogando agora)';
+          }
+        } else {
+          serverPlayersBadge.textContent = 'Offline';
+          serverPlayersBadge.classList.add('is-err');
+          serverPlayersBadge.title = status.error || 'Servidor indisponível';
+        }
+      })
+      .catch(function () {
+        // ignore transient IPC error
+      })
+      .finally(function () {
+        serverStatusPending = false;
+      });
+  }
+
   // Subscribe to IPC events
   if (api) {
     api.onProgress(function (ev) {
@@ -558,6 +608,11 @@
     });
 
     api.getInitialState().then(renderState);
+
+    window.setInterval(function () {
+      if (document.hidden || (state && state.isRunning)) return;
+      refreshServerStatus();
+    }, 25000);
   }
 
   startSceneLoop();

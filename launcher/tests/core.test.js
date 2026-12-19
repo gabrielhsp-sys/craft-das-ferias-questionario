@@ -37,6 +37,7 @@ const {
   decodeServersDat,
   ensureServerEntry
 } = require('../src/core/servers');
+const { parseServerAddress, queryServerStatus, writeVarInt } = require('../src/core/server-status');
 const { fetchText, downloadFile, getPaths, getManifestUrl } = require('../src/config');
 const { getAdoptiumDownloadInfo, findJavaExecutable } = require('../src/java');
 const {
@@ -621,5 +622,57 @@ describe('Electron security boundaries (AD-1)', () => {
     const mcSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'minecraft.js'), 'utf8');
     assert.match(mcSrc, /setWindowOpenHandler\(\(\) => \(\{ action: 'deny' \}\)\)/);
     assert.match(mcSrc, /redactSensitiveText/);
+  });
+});
+
+describe('Server status SLP query', () => {
+  it('parses host, host:port, and rejects invalid addresses', () => {
+    assert.deepEqual(parseServerAddress('ultra-08.bedhosting.com.br:9003'), {
+      host: 'ultra-08.bedhosting.com.br',
+      port: 9003
+    });
+    assert.deepEqual(parseServerAddress('play.example.com'), {
+      host: 'play.example.com',
+      port: 25565
+    });
+    assert.equal(parseServerAddress(''), null);
+    assert.equal(parseServerAddress('bad host:25565'), null);
+    assert.equal(parseServerAddress('host:99999'), null);
+  });
+
+  it('reads live online/max players from an SLP TCP server and handles offline ports', async () => {
+    const net = require('net');
+    const payload = JSON.stringify({
+      version: { name: '1.20.1', protocol: 763 },
+      players: {
+        max: 20,
+        online: 2,
+        sample: [{ name: 'BonazX' }, { name: 'zTheXSz' }]
+      }
+    });
+    const jsonBuf = Buffer.from(payload, 'utf8');
+    const inner = Buffer.concat([writeVarInt(0x00), writeVarInt(jsonBuf.length), jsonBuf]);
+    const packet = Buffer.concat([writeVarInt(inner.length), inner]);
+
+    const srv = net.createServer((socket) => {
+      socket.once('data', () => {
+        socket.write(packet);
+      });
+    });
+
+    await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+    const { port } = srv.address();
+    try {
+      const res = await queryServerStatus(`127.0.0.1:${port}`, { timeoutMs: 1500 });
+      assert.equal(res.online, true);
+      assert.equal(res.playersOnline, 2);
+      assert.equal(res.playersMax, 20);
+      assert.deepEqual(res.playerNames, ['BonazX', 'zTheXSz']);
+    } finally {
+      await new Promise((resolve) => srv.close(resolve));
+    }
+
+    const offline = await queryServerStatus(`127.0.0.1:${port}`, { timeoutMs: 500 });
+    assert.equal(offline.online, false);
   });
 });

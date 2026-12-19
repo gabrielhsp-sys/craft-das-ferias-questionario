@@ -687,12 +687,55 @@ button {
   flex-shrink: 0;
 }
 
+.server-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
 .server-value {
   color: var(--cream);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.server-players {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid rgba(235, 232, 198, 0.22);
+  background: #23211f;
+  color: var(--cream-dim);
+}
+
+.server-players::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.server-players.is-ok {
+  border-color: var(--mc-green-light);
+  color: #a9f090;
+  background: rgba(60, 133, 39, 0.2);
+}
+
+.server-players.is-err {
+  border-color: var(--hp-red);
+  color: #ff9c9c;
+  background: rgba(200, 62, 62, 0.16);
 }
 
 .progress-wrap {

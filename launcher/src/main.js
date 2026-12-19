@@ -20,6 +20,7 @@ const {
   cleanupDownloadCaches
 } = require('./core/sync');
 const { ensureServerEntry } = require('./core/servers');
+const { queryServerStatus } = require('./core/server-status');
 const {
   getPaths,
   getManifestUrl,
@@ -313,6 +314,18 @@ function registerIpcHandlers() {
       logPath: paths.logFile,
       lines: [...recentLogs]
     };
+  });
+
+  ipcMain.handle('launcher:get-server-status', async () => {
+    const installedState = readInstalledState(paths.instanceDir);
+    const serverAddress =
+      (currentManifest && currentManifest.serverAddress) ||
+      (installedState && installedState.serverAddress) ||
+      '';
+    if (!serverAddress) {
+      return { online: false, unconfigured: true };
+    }
+    return queryServerStatus(serverAddress, { timeoutMs: 3500 });
   });
 
   ipcMain.handle('launcher:play', async (_event, payload = {}) => {

@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('craftLauncher', {
   openLogsFolder: () => ipcRenderer.invoke('launcher:open-logs-folder'),
   openInstanceFolder: () => ipcRenderer.invoke('launcher:open-instance-folder'),
   getRecentLogs: () => ipcRenderer.invoke('launcher:get-recent-logs'),
+  getServerStatus: () => ipcRenderer.invoke('launcher:get-server-status'),
   onProgress: (cb) => subscribe('launcher:progress', cb),
   onLog: (cb) => subscribe('launcher:log', cb),
   onGameExit: (cb) => subscribe('launcher:game-exit', cb),

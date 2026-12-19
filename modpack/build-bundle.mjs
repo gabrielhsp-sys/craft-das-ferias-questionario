@@ -205,7 +205,7 @@ export function buildBundle(options = {}) {
     bundleUrl ||
     (localUrl
       ? pathToFileURL(bundlePath).href
-      : `https://github.com/gabrielhsp-sys/craft-das-ferias/releases/download/pack-v${packVersion}/${bundleFilename}`);
+      : `https://github.com/gabrielhsp-sys/craft-das-ferias-questionario/releases/download/pack-v${packVersion}/${bundleFilename}`);
 
   const manifest = {
     packVersion,

@@ -6,7 +6,7 @@ const { Readable } = require('stream');
 const { fileURLToPath } = require('url');
 
 const DEFAULT_MANIFEST_URL =
-  'https://github.com/gabrielhsp-sys/craft-das-ferias/releases/latest/download/manifest.json';
+  'https://github.com/gabrielhsp-sys/craft-das-ferias-questionario/releases/latest/download/manifest.json';
 
 const DEFAULT_USER_CONFIG = {
   authMode: 'offline',

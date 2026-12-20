@@ -175,4 +175,26 @@ describe('ATM10 + Ferias Extras FTB Quests port', () => {
       }
     }
   });
+
+  it('provides a complete PT-BR translation for Pool Table matching en_us keys and placeholders', () => {
+    const ptPath = path.join(MODPACK_DIR, 'overrides', 'kubejs', 'assets', 'pooltable', 'lang', 'pt_br.json');
+    assert.ok(fs.existsSync(ptPath), 'Missing pooltable pt_br.json');
+    const pt = JSON.parse(fs.readFileSync(ptPath, 'utf8'));
+
+    const jarPath = path.join(CACHE_EXTRAS, 'pooltable-forge-1.20.1-1.9.1.jar');
+    if (!fs.existsSync(jarPath)) return;
+
+    const enRaw = execFileSync(
+      'python3',
+      ['-c', `import zipfile; print(zipfile.ZipFile(${JSON.stringify(jarPath)}).read("assets/pooltable/lang/en_us.json").decode("utf-8"))`],
+      { encoding: 'utf8' }
+    );
+    const en = JSON.parse(enRaw);
+    assert.deepEqual(Object.keys(pt).sort(), Object.keys(en).sort());
+    for (const [k, v] of Object.entries(en)) {
+      const enPh = (v.match(/%s/g) || []).length;
+      const ptPh = (pt[k].match(/%s/g) || []).length;
+      assert.equal(ptPh, enPh, `Placeholder mismatch in ${k}`);
+    }
+  });
 });

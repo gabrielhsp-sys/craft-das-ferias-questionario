@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Specification-Title: craftferias_fix
+Specification-Version: 1
+Implementation-Title: craftferias_fix
+Implementation-Version: 1.0.0
+MixinConfigs: craftferias_fix.mixins.json
+

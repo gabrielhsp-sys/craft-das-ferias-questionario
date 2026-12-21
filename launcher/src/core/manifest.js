@@ -160,8 +160,7 @@ function buildExitReport(exitCode, recentLogs = [], logPath = '') {
       (line) =>
         typeof line === 'string' &&
         (line.includes('[minecraft/Minecraft]: Stopping!') ||
-          line.includes('Shutting down culling task!') ||
-          line.includes('Stopping worker threads'))
+          line.includes('Shutting down culling task!'))
     );
 
   if (cleanShutdown) {

@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "br.com.craftferias.clientfix.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "craftferias_fix.refmap.json",
+  "client": [
+    "UniformMixin",
+    "ShaderInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

@@ -270,7 +270,10 @@ describe('Manifest validation & SHA-256 verification (AD-3)', () => {
 
     const midGameHeapFault = buildExitReport(
       3221226356,
-      ['[Render thread/INFO] [Oculus/]: Using shaderpack'],
+      [
+        '[Render thread/INFO] [Oculus/]: Using shaderpack',
+        '[Render thread/INFO] [ChunkBuilder/]: Stopping worker threads'
+      ],
       '/tmp/logs/launcher.log'
     );
     assert.equal(midGameHeapFault.crashed, true);

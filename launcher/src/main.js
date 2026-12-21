@@ -27,7 +27,8 @@ const {
   readUserConfig,
   writeUserConfig,
   fetchText,
-  downloadFile
+  downloadFile,
+  rotateLogFile
 } = require('./config');
 const { ensureJava17 } = require('./java');
 const {
@@ -495,6 +496,11 @@ function registerIpcHandlers() {
       const manualMb = userConfig.ramMode === 'manual' ? userConfig.ramMb : null;
       const ram = calculateRam(os.totalmem(), manualMb);
       appendLog(`Alocação de RAM: -Xmx${ram.xmx} -Xms${ram.xms} (total detectado: ${ram.totalGb} GB).`);
+      if (ram.aboveSafeLimit) {
+        appendLog(
+          `AVISO OOM: ${ram.allocatedMb} MB está acima do teto seguro (${ram.safeMaxMb} MB) para ${ram.totalGb} GB — risco de fechamento pelo sistema operacional.`
+        );
+      }
 
       // 8. Launch Minecraft via MCLC
       let exitedEarly = false;
@@ -565,6 +571,7 @@ function registerIpcHandlers() {
 app.whenReady().then(() => {
   paths = getPaths(app.getPath('userData'));
   fs.mkdirSync(paths.logsDir, { recursive: true });
+  rotateLogFile(paths.logFile);
   logStream = fs.createWriteStream(paths.logFile, { flags: 'a', encoding: 'utf8' });
   logStream.on('error', () => {
     logStream = null;

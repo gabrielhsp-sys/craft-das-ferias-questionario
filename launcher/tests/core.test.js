@@ -10,7 +10,7 @@ const { pathToFileURL } = require('node:url');
 
 const AdmZip = require('../node_modules/adm-zip');
 
-const { GB, calculateRam, getJvmArgs } = require('../src/core/ram');
+const { GB, calculateRam, getJvmArgs, getJvmEnv } = require('../src/core/ram');
 const {
   validateNick,
   offlineUuid,
@@ -38,7 +38,7 @@ const {
   ensureServerEntry
 } = require('../src/core/servers');
 const { parseServerAddress, queryServerStatus, writeVarInt } = require('../src/core/server-status');
-const { fetchText, downloadFile, getPaths, getManifestUrl } = require('../src/config');
+const { fetchText, downloadFile, getPaths, getManifestUrl, rotateLogFile } = require('../src/config');
 const { getAdoptiumDownloadInfo, findJavaExecutable } = require('../src/java');
 const {
   buildForgeInstallerInfo,
@@ -61,8 +61,10 @@ function createZip(destPath, files) {
 }
 
 describe('RAM calculation (AD-4)', () => {
-  it('returns expected defaults for 8 GB, 12 GB, 16 GB, and 32 GB machines', () => {
+  it('returns expected defaults for 8 GB, 10.9 GB iGPU, 12 GB, 16 GB, and 32 GB machines', () => {
     assert.equal(calculateRam(8 * GB).xmx, '4096M');
+    assert.equal(calculateRam(10.9 * GB).xmx, '5120M');
+    assert.equal(calculateRam(10.9 * GB).safeMaxMb, 5632);
     assert.equal(calculateRam(12 * GB).xmx, '5632M');
     assert.equal(calculateRam(12 * GB).safeMaxMb, 6144);
     assert.equal(calculateRam(16 * GB).xmx, '7168M');
@@ -95,14 +97,38 @@ describe('RAM calculation (AD-4)', () => {
     assert.equal(overAbsoluteMax.clamped, true);
   });
 
-  it('provides G1GC JVM args and Windows LWJGL system allocator override', () => {
+  it('provides G1GC JVM args, Linux MALLOC_ARENA_MAX=2 env, and Windows LWJGL system allocator override', () => {
     const winArgs = getJvmArgs('win32');
     assert.ok(winArgs.includes('-XX:+UseG1GC'));
+    assert.ok(winArgs.includes('-XX:+UseStringDeduplication'));
+    assert.ok(winArgs.includes('-XX:SoftRefLRUPolicyMSPerMB=50'));
     assert.ok(winArgs.includes('-Dorg.lwjgl.system.allocator=system'));
 
     const linuxArgs = getJvmArgs('linux');
     assert.ok(linuxArgs.includes('-XX:+UseG1GC'));
     assert.equal(linuxArgs.includes('-Dorg.lwjgl.system.allocator=system'), false);
+
+    assert.equal(getJvmEnv('linux', {}).MALLOC_ARENA_MAX, '2');
+    assert.equal(getJvmEnv('linux', { MALLOC_ARENA_MAX: '4' }).MALLOC_ARENA_MAX, '4');
+    assert.equal(getJvmEnv('win32', {}).MALLOC_ARENA_MAX, undefined);
+  });
+
+  it('rotates launcher.log to launcher.prev.log when exceeding maxBytes', () => {
+    const tmp = makeTempDir();
+    try {
+      const logFile = path.join(tmp, 'launcher.log');
+      const prevFile = path.join(tmp, 'launcher.prev.log');
+      fs.writeFileSync(logFile, 'small log\n', 'utf8');
+      assert.equal(rotateLogFile(logFile, 1024).rotated, false);
+
+      fs.writeFileSync(logFile, 'x'.repeat(2048), 'utf8');
+      const res = rotateLogFile(logFile, 1024);
+      assert.equal(res.rotated, true);
+      assert.equal(fs.existsSync(logFile), false);
+      assert.equal(fs.existsSync(prevFile), true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
 

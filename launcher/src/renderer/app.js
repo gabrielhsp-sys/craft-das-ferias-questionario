@@ -174,7 +174,21 @@
         connectionBadge.classList.add('is-ok');
       }
       if (!crashAlertActive) {
-        showAlert('', '', false);
+        if (ram && ram.aboveSafeLimit && ram.totalGb <= 13) {
+          showAlert(
+            'RAM manual em ' +
+              ram.allocatedMb +
+              ' MB acima do teto seguro (' +
+              (ram.safeMaxMb || ram.recommendedMb) +
+              ' MB para ' +
+              ram.totalGb +
+              ' GB). Risco de fechar o jogo sozinho — ative "Automático seguro" em RAM e Logs.',
+            'warn',
+            false
+          );
+        } else {
+          showAlert('', '', false);
+        }
       }
     } else if (state.installed) {
       connectionBadge.textContent = 'Modo Offline';
@@ -241,7 +255,9 @@
         ' GB no PC • Recomendado: ' +
         ram.recommendedMb +
         ' MB' +
-        (ram.aboveSafeLimit ? ' • Aviso: acima do teto seguro (' + safeCap + ' MB).' : '.');
+        (ram.aboveSafeLimit
+          ? ' • PERIGO OOM: acima de ' + safeCap + ' MB pode fechar o jogo!'
+          : '.');
 
       ramSummaryText.classList.toggle('is-warn', Boolean(ram.aboveSafeLimit));
       ramAutoCheck.checked = cfg.ramMode !== 'manual';
@@ -576,12 +592,17 @@
       if (ev.crashed) {
         crashAlertActive = true;
         setProgress(0, 'Minecraft fechou com erro (código ' + ev.code + ')');
+        var oomTip =
+          state && state.ramInfo && state.ramInfo.aboveSafeLimit
+            ? ' Dica: sua RAM manual está acima do teto seguro — ative "Automático seguro".'
+            : '';
         showAlert(
           'O Minecraft fechou com erro (código ' +
             ev.code +
             '). Confira as últimas linhas abaixo e o arquivo ' +
             (ev.logPath || 'launcher.log') +
-            '.',
+            '.' +
+            oomTip,
           'error',
           false
         );

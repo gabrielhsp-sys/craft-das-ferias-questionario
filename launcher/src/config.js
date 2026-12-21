@@ -194,6 +194,34 @@ async function downloadFile(url, destPath, { onProgress = () => {}, timeoutMs = 
   }
 }
 
+/**
+ * Rotates `launcher.log` to `launcher.prev.log` when it exceeds `maxBytes` so
+ * long multi-session play does not bloat the log file to ~100 MB.
+ */
+function rotateLogFile(logFile, maxBytes = 4 * 1024 * 1024) {
+  if (!logFile || !fs.existsSync(logFile)) {
+    return { rotated: false };
+  }
+  try {
+    const stat = fs.statSync(logFile);
+    if (stat.size <= maxBytes) {
+      return { rotated: false, size: stat.size };
+    }
+    const prevFile = logFile.replace(/\.log$/i, '.prev.log');
+    if (prevFile !== logFile && fs.existsSync(prevFile)) {
+      fs.rmSync(prevFile, { force: true });
+    }
+    if (prevFile !== logFile) {
+      fs.renameSync(logFile, prevFile);
+      return { rotated: true, prevFile, previousSize: stat.size };
+    }
+    fs.truncateSync(logFile, 0);
+    return { rotated: true, prevFile: null, previousSize: stat.size };
+  } catch {
+    return { rotated: false };
+  }
+}
+
 module.exports = {
   DEFAULT_MANIFEST_URL,
   DEFAULT_USER_CONFIG,
@@ -202,5 +230,6 @@ module.exports = {
   readUserConfig,
   writeUserConfig,
   fetchText,
-  downloadFile
+  downloadFile,
+  rotateLogFile
 };

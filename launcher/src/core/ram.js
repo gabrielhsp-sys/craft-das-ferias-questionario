@@ -45,6 +45,11 @@ function calculateRam(totalBytes = os.totalmem(), manualMb = null) {
   if (totalGb <= 8.5) {
     recommendedMb = Math.min(4096, lowRamHeadroomMb);
     safeMaxMb = Math.min(6144, lowRamHeadroomMb);
+  } else if (totalGb <= 11.5) {
+    // Laptops with 12 GB physical RAM often expose 10.5–11.5 GB due to iGPU reservation;
+    // keep extra headroom so Mesa/OGL and OS do not hit systemd-oomd.
+    recommendedMb = 5120;
+    safeMaxMb = Math.min(5632, Math.max(4096, headroomMaxMb));
   } else if (totalGb <= 12.5) {
     recommendedMb = 5632;
     safeMaxMb = Math.min(6144, Math.max(4096, headroomMaxMb));
@@ -108,6 +113,8 @@ function getJvmArgs(platform = process.platform) {
     '-XX:MaxGCPauseMillis=200',
     '-XX:+UnlockExperimentalVMOptions',
     '-XX:+DisableExplicitGC',
+    '-XX:+UseStringDeduplication',
+    '-XX:SoftRefLRUPolicyMSPerMB=50',
     '-XX:G1NewSizePercent=30',
     '-XX:G1MaxNewSizePercent=40',
     '-XX:G1HeapRegionSize=8M',
@@ -125,10 +132,23 @@ function getJvmArgs(platform = process.platform) {
   return args;
 }
 
+/**
+ * Returns child-process environment overrides for spawning Java safely.
+ * On Linux, capping glibc malloc arenas reduces native RSS growth with Iris Xe / Mesa.
+ */
+function getJvmEnv(platform = process.platform, baseEnv = process.env) {
+  const env = { ...(baseEnv && typeof baseEnv === 'object' ? baseEnv : {}) };
+  if (platform === 'linux' && !env.MALLOC_ARENA_MAX) {
+    env.MALLOC_ARENA_MAX = '2';
+  }
+  return env;
+}
+
 module.exports = {
   MB,
   GB,
   OS_RESERVE_MB,
   calculateRam,
-  getJvmArgs
+  getJvmArgs,
+  getJvmEnv
 };

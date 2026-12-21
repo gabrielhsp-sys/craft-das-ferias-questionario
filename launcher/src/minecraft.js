@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const { downloadFile } = require('./config');
-const { getJvmArgs } = require('./core/ram');
+const { getJvmArgs, getJvmEnv } = require('./core/ram');
 const { redactSensitiveText } = require('./core/auth');
 
 const FORGE_MAVEN_BASE = 'https://maven.minecraftforge.net/net/minecraftforge/forge';
@@ -383,6 +383,11 @@ async function launchMinecraft({
   };
 
   onProgress({ phase: 'minecraft', percent: 15, message: 'Iniciando Minecraft Forge 1.20.1...' });
+
+  const jvmEnv = getJvmEnv(process.platform, process.env);
+  if (jvmEnv.MALLOC_ARENA_MAX && !process.env.MALLOC_ARENA_MAX) {
+    process.env.MALLOC_ARENA_MAX = jvmEnv.MALLOC_ARENA_MAX;
+  }
 
   const childProcess = await launcher.launch(opts);
   if (!childProcess) {

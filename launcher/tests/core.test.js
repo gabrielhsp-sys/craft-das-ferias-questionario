@@ -20,6 +20,7 @@ const {
 const {
   validateManifest,
   parseManifestJson,
+  isVersionBelow,
   hashFileSha256,
   verifySha256,
   needsSync,
@@ -38,7 +39,15 @@ const {
   ensureServerEntry
 } = require('../src/core/servers');
 const { parseServerAddress, queryServerStatus, writeVarInt } = require('../src/core/server-status');
-const { fetchText, downloadFile, getPaths, getManifestUrl, rotateLogFile } = require('../src/config');
+const {
+  fetchText,
+  downloadFile,
+  getPaths,
+  getManifestUrl,
+  readUserConfig,
+  writeUserConfig,
+  rotateLogFile
+} = require('../src/config');
 const { getAdoptiumDownloadInfo, findJavaExecutable } = require('../src/java');
 const {
   buildForgeInstallerInfo,
@@ -87,6 +96,11 @@ describe('RAM calculation (AD-4)', () => {
     assert.equal(on16GbValid.xmx, '8192M');
     assert.equal(on16GbValid.clamped, false);
     assert.equal(on16GbValid.aboveSafeLimit, false);
+    assert.equal(on16GbValid.safeMaxMb, 9216);
+
+    const on16GbOver = calculateRam(16 * GB, 10240);
+    assert.equal(on16GbOver.xmx, '10240M');
+    assert.equal(on16GbOver.aboveSafeLimit, true);
 
     const tooLow = calculateRam(16 * GB, 1024);
     assert.equal(tooLow.xmx, '2048M');
@@ -202,7 +216,11 @@ describe('Manifest validation & SHA-256 verification (AD-3)', () => {
   });
 
   it('detects when sync is needed', () => {
-    const m = validateManifest(validManifest);
+    const m = validateManifest({ ...validManifest, minLauncherVersion: '0.2.17' });
+    assert.equal(m.minLauncherVersion, '0.2.17');
+    assert.equal(isVersionBelow('0.2.16', '0.2.17'), true);
+    assert.equal(isVersionBelow('0.2.17', '0.2.17'), false);
+    assert.equal(isVersionBelow('0.2.18', '0.2.17'), false);
     assert.equal(needsSync(m, null), true);
     assert.equal(needsSync(m, { packVersion: '0.2.0', bundleSha256: 'a'.repeat(64) }), false);
     assert.equal(needsSync(m, { packVersion: '0.2.1', bundleSha256: 'a'.repeat(64) }), true);
@@ -267,6 +285,12 @@ describe('Manifest validation & SHA-256 verification (AD-3)', () => {
     assert.equal(benignWinTeardown.crashed, false);
     assert.equal(benignWinTeardown.code, 0);
     assert.equal(benignWinTeardown.shutdownCode, 3221226356);
+    assert.equal(benignWinTeardown.shutdownWarning, true);
+
+    const oomKill = buildExitReport(137, logs, '/tmp/logs/launcher.log', 'SIGKILL');
+    assert.equal(oomKill.crashed, true);
+    assert.equal(oomKill.oomKilled, true);
+    assert.equal(oomKill.signal, 'SIGKILL');
 
     const midGameHeapFault = buildExitReport(
       3221226356,
@@ -645,6 +669,179 @@ describe('Electron security boundaries (AD-1)', () => {
     assert.match(mainSrc, /contextIsolation:\s*true/);
     assert.match(mainSrc, /nodeIntegration:\s*false/);
     assert.match(mainSrc, /sandbox:\s*true/);
+    assert.match(mainSrc, /requestSingleInstanceLock\(\)/);
+    assert.match(mainSrc, /safeStorage/);
+    assert.match(mainSrc, /rotateActiveLogIfNeeded/);
+  });
+
+  it('preserves config/voicechat, config/jei/world, and config/oculus.properties on update & rolls back cleanly on locked dir swap failure', async () => {
+    const tmp = makeTempDir();
+    try {
+      const instanceDir = path.join(tmp, 'instance');
+      const v1 = path.join(tmp, 'v1.zip');
+      const sha1 = createZip(v1, {
+        'mods/a.jar': 'mod-a',
+        'mods/b.jar': 'mod-b',
+        'mods/c.jar': 'mod-c',
+        'config/voicechat/voicechat-client.toml': 'mic=default\n',
+        'config/jei/world/default/bookmarks.json': '[]',
+        'config/oculus.properties': 'enableShaders=false\n',
+        'config/other.toml': 'v=1\n'
+      });
+
+      await applyBundle({ zipPath: v1, expectedSha256: sha1, instanceDir, packVersion: '0.2.1' });
+
+      // Customize player prefs inside config/
+      fs.writeFileSync(path.join(instanceDir, 'config', 'voicechat', 'voicechat-client.toml'), 'mic=custom-usb\n');
+      fs.writeFileSync(path.join(instanceDir, 'config', 'jei', 'world', 'default', 'bookmarks.json'), '["diamond"]');
+      fs.writeFileSync(path.join(instanceDir, 'config', 'oculus.properties'), 'enableShaders=true\nshaderPack=MakeUp.zip\n');
+
+      const v2 = path.join(tmp, 'v2.zip');
+      const sha2 = createZip(v2, {
+        'mods/d.jar': 'mod-d',
+        'config/voicechat/voicechat-client.toml': 'mic=reset-by-bundle\n',
+        'config/jei/world/default/bookmarks.json': '[]',
+        'config/oculus.properties': 'enableShaders=false\n',
+        'config/other.toml': 'v=2\n'
+      });
+
+      await applyBundle({ zipPath: v2, expectedSha256: sha2, instanceDir, packVersion: '0.2.2' });
+
+      assert.equal(
+        fs.readFileSync(path.join(instanceDir, 'config', 'voicechat', 'voicechat-client.toml'), 'utf8'),
+        'mic=custom-usb\n'
+      );
+      assert.equal(
+        fs.readFileSync(path.join(instanceDir, 'config', 'jei', 'world', 'default', 'bookmarks.json'), 'utf8'),
+        '["diamond"]'
+      );
+      assert.equal(
+        fs.readFileSync(path.join(instanceDir, 'config', 'oculus.properties'), 'utf8'),
+        'enableShaders=true\nshaderPack=MakeUp.zip\n'
+      );
+      assert.equal(fs.readFileSync(path.join(instanceDir, 'config', 'other.toml'), 'utf8'), 'v=2\n');
+
+      // Simulate Windows locked file during swap of mods/: rename fails EPERM, rmSync deletes 2 mods and fails EBUSY on 3rd
+      const v3 = path.join(tmp, 'v3.zip');
+      const sha3 = createZip(v3, { 'mods/e.jar': 'mod-e', 'config/other.toml': 'v=3\n' });
+      fs.writeFileSync(path.join(instanceDir, 'mods', 'keep1.jar'), 'k1');
+      fs.writeFileSync(path.join(instanceDir, 'mods', 'keep2.jar'), 'k2');
+
+      const origRename = fs.renameSync;
+      const origRm = fs.rmSync;
+      let faultInjected = false;
+      fs.renameSync = (src, dest) => {
+        if (!faultInjected && path.basename(src) === 'mods' && String(dest).includes('.craft-backup-')) {
+          const err = new Error('EPERM: operation not permitted');
+          err.code = 'EPERM';
+          throw err;
+        }
+        return origRename(src, dest);
+      };
+      fs.rmSync = (target, opts) => {
+        if (!faultInjected && path.basename(target) === 'mods' && path.dirname(target) === instanceDir) {
+          faultInjected = true;
+          origRm(path.join(target, 'keep1.jar'), { force: true });
+          const err = new Error('EBUSY: resource busy or locked');
+          err.code = 'EBUSY';
+          throw err;
+        }
+        return origRm(target, opts);
+      };
+
+      try {
+        await assert.rejects(
+          () => applyBundle({ zipPath: v3, expectedSha256: sha3, instanceDir, packVersion: '0.2.3' }),
+          /EBUSY/
+        );
+      } finally {
+        fs.renameSync = origRename;
+        fs.rmSync = origRm;
+      }
+
+      // All mods prior to failed update must still be intact after rollback!
+      assert.equal(fs.readFileSync(path.join(instanceDir, 'mods', 'd.jar'), 'utf8'), 'mod-d');
+      assert.equal(fs.readFileSync(path.join(instanceDir, 'mods', 'keep1.jar'), 'utf8'), 'k1');
+      assert.equal(fs.readFileSync(path.join(instanceDir, 'mods', 'keep2.jar'), 'utf8'), 'k2');
+      assert.equal(readInstalledState(instanceDir).packVersion, '0.2.2');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('encrypts/migrates microsoftAuth with secretCodec and resumes stalled HTTP Range downloads', async () => {
+    const tmp = makeTempDir();
+    const http = require('http');
+    try {
+      const cfgPath = path.join(tmp, 'launcher-config.json');
+      const fakeCodec = {
+        isAvailable: () => true,
+        encryptString: (str) => Buffer.from(Buffer.from(str, 'utf8').toString('base64'), 'utf8'),
+        decryptString: (buf) => Buffer.from(buf.toString('utf8'), 'base64').toString('utf8')
+      };
+
+      // Write plaintext legacy config and verify auto-migration to encrypted field
+      fs.writeFileSync(
+        cfgPath,
+        JSON.stringify({ authMode: 'microsoft', microsoftAuth: { profile: { name: 'Steve' }, mclcAuth: { access_token: 'tok-123' } } })
+      );
+      const migrated = readUserConfig(cfgPath, fakeCodec);
+      assert.equal(migrated.microsoftAuth.profile.name, 'Steve');
+      const diskAfterMigrate = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      assert.equal(diskAfterMigrate.microsoftAuth, undefined);
+      assert.equal(typeof diskAfterMigrate.microsoftAuthEncrypted, 'string');
+
+      writeUserConfig(cfgPath, { nick: 'Steve', microsoftAuth: { profile: { name: 'Alex' }, mclcAuth: { access_token: 'tok-456' } } }, fakeCodec);
+      assert.equal(readUserConfig(cfgPath, fakeCodec).microsoftAuth.profile.name, 'Alex');
+
+      // HTTP Range resume after simulated mid-stream stall
+      const fullPayload = Buffer.from('0123456789'.repeat(100), 'utf8');
+      let requestCount = 0;
+      const server = http.createServer((req, res) => {
+        requestCount += 1;
+        const range = req.headers.range;
+        if (!range) {
+          res.writeHead(200, {
+            'Content-Length': fullPayload.length,
+            'Accept-Ranges': 'bytes'
+          });
+          res.write(fullPayload.subarray(0, 400));
+          // Leave socket idle after first chunk so stallTimeoutMs triggers without finishing!
+        } else {
+          const match = /bytes=(\d+)-/.exec(range);
+          const start = Number(match[1]);
+          const chunk = fullPayload.subarray(start);
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${fullPayload.length - 1}/${fullPayload.length}`,
+            'Content-Length': chunk.length,
+            'Accept-Ranges': 'bytes'
+          });
+          res.end(chunk);
+        }
+      });
+
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+      const { port } = server.address();
+      const destFile = path.join(tmp, 'bundle.zip');
+      try {
+        await assert.rejects(
+          () => downloadFile(`http://127.0.0.1:${port}/bundle.zip`, destFile, { stallTimeoutMs: 120 }),
+          /sem transferência|abort/i
+        );
+        assert.equal(fs.existsSync(`${destFile}.part`), true);
+        assert.equal(fs.statSync(`${destFile}.part`).size, 400);
+
+        await downloadFile(`http://127.0.0.1:${port}/bundle.zip`, destFile, { stallTimeoutMs: 500 });
+        assert.equal(requestCount, 2);
+        assert.deepEqual(fs.readFileSync(destFile), fullPayload);
+        assert.equal(fs.existsSync(`${destFile}.part`), false);
+      } finally {
+        server.closeAllConnections?.();
+        await new Promise((resolve) => server.close(resolve));
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('uses contextBridge in preload.js without exposing raw ipcRenderer', () => {

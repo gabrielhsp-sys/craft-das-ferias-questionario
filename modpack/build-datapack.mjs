@@ -70,16 +70,16 @@ export function createGuidePages() {
       txt(' CRAFT DAS FERIAS\n', { color: 'dark_green', bold: true }),
       txt('ATM9 No Frills 1.20\n', { color: 'gold', bold: true }),
       txt('Indice (clique):\n', { color: 'black', bold: true }),
-      linkPage('1. Primeiros Passos\n', 2),
-      linkPage('2. Voz e Sua Skin\n', 3),
-      linkPage('3. Base/Times FTB\n', 5),
-      linkPage('4. Comandos & Praca\n', 6),
-      linkPage('5. Morte e Mochila\n', 7),
-      linkPage('6. JEI, Mapa, Loot\n', 8),
-      linkPage('7. Mundo & Bosses\n', 9),
-      linkPage('8. Sabor ATM 10\n', 10),
-      linkPage('9. Fotos/Emote/Mail\n', 13),
-      linkPage('10. Progressao/Fim', 14)
+      linkPage('1. Passos / 2. Voz\n', 2),
+      linkPage('2. Voz no Jogo\n', 3),
+      linkPage('3. Sua Skin (/skin)\n', 4),
+      linkPage('4. Base / 5. Cmds\n', 5),
+      linkPage('6. Morte & Mochila\n', 7),
+      linkPage('7. JEI, Mapa, Loot\n', 8),
+      linkPage('8. Mundo & Chefes\n', 9),
+      linkPage('9. Hyperbox / SFM\n', 10),
+      linkPage('10. Sabor ATM 10\n', 11),
+      linkPage('13. Progressao/Fim', 14)
     ],
 
     // Page 2: First Steps
@@ -122,9 +122,9 @@ export function createGuidePages() {
       txt('3. Sua Skin (/skin)\n', { color: 'dark_green', bold: true }),
       txt('Microsoft e Offline usam skin aqui!\n\n', { color: 'dark_gray' }),
       txt('Clique p/ usar:\n', { color: 'black', bold: true }),
-      cmdLink('/skin set <Nick>\n', '/skin set '),
-      txt('(conta oficial)\n', { color: 'dark_gray' }),
-      cmdLink('/skin set <URL>\n', '/skin set '),
+      cmdLink('/skin set mojang\n', '/skin set mojang '),
+      txt('(nick conta original)\n', { color: 'dark_gray' }),
+      cmdLink('/skin set web URL\n', '/skin set web classic ""'),
       cmdLink('/skin clear', '/skin clear')
     ],
 

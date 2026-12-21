@@ -63,6 +63,21 @@ async function getJson(url) {
   return res.json();
 }
 
+export function selectModrinthVersion(versions, mod, loader, mc) {
+  if (mod.pinVersion) {
+    const pinned = versions.find((v) => v.version_number === mod.pinVersion);
+    if (!pinned) {
+      throw new Error(
+        `${mod.slug}: pinVersion "${mod.pinVersion}" não encontrada no Modrinth (${loader} ${mc}).`
+      );
+    }
+    return pinned;
+  }
+  const v = versions.find((x) => x.version_type === 'release') || versions[0];
+  if (!v) throw new Error(`${mod.slug}: nenhuma versão ${loader} ${mc} no Modrinth.`);
+  return v;
+}
+
 async function lock(data, file) {
   const mc = data.minecraft;
   const loader = data.loader;
@@ -79,9 +94,7 @@ async function lock(data, file) {
       game_versions: JSON.stringify([mc])
     });
     const versions = await getJson(`${MODRINTH}/project/${mod.slug}/version?${q}`);
-    const pinned = mod.pinVersion ? versions.find((v) => v.version_number === mod.pinVersion) : null;
-    const v = pinned || versions.find((x) => x.version_type === 'release') || versions[0];
-    if (!v) throw new Error(`${mod.slug}: nenhuma versão ${loader} ${mc} no Modrinth.`);
+    const v = selectModrinthVersion(versions, mod, loader, mc);
     const f = v.files.find((x) => x.primary) || v.files[0];
     Object.assign(mod, {
       versionId: v.id,

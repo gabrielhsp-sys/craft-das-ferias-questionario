@@ -327,6 +327,8 @@ async function launchMinecraft({
   const launcher = new Client();
 
   let lastDebugError = '';
+  let lastExitSignal = null;
+  let lastExitCode = null;
 
   launcher.on('debug', (line) => {
     const text = redactSensitiveText(String(line || '').trim());
@@ -357,7 +359,15 @@ async function launchMinecraft({
   });
 
   launcher.on('close', (code) => {
-    onClose(typeof code === 'number' ? code : 1);
+    const finalCode =
+      typeof code === 'number'
+        ? code
+        : typeof lastExitCode === 'number'
+          ? lastExitCode
+          : lastExitSignal === 'SIGKILL'
+            ? 137
+            : 1;
+    onClose(finalCode, lastExitSignal);
   });
 
   const opts = {
@@ -394,6 +404,13 @@ async function launchMinecraft({
     throw new Error(
       lastDebugError || 'Não foi possível iniciar o processo do Minecraft (MCLC retornou nulo).'
     );
+  }
+
+  if (typeof childProcess.once === 'function') {
+    childProcess.once('exit', (code, signal) => {
+      if (signal) lastExitSignal = signal;
+      if (typeof code === 'number') lastExitCode = code;
+    });
   }
 
   return childProcess;

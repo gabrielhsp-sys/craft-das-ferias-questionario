@@ -159,12 +159,17 @@
       (state.installedState && state.installedState.mcVersion) ||
       '1.20.1';
 
-    packBadge.textContent = 'ATM 9 - No Frills • ' + mcVer + ' Forge';
+    var launcherVer = state.launcherVersion || '';
+    packBadge.textContent =
+      'ATM 9 - No Frills • ' + mcVer + ' Forge' + (launcherVer ? ' • Launcher v' + launcherVer : '');
     hudVersionBadge.textContent = 'Pack v' + packVer;
 
     connectionBadge.classList.remove('is-ok', 'is-warn', 'is-err');
     if (manifest) {
-      if (state.updateAvailable) {
+      if (state.launcherOutdated) {
+        connectionBadge.textContent = 'Launcher v' + manifest.minLauncherVersion + '+ necessário';
+        connectionBadge.classList.add('is-warn');
+      } else if (state.updateAvailable) {
         connectionBadge.textContent = state.installed
           ? 'Atualização v' + manifest.packVersion
           : 'Pronto para instalar';
@@ -174,7 +179,17 @@
         connectionBadge.classList.add('is-ok');
       }
       if (!crashAlertActive) {
-        if (ram && ram.aboveSafeLimit && ram.totalGb <= 13) {
+        if (state.launcherOutdated) {
+          showAlert(
+            'Seu launcher (v' +
+              (launcherVer || '?') +
+              ') está desatualizado para este modpack (pede v' +
+              manifest.minLauncherVersion +
+              '+). Baixe o novo instalador em Releases antes de jogar.',
+            'warn',
+            false
+          );
+        } else if (ram && ram.aboveSafeLimit) {
           showAlert(
             'RAM manual em ' +
               ram.allocatedMb +
@@ -591,21 +606,32 @@
       if (!ev) return;
       if (ev.crashed) {
         crashAlertActive = true;
-        setProgress(0, 'Minecraft fechou com erro (código ' + ev.code + ')');
-        var oomTip =
-          state && state.ramInfo && state.ramInfo.aboveSafeLimit
-            ? ' Dica: sua RAM manual está acima do teto seguro — ative "Automático seguro".'
-            : '';
-        showAlert(
-          'O Minecraft fechou com erro (código ' +
-            ev.code +
-            '). Confira as últimas linhas abaixo e o arquivo ' +
-            (ev.logPath || 'launcher.log') +
-            '.' +
-            oomTip,
-          'error',
-          false
-        );
+        if (ev.oomKilled) {
+          setProgress(0, 'O sistema encerrou o jogo (provável falta de memória)');
+          showAlert(
+            'O sistema encerrou o jogo, provável falta de memória (sinal ' +
+              (ev.signal || ev.code) +
+              '). Ative "Automático seguro" em RAM & Logs ou feche programas pesados.',
+            'error',
+            false
+          );
+        } else {
+          setProgress(0, 'Minecraft fechou com erro (código ' + ev.code + ')');
+          var oomTip =
+            state && state.ramInfo && state.ramInfo.aboveSafeLimit
+              ? ' Dica: sua RAM manual está acima do teto seguro — ative "Automático seguro".'
+              : '';
+          showAlert(
+            'O Minecraft fechou com erro (código ' +
+              ev.code +
+              '). Confira as últimas linhas abaixo e o arquivo ' +
+              (ev.logPath || 'launcher.log') +
+              '.' +
+              oomTip,
+            'error',
+            false
+          );
+        }
         if (Array.isArray(ev.tailLogs) && ev.tailLogs.length) {
           logLines = ev.tailLogs;
           logViewer.textContent = logLines.join('\n');
@@ -613,6 +639,15 @@
         }
         logViewer.classList.add('is-crash');
         toggleSettings(true);
+      } else if (ev.shutdownWarning) {
+        setProgress(0, 'Jogo fechado com aviso no encerramento (código ' + ev.shutdownCode + ').');
+        showAlert(
+          'O jogo fechou ao encerrar com o código ' +
+            ev.shutdownCode +
+            '. Se houve falha ao salvar, confira o log em RAM & Logs.',
+          'warn',
+          false
+        );
       } else {
         setProgress(0, 'Jogo encerrado normalmente.');
       }

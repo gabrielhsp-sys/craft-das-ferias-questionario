@@ -20,7 +20,11 @@ cada um); (2) modpack montado a partir das respostas, compatível com o hardware
 
 ## Como rodar
 
-(comandos de instalar, rodar, testar e buildar, quando existirem)
+- Testes do launcher + modpack: `node --test launcher/tests/*.test.js modpack/tests/*.test.js`
+- Regerar datapack do servidor: `node modpack/build-datapack.mjs`
+- Baixar/validar mods extras: `node modpack/extras.mjs fetch`
+- Empacotar modpack + manifesto: `node modpack/build-bundle.mjs --source "<instancia>" --extras --pack-version <ver> --min-launcher-version 0.2.17`
+- Rodar launcher em dev: `cd launcher && npm start`
 
 ## Regras do projeto
 

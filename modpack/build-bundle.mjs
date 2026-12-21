@@ -93,6 +93,7 @@ function hashFileSha256Sync(filePath) {
  * @param {string} [options.packVersion='0.2.0']
  * @param {string} [options.mcVersion='1.20.1']
  * @param {string} [options.forgeVersion='47.4.0']
+ * @param {string} [options.minLauncherVersion='']
  * @param {string} [options.serverAddress='']
  * @param {string} [options.azureClientId='']
  * @param {string} [options.bundleUrl]
@@ -109,6 +110,7 @@ export function buildBundle(options = {}) {
     packVersion = '0.2.0',
     mcVersion = '1.20.1',
     forgeVersion = '47.4.0',
+    minLauncherVersion = '',
     serverAddress = '',
     azureClientId = '',
     bundleUrl,
@@ -233,6 +235,7 @@ export function buildBundle(options = {}) {
     packVersion,
     mcVersion,
     forgeVersion,
+    ...(minLauncherVersion ? { minLauncherVersion } : {}),
     serverAddress,
     azureClientId,
     bundleUrl: finalBundleUrl,
@@ -285,8 +288,9 @@ Opções:
   --out <dir>              Pasta de saída para .zip e manifest.json (padrão: modpack/out)
   --pack-version <ver>     Versão do pacote (padrão: 0.2.0)
   --mc-version <ver>       Versão do Minecraft (padrão: 1.20.1)
-  --forge-version <ver>    Versão do Forge (padrão: 47.4.0)
-  --server-address <addr>  IP:porta do servidor pré-configurado
+  --forge-version <ver>         Versão do Forge (padrão: 47.4.0)
+  --min-launcher-version <ver>  Versão mínima recomendada do launcher (opcional)
+  --server-address <addr>       IP:porta do servidor pré-configurado
   --azure-client-id <id>   Client ID Azure (deixe vazio para modo Nick no dia 1)
   --bundle-url <url>       URL pública customizada para o .zip no manifest.json
   --local-url              Grava bundleUrl como file:// apontando para o .zip gerado (para teste local)
@@ -309,6 +313,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
       packVersion: cli['pack-version'] || '0.2.0',
       mcVersion: cli['mc-version'] || '1.20.1',
       forgeVersion: cli['forge-version'] || '47.4.0',
+      minLauncherVersion: cli['min-launcher-version'] || '',
       serverAddress: cli['server-address'] || '',
       azureClientId: cli['azure-client-id'] || '',
       bundleUrl: cli['bundle-url'],

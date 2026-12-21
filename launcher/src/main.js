@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, shell } = require('electron');
 
 const { calculateRam } = require('./core/ram');
 const {
@@ -12,7 +12,13 @@ const {
   checkMicrosoftAvailability,
   redactSensitiveText
 } = require('./core/auth');
-const { parseManifestJson, needsSync, resolveLaunchSource, buildExitReport } = require('./core/manifest');
+const {
+  parseManifestJson,
+  isVersionBelow,
+  needsSync,
+  resolveLaunchSource,
+  buildExitReport
+} = require('./core/manifest');
 const {
   readInstalledState,
   isInstanceInstalled,
@@ -41,6 +47,19 @@ const {
 const MAX_LOG_BUFFER = 250;
 const LOG_FLUSH_MS = 250;
 const PROGRESS_THROTTLE_MS = 100;
+const RUNTIME_LOG_MAX_BYTES = 4 * 1024 * 1024;
+
+const SECRET_CODEC = {
+  isAvailable: () => {
+    try {
+      return Boolean(safeStorage && safeStorage.isEncryptionAvailable());
+    } catch {
+      return false;
+    }
+  },
+  encryptString: (plain) => safeStorage.encryptString(plain),
+  decryptString: (buf) => safeStorage.decryptString(buf)
+};
 
 // WSLg often fails GPU StagingBuffer SharedImage allocations and stalls software fallback.
 if (process.platform === 'linux' && process.env.WSL_DISTRO_NAME) {
@@ -50,6 +69,8 @@ if (process.platform === 'linux' && process.env.WSL_DISTRO_NAME) {
 let mainWindow = null;
 let paths = null;
 let logStream = null;
+let currentLogBytes = 0;
+let logRotating = false;
 let pendingRendererLogs = [];
 let logFlushTimer = null;
 let lastProgressSentAt = 0;
@@ -91,6 +112,30 @@ function flushRendererLogs() {
   }
 }
 
+function rotateActiveLogIfNeeded() {
+  if (!paths || !logStream || logRotating || currentLogBytes <= RUNTIME_LOG_MAX_BYTES) return;
+  logRotating = true;
+  try {
+    try {
+      logStream.end();
+    } catch {
+      // ignore end error
+    }
+    const res = rotateLogFile(paths.logFile, RUNTIME_LOG_MAX_BYTES);
+    logStream = fs.createWriteStream(paths.logFile, { flags: 'a', encoding: 'utf8' });
+    currentLogBytes = res.rotated ? 0 : fs.existsSync(paths.logFile) ? fs.statSync(paths.logFile).size : 0;
+    if (res.rotated) {
+      const marker = `[${new Date().toISOString()}] [Launcher] Log rotacionado automaticamente em execução (> 4 MB).\n`;
+      logStream.write(marker);
+      currentLogBytes += Buffer.byteLength(marker, 'utf8');
+    }
+  } catch {
+    // Never crash launcher on log rotation failure
+  } finally {
+    logRotating = false;
+  }
+}
+
 function appendLog(line) {
   const stamped = `[${new Date().toISOString()}] ${redactSensitiveText(line)}`;
   recentLogs.push(stamped);
@@ -100,7 +145,10 @@ function appendLog(line) {
 
   if (logStream) {
     try {
-      logStream.write(`${stamped}\n`);
+      const chunk = `${stamped}\n`;
+      logStream.write(chunk);
+      currentLogBytes += Buffer.byteLength(chunk, 'utf8');
+      rotateActiveLogIfNeeded();
     } catch {
       // Never crash the launcher because of a log write error
     }
@@ -155,6 +203,12 @@ function buildStateSnapshot(userConfig) {
   const ramInfo = calculateRam(os.totalmem(), manualMb);
   const msStatus = checkMicrosoftAvailability(currentManifest);
   const updateAvailable = currentManifest ? needsSync(currentManifest, installedState) : false;
+  const launcherVersion = app.getVersion();
+  const launcherOutdated = Boolean(
+    currentManifest &&
+      currentManifest.minLauncherVersion &&
+      isVersionBelow(launcherVersion, currentManifest.minLauncherVersion)
+  );
 
   return {
     config: {
@@ -171,6 +225,8 @@ function buildStateSnapshot(userConfig) {
     installedState,
     installed,
     updateAvailable,
+    launcherVersion,
+    launcherOutdated,
     ramInfo,
     microsoft: msStatus,
     isLaunching,
@@ -217,13 +273,13 @@ function createWindow() {
 
 function registerIpcHandlers() {
   ipcMain.handle('launcher:get-initial-state', async () => {
-    const userConfig = readUserConfig(paths.configFile);
+    const userConfig = readUserConfig(paths.configFile, SECRET_CODEC);
     await loadRemoteManifest(userConfig);
     return buildStateSnapshot(userConfig);
   });
 
   ipcMain.handle('launcher:refresh-manifest', async () => {
-    const userConfig = readUserConfig(paths.configFile);
+    const userConfig = readUserConfig(paths.configFile, SECRET_CODEC);
     await loadRemoteManifest(userConfig);
     return buildStateSnapshot(userConfig);
   });
@@ -255,7 +311,7 @@ function registerIpcHandlers() {
         safePatch.hideOnLaunch = patch.hideOnLaunch;
       }
     }
-    const updated = writeUserConfig(paths.configFile, safePatch);
+    const updated = writeUserConfig(paths.configFile, safePatch, SECRET_CODEC);
     return buildStateSnapshot(updated);
   });
 
@@ -271,10 +327,14 @@ function registerIpcHandlers() {
     try {
       appendLog('Abrindo janela de autenticação Microsoft (msmc)...');
       const result = await authenticateMicrosoft({ azureClientId: availability.clientId });
-      const updated = writeUserConfig(paths.configFile, {
-        authMode: 'microsoft',
-        microsoftAuth: result
-      });
+      const updated = writeUserConfig(
+        paths.configFile,
+        {
+          authMode: 'microsoft',
+          microsoftAuth: result
+        },
+        SECRET_CODEC
+      );
       appendLog(`Conta Microsoft conectada: ${result.profile.name}`);
       return {
         ok: true,
@@ -291,10 +351,14 @@ function registerIpcHandlers() {
   });
 
   ipcMain.handle('launcher:logout-microsoft', async () => {
-    const updated = writeUserConfig(paths.configFile, {
-      authMode: 'offline',
-      microsoftAuth: null
-    });
+    const updated = writeUserConfig(
+      paths.configFile,
+      {
+        authMode: 'offline',
+        microsoftAuth: null
+      },
+      SECRET_CODEC
+    );
     return { ok: true, state: buildStateSnapshot(updated) };
   });
 
@@ -338,7 +402,7 @@ function registerIpcHandlers() {
     sendToRenderer('launcher:status', { isLaunching: true, isRunning: false });
 
     try {
-      let userConfig = readUserConfig(paths.configFile);
+      let userConfig = readUserConfig(paths.configFile, SECRET_CODEC);
       const authMode = payload.authMode === 'microsoft' ? 'microsoft' : 'offline';
       const nick = typeof payload.nick === 'string' ? payload.nick.trim() : userConfig.nick;
 
@@ -350,7 +414,11 @@ function registerIpcHandlers() {
           throw new Error(nickCheck.error);
         }
         mclcAuth = createOfflineAuth(nickCheck.nick);
-        userConfig = writeUserConfig(paths.configFile, { authMode: 'offline', nick: nickCheck.nick });
+        userConfig = writeUserConfig(
+          paths.configFile,
+          { authMode: 'offline', nick: nickCheck.nick },
+          SECRET_CODEC
+        );
         appendLog(`Autenticação offline pronta para "${nickCheck.nick}" (${mclcAuth.uuid}).`);
       }
 
@@ -391,7 +459,7 @@ function registerIpcHandlers() {
               azureClientId: msAvail.clientId,
               refreshToken
             });
-            userConfig = writeUserConfig(paths.configFile, { microsoftAuth: refreshed });
+            userConfig = writeUserConfig(paths.configFile, { microsoftAuth: refreshed }, SECRET_CODEC);
             mclcAuth = refreshed.mclcAuth;
           }
           appendLog(`Autenticação Microsoft pronta para "${mclcAuth.name}".`);
@@ -514,11 +582,12 @@ function registerIpcHandlers() {
         ram,
         onProgress: (ev) => sendToRenderer('launcher:progress', ev),
         onLog: (line) => appendLog(line),
-        onClose: (exitCode) => {
+        onClose: (exitCode, exitSignal) => {
           exitedEarly = true;
           activeChild = null;
           isLaunching = false;
-          appendLog(`Processo do Minecraft encerrado com código ${exitCode}.`);
+          const sigNote = exitSignal ? ` (sinal ${exitSignal})` : '';
+          appendLog(`Processo do Minecraft encerrado com código ${exitCode}${sigNote}.`);
 
           if (mainWindow && !mainWindow.isDestroyed()) {
             if (!mainWindow.isVisible()) {
@@ -526,7 +595,7 @@ function registerIpcHandlers() {
             }
             mainWindow.focus();
             sendToRenderer('launcher:status', { isLaunching: false, isRunning: false });
-            sendToRenderer('launcher:game-exit', buildExitReport(exitCode, recentLogs, paths.logFile));
+            sendToRenderer('launcher:game-exit', buildExitReport(exitCode, recentLogs, paths.logFile, exitSignal));
           }
         }
       });
@@ -568,47 +637,61 @@ function registerIpcHandlers() {
   });
 }
 
-app.whenReady().then(() => {
-  paths = getPaths(app.getPath('userData'));
-  fs.mkdirSync(paths.logsDir, { recursive: true });
-  rotateLogFile(paths.logFile);
-  logStream = fs.createWriteStream(paths.logFile, { flags: 'a', encoding: 'utf8' });
-  logStream.on('error', () => {
-    logStream = null;
-  });
-  registerIpcHandlers();
-  mainWindow = createWindow();
-
-  if (process.env.CRAFT_SMOKE_TEST === '1') {
-    mainWindow.webContents.once('did-finish-load', async () => {
-      try {
-        const ok = await mainWindow.webContents.executeJavaScript(
-          'Boolean(window.craftLauncher && window.CraftPixel && document.getElementById("playBtn"))'
-        );
-        if (!ok) {
-          console.error('Smoke test failed: renderer globals or playBtn missing');
-          app.exit(1);
-          return;
-        }
-        console.log('ELECTRON_SMOKE_OK');
-        app.exit(0);
-      } catch (err) {
-        console.error('Smoke test error:', err);
-        app.exit(1);
-      }
-    });
-    mainWindow.webContents.once('did-fail-load', (_e, code, desc) => {
-      console.error(`Smoke test load failed: ${code} ${desc}`);
-      app.exit(1);
-    });
-  }
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      mainWindow = createWindow();
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      if (!mainWindow.isVisible()) mainWindow.show();
+      mainWindow.focus();
     }
   });
-});
+
+  app.whenReady().then(() => {
+    paths = getPaths(app.getPath('userData'));
+    fs.mkdirSync(paths.logsDir, { recursive: true });
+    rotateLogFile(paths.logFile);
+    currentLogBytes = fs.existsSync(paths.logFile) ? fs.statSync(paths.logFile).size : 0;
+    logStream = fs.createWriteStream(paths.logFile, { flags: 'a', encoding: 'utf8' });
+    logStream.on('error', () => {
+      logStream = null;
+    });
+    registerIpcHandlers();
+    mainWindow = createWindow();
+
+    if (process.env.CRAFT_SMOKE_TEST === '1') {
+      mainWindow.webContents.once('did-finish-load', async () => {
+        try {
+          const ok = await mainWindow.webContents.executeJavaScript(
+            'Boolean(window.craftLauncher && window.CraftPixel && document.getElementById("playBtn"))'
+          );
+          if (!ok) {
+            console.error('Smoke test failed: renderer globals or playBtn missing');
+            app.exit(1);
+            return;
+          }
+          console.log('ELECTRON_SMOKE_OK');
+          app.exit(0);
+        } catch (err) {
+          console.error('Smoke test error:', err);
+          app.exit(1);
+        }
+      });
+      mainWindow.webContents.once('did-fail-load', (_e, code, desc) => {
+        console.error(`Smoke test load failed: ${code} ${desc}`);
+        app.exit(1);
+      });
+    }
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        mainWindow = createWindow();
+      }
+    });
+  });
+}
 
 app.on('before-quit', () => {
   if (logFlushTimer) {

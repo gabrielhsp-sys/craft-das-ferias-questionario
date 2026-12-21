@@ -48,12 +48,35 @@ function validateManifest(raw) {
     packVersion: raw.packVersion.trim(),
     mcVersion: raw.mcVersion.trim(),
     forgeVersion: raw.forgeVersion.trim(),
+    minLauncherVersion:
+      typeof raw.minLauncherVersion === 'string' ? raw.minLauncherVersion.trim() : '',
     serverAddress: typeof raw.serverAddress === 'string' ? raw.serverAddress.trim() : '',
     azureClientId: typeof raw.azureClientId === 'string' ? raw.azureClientId.trim() : '',
     bundleUrl,
     bundleSha256,
     bundleSize
   };
+}
+
+function parseVersionParts(version) {
+  if (typeof version !== 'string') return null;
+  const cleaned = version.trim().replace(/^v/i, '').split('-')[0];
+  if (!/^\d+(\.\d+)*$/.test(cleaned)) return null;
+  return cleaned.split('.').map((n) => Number.parseInt(n, 10));
+}
+
+function isVersionBelow(current, minimum) {
+  const cur = parseVersionParts(current);
+  const min = parseVersionParts(minimum);
+  if (!cur || !min) return false;
+  const len = Math.max(cur.length, min.length);
+  for (let i = 0; i < len; i += 1) {
+    const a = cur[i] || 0;
+    const b = min[i] || 0;
+    if (a < b) return true;
+    if (a > b) return false;
+  }
+  return false;
 }
 
 /**
@@ -148,12 +171,27 @@ function resolveLaunchSource({ manifest, installed, manifestError = '' }) {
 const WINDOWS_HEAP_CORRUPTION_EXIT = 3221226356; // 0xC0000374
 
 /**
- * Formats a Minecraft process exit payload so non-zero crashes never fail silently,
- * while filtering benign Windows GPU/GLFW driver teardown faults after normal quit.
+ * Formats a Minecraft process exit payload so non-zero crashes and OS OOM kills
+ * never fail silently, while flagging Windows teardown heap faults after normal quit
+ * as a discrete warning instead of a red crash screen.
  */
-function buildExitReport(exitCode, recentLogs = [], logPath = '') {
-  const code = typeof exitCode === 'number' ? exitCode : 1;
+function buildExitReport(exitCode, recentLogs = [], logPath = '', signal = null) {
+  const sig = typeof signal === 'string' && signal.trim() ? signal.trim() : null;
   const tailLogs = Array.isArray(recentLogs) ? recentLogs.slice(-40) : [];
+  const oomKilled = sig === 'SIGKILL' || exitCode === 137;
+  const code = typeof exitCode === 'number' ? exitCode : oomKilled ? 137 : 1;
+
+  if (oomKilled) {
+    return {
+      code,
+      signal: sig || 'SIGKILL',
+      crashed: true,
+      oomKilled: true,
+      tailLogs,
+      logPath: String(logPath || '')
+    };
+  }
+
   const cleanShutdown =
     code === WINDOWS_HEAP_CORRUPTION_EXIT &&
     tailLogs.some(
@@ -166,7 +204,10 @@ function buildExitReport(exitCode, recentLogs = [], logPath = '') {
   if (cleanShutdown) {
     return {
       code: 0,
+      signal: sig,
       crashed: false,
+      oomKilled: false,
+      shutdownWarning: true,
       shutdownCode: code,
       tailLogs,
       logPath: String(logPath || '')
@@ -175,7 +216,9 @@ function buildExitReport(exitCode, recentLogs = [], logPath = '') {
 
   return {
     code,
-    crashed: code !== 0,
+    signal: sig,
+    crashed: code !== 0 || Boolean(sig),
+    oomKilled: false,
     tailLogs,
     logPath: String(logPath || '')
   };
@@ -185,6 +228,7 @@ module.exports = {
   SHA256_REGEX,
   validateManifest,
   parseManifestJson,
+  isVersionBelow,
   hashFileSha256,
   verifySha256,
   needsSync,

@@ -51,6 +51,7 @@ describe('modpack/build-bundle.mjs', () => {
         packVersion: '0.2.0',
         mcVersion: '1.20.1',
         forgeVersion: '47.4.0',
+        minLauncherVersion: '0.2.17',
         serverAddress: 'play.craft.test:25565',
         localUrl: true
       });
@@ -61,6 +62,7 @@ describe('modpack/build-bundle.mjs', () => {
       // Verify manifest matches launcher schema and actual file hash/size
       const manifestRaw = JSON.parse(fs.readFileSync(result.manifestPath, 'utf8'));
       const manifest = validateManifest(manifestRaw);
+      assert.equal(manifest.minLauncherVersion, '0.2.17');
 
       const actualSha = crypto
         .createHash('sha256')

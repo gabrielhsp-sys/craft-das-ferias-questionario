@@ -48,24 +48,67 @@ function getManifestUrl(userConfig = {}, { devManifestPath = '' } = {}) {
   return DEFAULT_MANIFEST_URL;
 }
 
-function readUserConfig(configFile) {
+function encodeUserConfig(config, secretCodec) {
+  const persisted = { ...config };
+  if (secretCodec && typeof secretCodec.isAvailable === 'function' && secretCodec.isAvailable()) {
+    if (persisted.microsoftAuth && typeof persisted.microsoftAuth === 'object') {
+      const encryptedBuf = secretCodec.encryptString(JSON.stringify(persisted.microsoftAuth));
+      persisted.microsoftAuthEncrypted = Buffer.from(encryptedBuf).toString('base64');
+      delete persisted.microsoftAuth;
+    } else {
+      delete persisted.microsoftAuthEncrypted;
+    }
+  }
+  return persisted;
+}
+
+function readUserConfig(configFile, secretCodec = null) {
   if (!fs.existsSync(configFile)) {
     return { ...DEFAULT_USER_CONFIG };
   }
   try {
     const raw = fs.readFileSync(configFile, 'utf8');
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_USER_CONFIG, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+    const merged = { ...DEFAULT_USER_CONFIG, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+    const hasCodec = Boolean(secretCodec && typeof secretCodec.isAvailable === 'function' && secretCodec.isAvailable());
+
+    if (typeof merged.microsoftAuthEncrypted === 'string' && merged.microsoftAuthEncrypted) {
+      if (hasCodec) {
+        try {
+          const decrypted = secretCodec.decryptString(Buffer.from(merged.microsoftAuthEncrypted, 'base64'));
+          const authObj = JSON.parse(decrypted);
+          merged.microsoftAuth = authObj && typeof authObj === 'object' ? authObj : null;
+        } catch {
+          merged.microsoftAuth = null;
+        }
+      } else {
+        merged.microsoftAuth = null;
+      }
+    } else if (merged.microsoftAuth && hasCodec) {
+      // Legacy plaintext token found while safeStorage is active; rewrite encrypted silently.
+      try {
+        const encoded = encodeUserConfig(merged, secretCodec);
+        fs.writeFileSync(configFile, JSON.stringify(encoded, null, 2), { encoding: 'utf8', mode: 0o600 });
+      } catch {
+        // Non-fatal; next write will encrypt
+      }
+    }
+
+    delete merged.microsoftAuthEncrypted;
+    return merged;
   } catch {
     return { ...DEFAULT_USER_CONFIG };
   }
 }
 
-function writeUserConfig(configFile, patch) {
-  const current = readUserConfig(configFile);
+function writeUserConfig(configFile, patch, secretCodec = null) {
+  const current = readUserConfig(configFile, secretCodec);
   const next = { ...current, ...patch };
+  delete next.microsoftAuthEncrypted;
+  const persisted = encodeUserConfig(next, secretCodec);
+
   fs.mkdirSync(path.dirname(configFile), { recursive: true });
-  fs.writeFileSync(configFile, JSON.stringify(next, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.writeFileSync(configFile, JSON.stringify(persisted, null, 2), { encoding: 'utf8', mode: 0o600 });
   if (process.platform !== 'win32') {
     try {
       fs.chmodSync(configFile, 0o600);
@@ -101,9 +144,9 @@ async function fetchText(url, { timeoutMs = 15000 } = {}) {
   return res.text();
 }
 
-function pipeToFile(readable, destPath, onChunk) {
+function pipeToFile(readable, destPath, onChunk, { flags = 'w' } = {}) {
   return new Promise((resolve, reject) => {
-    const writer = fs.createWriteStream(destPath);
+    const writer = fs.createWriteStream(destPath, { flags });
     let settled = false;
 
     const fail = (err) => {
@@ -136,62 +179,143 @@ function pipeToFile(readable, destPath, onChunk) {
   });
 }
 
-async function downloadFile(url, destPath, { onProgress = () => {}, timeoutMs = 600000 } = {}) {
+function parseTotalFromContentRange(header) {
+  if (typeof header !== 'string') return 0;
+  const match = header.match(/\/(\d+)\s*$/);
+  return match ? Number(match[1]) : 0;
+}
+
+/**
+ * Downloads `url` to `destPath` with a per-chunk inactivity timeout (`stallTimeoutMs`, default 60s)
+ * and HTTP Range resume against a deterministic `.part` file so slow links never hit a fixed total cap.
+ */
+async function downloadFile(url, destPath, { onProgress = () => {}, stallTimeoutMs, timeoutMs } = {}) {
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
-  const tempPath = `${destPath}.part-${Date.now()}`;
+  const inactivityMs =
+    Number.isFinite(stallTimeoutMs) && stallTimeoutMs > 0
+      ? stallTimeoutMs
+      : Number.isFinite(timeoutMs) && timeoutMs > 0
+        ? timeoutMs
+        : 60000;
+  const tempPath = `${destPath}.part`;
 
-  try {
-    if (url.startsWith('file://')) {
-      const srcPath = fileURLToPath(url);
-      const stat = await fs.promises.stat(srcPath);
-      const total = stat.size;
-      let received = 0;
+  if (url.startsWith('file://')) {
+    const srcPath = fileURLToPath(url);
+    const stat = await fs.promises.stat(srcPath);
+    const total = stat.size;
+    let received = 0;
 
-      const reader = fs.createReadStream(srcPath);
-      await pipeToFile(reader, tempPath, (chunk) => {
+    const reader = fs.createReadStream(srcPath);
+    await pipeToFile(
+      reader,
+      tempPath,
+      (chunk) => {
         received += chunk.length;
         const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
         onProgress({ received, total, percent });
-      });
-
-      fs.renameSync(tempPath, destPath);
-      return destPath;
-    }
-
-    const res = await fetch(url, {
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: {
-        'User-Agent': `craft-das-ferias-launcher/${LAUNCHER_VERSION}`
-      }
-    });
-
-    if (!res.ok || !res.body) {
-      throw new Error(`HTTP ${res.status} ao baixar ${url}`);
-    }
-
-    const total = Number(res.headers.get('content-length') || 0);
-    let received = 0;
-
-    const nodeStream = Readable.fromWeb(res.body);
-    await pipeToFile(nodeStream, tempPath, (chunk) => {
-      received += chunk.length;
-      const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
-      onProgress({ received, total, percent });
-    });
+      },
+      { flags: 'w' }
+    );
 
     fs.renameSync(tempPath, destPath);
     return destPath;
-  } catch (err) {
-    try {
-      if (fs.existsSync(tempPath)) {
-        fs.rmSync(tempPath, { force: true });
-      }
-    } catch {
-      // Preserve original error if temp cleanup fails (e.g. EBUSY on Windows)
-    }
-    throw err;
   }
+
+  const attempt = async (allowResume) => {
+    const existingBytes = allowResume && fs.existsSync(tempPath) ? fs.statSync(tempPath).size : 0;
+    const controller = new AbortController();
+    let stallTimer = null;
+
+    const clearStall = () => {
+      if (stallTimer) {
+        clearTimeout(stallTimer);
+        stallTimer = null;
+      }
+    };
+
+    const armStall = () => {
+      clearStall();
+      stallTimer = setTimeout(() => {
+        controller.abort(
+          new Error(`Download sem transferência por ${Math.max(1, Math.round(inactivityMs / 1000))}s ao baixar ${url}`)
+        );
+      }, inactivityMs);
+    };
+
+    const headers = {
+      'User-Agent': `craft-das-ferias-launcher/${LAUNCHER_VERSION}`
+    };
+    if (existingBytes > 0) {
+      headers.Range = `bytes=${existingBytes}-`;
+    }
+
+    armStall();
+    let res;
+    try {
+      res = await fetch(url, {
+        redirect: 'follow',
+        signal: controller.signal,
+        headers
+      });
+    } catch (err) {
+      clearStall();
+      throw err;
+    }
+
+    if (res.status === 416 && existingBytes > 0) {
+      clearStall();
+      try {
+        await res.body?.cancel();
+      } catch {
+        // ignore cancel failure
+      }
+      fs.rmSync(tempPath, { force: true });
+      return attempt(false);
+    }
+
+    if (!res.ok || !res.body) {
+      clearStall();
+      throw new Error(`HTTP ${res.status} ao baixar ${url}`);
+    }
+
+    armStall();
+    const resumed = res.status === 206 && existingBytes > 0;
+    const contentLen = Number(res.headers.get('content-length') || 0);
+    const total = resumed
+      ? parseTotalFromContentRange(res.headers.get('content-range')) || existingBytes + contentLen
+      : contentLen;
+    let received = resumed ? existingBytes : 0;
+
+    if (resumed && total > 0) {
+      onProgress({
+        received,
+        total,
+        percent: Math.min(100, Math.round((received / total) * 100))
+      });
+    }
+
+    const nodeStream = Readable.fromWeb(res.body);
+    try {
+      await pipeToFile(
+        nodeStream,
+        tempPath,
+        (chunk) => {
+          armStall();
+          received += chunk.length;
+          const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
+          onProgress({ received, total, percent });
+        },
+        { flags: resumed ? 'a' : 'w' }
+      );
+    } finally {
+      clearStall();
+    }
+
+    fs.renameSync(tempPath, destPath);
+    return destPath;
+  };
+
+  return attempt(true);
 }
 
 /**

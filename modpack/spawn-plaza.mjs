@@ -366,7 +366,7 @@ export function buildSpawnPlazaMcfunction() {
   const boardBook = escapeSnbtSingleQuoted(
     JSON.stringify([
       { text: 'MURAL DA PRACA\n\n', bold: true, color: 'dark_green' },
-      { text: '• Guia: /trigger guia\n• Voz: tecla V\n• Skin: /skin set <nick>\n• TP: /tpa, /sethome, /rtp\n\n', color: 'black' },
+      { text: '• Guia: /trigger guia\n• Voz: tecla V\n• Skin: /skin set mojang <nick>\n• URL: /skin set web classic "<url>"\n• TP: /tpa, /sethome, /rtp\n\n', color: 'black' },
       { text: 'METAS DO SERVER:\n1. Cataclysm\n2. Twilight Forest\n3. Mowzie\'s Mobs\n4. Allthemodium\n5. ATM Star!', color: 'dark_purple' }
     ])
   );
@@ -386,7 +386,7 @@ export function buildSpawnPlazaMcfunction() {
     `minecraft:spruce_wall_sign[facing=south]{front_text:{has_glowing_text:1b,color:"white",messages:[${escapeSnbtSingleQuoted(
       JSON.stringify({ text: 'CRAFT DAS FERIAS', bold: true, color: 'green' })
     )},${escapeSnbtSingleQuoted(JSON.stringify({ text: '/trigger guia' }))},${escapeSnbtSingleQuoted(
-      JSON.stringify({ text: 'Voz: V | /skin set' })
+      JSON.stringify({ text: '/skin set mojang' })
     )},${escapeSnbtSingleQuoted(JSON.stringify({ text: '/tpa  /home  /rtp' }))}]}}`,
     3
   );

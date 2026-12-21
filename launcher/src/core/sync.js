@@ -27,6 +27,9 @@ const PROTECTED_TOP_DIRS = new Set([
 // Config files applied ONLY on first install (preserved if user already has them).
 const FIRST_INSTALL_ONLY_FILES = new Set(['options.txt', 'optionsof.txt', 'servers.dat']);
 
+// Subpaths inside config/ preserved across modpack updates once customized by the player.
+const PRESERVED_CONFIG_SUBPATHS = ['voicechat', path.join('jei', 'world'), 'oculus.properties'];
+
 function normalizeEntryName(rawName) {
   return String(rawName || '')
     .replace(/\\/g, '/')
@@ -197,6 +200,7 @@ async function applyBundle({
   const updated = [];
   const skippedExisting = [];
 
+  let keepBackupOnFailure = false;
   try {
     fs.mkdirSync(stagingDir, { recursive: true });
 
@@ -217,6 +221,20 @@ async function applyBundle({
 
     onProgress({ phase: 'apply', percent: 80, message: 'Atualizando mods e configurações...' });
 
+    // Preserve user config preferences inside config/ before swapping (voicechat, jei/world, oculus)
+    const stagedConfigDir = path.join(stagingDir, 'config');
+    if (fs.existsSync(stagedConfigDir)) {
+      for (const relSubpath of PRESERVED_CONFIG_SUBPATHS) {
+        const existingUserConfig = path.join(instanceDir, 'config', relSubpath);
+        if (!fs.existsSync(existingUserConfig)) continue;
+        const stagedUserConfig = path.join(stagedConfigDir, relSubpath);
+        if (fs.existsSync(stagedUserConfig)) {
+          fs.rmSync(stagedUserConfig, { recursive: true, force: true });
+        }
+        copyRecursive(existingUserConfig, stagedUserConfig);
+      }
+    }
+
     // Swap managed directories safely with backup/rollback
     const backedUp = [];
     try {
@@ -227,8 +245,9 @@ async function applyBundle({
         if (fs.existsSync(destDir)) {
           fs.mkdirSync(backupDir, { recursive: true });
           const bkp = path.join(backupDir, dirName);
-          moveDirSafe(destDir, bkp);
+          // Register BEFORE moving so partial fallback copy/remove failures still trigger rollback.
           backedUp.push(dirName);
+          moveDirSafe(destDir, bkp);
         }
 
         if (fs.existsSync(stagedManaged)) {
@@ -237,16 +256,27 @@ async function applyBundle({
         }
       }
     } catch (swapErr) {
-      // Rollback managed directories from backup
+      // Rollback managed directories from backup without destroying locked/partial dirs
+      const rollbackErrors = [];
       for (const dirName of backedUp) {
         const destDir = path.join(instanceDir, dirName);
         const bkp = path.join(backupDir, dirName);
-        if (fs.existsSync(destDir)) {
-          fs.rmSync(destDir, { recursive: true, force: true });
+        if (!fs.existsSync(bkp)) continue;
+        try {
+          if (fs.existsSync(destDir)) {
+            copyRecursive(bkp, destDir);
+          } else {
+            moveDirSafe(bkp, destDir);
+          }
+        } catch (rbErr) {
+          keepBackupOnFailure = true;
+          rollbackErrors.push(`${dirName}: ${rbErr.message}`);
         }
-        if (fs.existsSync(bkp)) {
-          moveDirSafe(bkp, destDir);
-        }
+      }
+      if (rollbackErrors.length > 0) {
+        throw new Error(
+          `${swapErr.message} (Rollback incompleto; backup preservado em ${backupDir}: ${rollbackErrors.join('; ')})`
+        );
       }
       throw swapErr;
     }
@@ -298,7 +328,7 @@ async function applyBundle({
     if (fs.existsSync(stagingDir)) {
       fs.rmSync(stagingDir, { recursive: true, force: true });
     }
-    if (fs.existsSync(backupDir)) {
+    if (!keepBackupOnFailure && fs.existsSync(backupDir)) {
       fs.rmSync(backupDir, { recursive: true, force: true });
     }
   }
@@ -313,8 +343,8 @@ function cleanupDownloadCaches(cacheDir) {
     if (!entry.isFile()) continue;
     const name = entry.name;
     if (
-      /^bundle-.*\.zip(\.tmp|\.part-\d+)?$/i.test(name) ||
-      /^temurin-jre17-.*\.(zip|tar\.gz)(\.tmp|\.part-\d+)?$/i.test(name) ||
+      /^bundle-.*\.zip(\.tmp|\.part(-\d+)?)?$/i.test(name) ||
+      /^temurin-jre17-.*\.(zip|tar\.gz)(\.tmp|\.part(-\d+)?)?$/i.test(name) ||
       /^temurin-jre17-.*\.tmp$/i.test(name)
     ) {
       try {
@@ -333,6 +363,7 @@ module.exports = {
   MANAGED_DIRS,
   PROTECTED_TOP_DIRS,
   FIRST_INSTALL_ONLY_FILES,
+  PRESERVED_CONFIG_SUBPATHS,
   readInstalledState,
   isInstanceInstalled,
   applyBundle,

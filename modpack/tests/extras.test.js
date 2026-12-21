@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 import { buildBundle } from '../build-bundle.mjs';
-import { readExtras, serverMods, resolveCachedJars, EXTRAS_FILE } from '../extras.mjs';
+import { readExtras, serverMods, resolveCachedJars, selectModrinthVersion, EXTRAS_FILE } from '../extras.mjs';
 
 const require = createRequire(import.meta.url);
 const AdmZip = require('../../launcher/node_modules/adm-zip');
@@ -141,5 +141,15 @@ describe('modpack/extras.mjs', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('lock() falha explícitamente se pinVersion estiver ausente no Modrinth em vez de cair para outra versão', () => {
+    const versions = [{ id: 'v1', version_number: '2.0.0', version_type: 'release' }];
+    assert.throws(
+      () => selectModrinthVersion(versions, { slug: 'oculus', pinVersion: 'mc1.20.1-1.7.0' }, 'forge', '1.20.1'),
+      /pinVersion "mc1\.20\.1-1\.7\.0" não encontrada/i
+    );
+    const chosen = selectModrinthVersion(versions, { slug: 'oculus', pinVersion: '2.0.0' }, 'forge', '1.20.1');
+    assert.equal(chosen.id, 'v1');
   });
 });

@@ -1,26 +1,27 @@
-# Modpack — All the Mods 9 - No Frills (`1.20.1 Forge`, release `0.2`)
+# Modpack — All the Mods 9 - No Frills (`1.20.1 Forge`, custom `0.2.18`)
 
-Esta pasta guarda apenas as configurações leves de override (`overrides/`) e o script empacotador (`build-bundle.mjs`). **Nenhum `.jar` de mod ou `.zip` grande entra no Git.**
+Esta pasta guarda apenas as configurações leves de override (`overrides/`), o datapack/quests customizados e o script empacotador (`build-bundle.mjs`). **Nenhum `.jar` de mod ou `.zip` grande entra no Git.**
 
 ## 1. Preparar a instância cliente (uma vez)
 
 1. Baixe e instale o **All the Mods 9 - No Frills** (`0.2`, Minecraft `1.20.1`, Forge `47.4.0`) em uma instância limpa (ex.: via CurseForge App ou Prism Launcher) para obter a pasta completa com `mods/`, `config/`, `kubejs/` e `defaultconfigs/`.
 2. Opcional: abra o jogo uma vez localmente para confirmar que todos os mods carregam sem erro.
 3. Confira os overrides desta pasta:
-   - `overrides/options.txt`: `renderDistance:8`, `simulationDistance:6`, `graphicsMode:0`, `particles:1`, `maxFps:60`, `lang:pt_br` — pensado para segurar ≥ 30 FPS no notebook piso (`i5-1235U`, 12 GB RAM, vídeo integrado).
-   - `overrides/config/oculus.properties`: `enableShaders=false` para não ligar shaders por padrão.
+   - `overrides/options.txt`: `renderDistance:8`, `simulationDistance:6`, `graphicsMode:1`, `particles:0`, `maxFps:120`, `lang:pt_br` — calibrado para segurar fluidez no notebook piso (`i5-1235U`, 12 GB RAM, vídeo integrado) e nos PCs dedicados do grupo.
+   - `overrides/config/oculus.properties`: `enableShaders=false` para não ligar shaders por padrão (e preservado em atualizações futuras pelo launcher).
+   - `overrides/config/farsight.json`: `maxRenderDistance: 12` (lido pelo Farsight 3.7 para manter chunks em cache sem estourar RAM).
 
-## 1b. Mods extras (Modrinth, versões travadas)
+## 1b. Mods extras (Modrinth / custom, versões travadas)
 
-Por cima do ATM9 No Frills entram os mods de `extras.json` (FPS, chat de voz, Carry On, YUNG's e outros do ATM9/ATM10 completos). Cada um tem versão, URL e `sha512` fixos; os `.jar` ficam em `modpack/cache/extras/` (fora do Git).
+Por cima do ATM9 No Frills entram os **76 mods** de `extras.json` (**62** `side: both` para cliente + servidor, e **14** `side: client` só-cliente). Cada um tem versão, URL e `sha512` fixos; os `.jar` ficam em `modpack/cache/extras/` (fora do Git).
 
 ```bash
 node modpack/extras.mjs fetch          # baixa e confere o sha512 de cada jar
-node modpack/extras.mjs lock           # só para ATUALIZAR as versões (regrava extras.json)
-node modpack/extras.mjs server --out modpack/out/server-extras   # jars que vão para o servidor
+node modpack/extras.mjs lock           # só para ATUALIZAR as versões (regrava extras.json; falha se pinVersion faltar)
+node modpack/extras.mjs server --out modpack/out/server-extras   # 62 jars que vão para o servidor
 ```
 
-`side: client` (ImmediatelyFast, BadOptimizations, Dynamic FPS, Not Enough Animations) vai só no bundle dos jogadores; `side: both` vai no bundle e no servidor.
+`side: client` (14 jars: Dynamic FPS, Not Enough Animations, Oculus, Embeddium Extra, ObsidianUI, RyoamicLights, Entity Texture/Model Features, Model Gap Fix, Cubes Without Borders, Polytone, Iceberg, Prism, Legendary Tooltips) vai só no bundle dos jogadores; `side: both` (62 jars, incluindo `craftferias-fix-1.0.0.jar`, Simple Voice Chat, SkinRestorer, Pool Table, YUNG's, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, Relics, Theurgy, SFM, MFFS, SecurityCraft, Rechiseled, Camera, Emotecraft, Mighty Mail, etc.) vai no bundle e no servidor.
 
 ## 2. Gerar o bundle `.zip` + `manifest.json`
 
@@ -30,15 +31,16 @@ Certifique-se de que as dependências do launcher já estão instaladas (`cd lau
 node modpack/build-bundle.mjs \
   --source "/caminho/da/instancia/atm9-no-frills" \
   --extras \
-  --pack-version 0.2.4 \
+  --pack-version 0.2.18 \
   --mc-version 1.20.1 \
   --forge-version 47.4.0 \
+  --min-launcher-version 0.2.17 \
   --server-address "ultra-08.bedhosting.com.br:9003"
 ```
 
 Saída gerada em `modpack/out/` (fora do Git):
-- `atm9nf-bundle-0.2.4.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/`, `packmenu/`, `resourcepacks/`, `shaderpacks/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
-- `manifest.json` — contém `packVersion`, `mcVersion`, `forgeVersion`, `serverAddress`, `azureClientId`, `bundleUrl`, `bundleSha256` e `bundleSize`.
+- `atm9nf-bundle-0.2.18.zip` — contém somente `mods/`, `config/`, `kubejs/`, `defaultconfigs/`, `packmenu/`, `resourcepacks/`, `shaderpacks/` + arquivos de `overrides/` (exclui `saves/`, `screenshots/`, `journeymap/`, `xaero/`).
+- `manifest.json` — contém `packVersion`, `mcVersion`, `forgeVersion`, `minLauncherVersion`, `serverAddress`, `azureClientId`, `bundleUrl`, `bundleSha256` e `bundleSize`.
 
 ## 3. Testar o launcher localmente antes de subir Release
 
@@ -74,14 +76,14 @@ npm start
 
 **Instalar**
 1. [ ] Instalar **All the Mods 9 - No Frills 0.2** pelo instalador do painel ou subindo `Server-Files-0.2.zip` (página do pack no CurseForge). Forge `47.4.0`.
-2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (39 jars: voz, Carry On, YUNG's, Towns and Towers, SkinRestorer, Tempad, Easy Piglins, Cable Facades, Tesseract, Chunk Loaders, JEBr, Macaw's, Relics, Theurgy, Ars Additions, SFM, MFFS, Target Dummy, Explorify, Structory etc.). Sem eles os jogadores com o bundle `0.2.4` não entram (mods de conteúdo precisam estar dos dois lados).
-3. [ ] Conferir que `mods/` do servidor tem `tombstone-1.20.1-8.9.4.jar` (vem no Server-Files 0.2).
-4. [ ] **Não** subir os mods só-cliente (Embeddium, Oculus, ImmediatelyFast, Dynamic FPS...).
+2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (**62 jars**: `craftferias-fix-1.0.0.jar`, Simple Voice Chat, Carry On, YUNG's, Towns and Towers, SkinRestorer, Pool Table, Tempad, Easy Piglins, Cable Facades, Tesseract, Chunk Loaders, JEBr, Macaw's, Relics, Theurgy, Ars Additions, SFM, MFFS, Target Dummy, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, SecurityCraft, Rechiseled, Explorify, Structory etc.). Sem eles os jogadores com o bundle não entram (mods de conteúdo precisam estar dos dois lados).
+3. [ ] Conferir que `mods/` do servidor tem `tombstone-1.20.1-8.9.4.jar` (vem no Server-Files 0.2) e copiar `modpack/overrides/config/ftbquests/` (capítulos extras) + `modpack/overrides/config/ftbessentials.snbt` + `modpack/out/craft_das_ferias_guia.zip` (gerado por `node modpack/build-datapack.mjs`) para `world/datapacks/` do servidor.
+4. [ ] **Não** subir os 14 mods só-cliente (`side: client`: Oculus, Embeddium Extra, Dynamic FPS, Not Enough Animations, Entity Texture/Model Features, Polytone, etc.).
 
 **Configurar** (`server.properties`)
-- [ ] `online-mode=false` — aceita contas Nick e originais juntas (o SkinRestorer põe as skins).
+- [ ] `online-mode=false` — aceita contas Nick e originais juntas (o SkinRestorer aplica skins via `/skin set mojang <nick>` ou `/skin set web classic "<url>"`).
 - [ ] `view-distance=8`, `simulation-distance=6` — TPS estável com 7–10 jogadores.
-- [ ] `difficulty=` o que o grupo combinar; `white-list=true` recomendado e adicionar os nicks com `/whitelist add <nick>` (com `online-mode=false`, sem whitelist qualquer bot pode achar o IP e entrar).
+- [ ] `difficulty=` o que o grupo combinar; `white-list=true` recomendado e adicionar apenas os nicks confiáveis do grupo com `/whitelist add <nick>` (lembrando que em `online-mode=false` a proteção é por acesso privado da turma + whitelist, sem autenticação por senha).
 - [ ] `user_jvm_args.txt`: `-Xms4G -Xmx7G` num plano de 8 GB (deixe ~1 GB para o sistema), `-Xmx9G` num de 10–12 GB.
 
 **Chat de voz** (`config/voicechat/voicechat-server.properties`, criado no primeiro boot)

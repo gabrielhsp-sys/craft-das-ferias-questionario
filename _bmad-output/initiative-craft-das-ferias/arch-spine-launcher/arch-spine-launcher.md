@@ -54,17 +54,17 @@ flowchart LR
 ### AD-2 — Modo Nick no Dia 1 + Auth Microsoft plugável sem rebuild `[ADOPTED]`
 - **Binds:** `launcher/`, servidor pago
 - **Prevents:** bloqueio do lançamento esperando aprovação do `Client ID` da Azure pela Mojang (`aka.ms/mce-reviewappid`), que leva semanas/meses.
-- **Rule:** o servidor roda com `online-mode=false` (e mod de skins pelo nick). O launcher oferece **Entrar com Nick** funcionando imediatamente e **Entrar com Microsoft** via `msmc` lendo `azureClientId` do manifesto remoto; enquanto `azureClientId` estiver vazio no manifesto, o botão Microsoft exibe aviso claro orientando a usar o nick.
+- **Rule:** o servidor roda com `online-mode=false` e SkinRestorer (`2.11.1+`, comandos `/skin set mojang <nick>` e `/skin set web classic "<url>"`). O launcher oferece **Entrar com Nick** funcionando imediatamente e **Entrar com Microsoft** via `msmc` lendo `azureClientId` do manifesto remoto (criptografando tokens com `safeStorage` do SO quando disponível); enquanto `azureClientId` estiver vazio no manifesto, o botão Microsoft exibe aviso claro orientando a usar o nick.
 
 ### AD-3 — Distribuição do ATM9-NF por pacote único + manifesto `sha256` `[ADOPTED]`
 - **Binds:** `modpack/`, `launcher/`
 - **Prevents:** falhas da API do CurseForge com mods que bloqueiam download por terceiros e exposição de API key no cliente.
-- **Rule:** a pasta pronta do cliente (`mods/`, `config/`, `defaultconfigs/`, `kubejs/`, `options.txt` leve, `servers.dat` pré-configurado) é versionada em um `atm9nf-bundle.zip` com hash `sha256` declarado num `manifest.json` público (GitHub Releases). O launcher só baixa o pacote quando a versão/hash muda e **nunca** sobrescreve `saves/`, `screenshots/` ou `journeymap/` existentes do jogador.
+- **Rule:** a pasta pronta do cliente (`mods/`, `config/`, `defaultconfigs/`, `kubejs/`, `options.txt` leve, `servers.dat` pré-configurado) é versionada em um `atm9nf-bundle.zip` com hash `sha256` declarado num `manifest.json` público (GitHub Releases, com `minLauncherVersion` opcional para avisar sobre launcher desatualizado). O launcher baixa com retomada HTTP `Range` + timeout por inatividade (`60s`), só atualiza quando a versão/hash muda e **nunca** sobrescreve `saves/`, `screenshots/`, `journeymap/`, `xaero/`, `options.txt`, `config/voicechat/`, `config/jei/world/` ou `config/oculus.properties` existentes do jogador.
 
 ### AD-4 — Alocação automática e segura de Java 17 e RAM `[ADOPTED]`
 - **Binds:** `launcher/`
 - **Prevents:** crash por Java errado no PC do amigo ou travamento do Windows/Ubuntu por alocação excessiva de RAM.
-- **Rule:** o launcher gerencia um runtime próprio de **Java 17 (Temurin JRE/JDK)** dentro da pasta de dados do app (sem depender do Java do sistema) e calcula `-Xmx` automático pela RAM total (`os.totalmem()`): ≤ 8 GB → `4096M`; 9–12 GB → `5632M` (5,5 GB, teto seguro de `6144M`); ≥ 16 GB → `7168M`–`8192M`, com opção discreta de ajuste avançado.
+- **Rule:** o launcher gerencia um runtime próprio de **Java 17 (Temurin JRE/JDK)** dentro da pasta de dados do app (sem depender do Java do sistema) e calcula `-Xmx` automático pela RAM total (`os.totalmem()`): ≤ 8 GB → `4096M`; 9–11,5 GB (iGPU) → `5120M` (teto seguro `5632M`); 12 GB → `5632M` (teto seguro `6144M`); 16 GB → `7168M` (teto seguro `9216M`); ≥ 24 GB → `8192M`, com opção discreta de ajuste avançado e captura de sinal OOM (`SIGKILL`/`137`).
 
 ## Consistency conventions
 

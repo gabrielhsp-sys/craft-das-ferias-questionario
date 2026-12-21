@@ -55,7 +55,7 @@ function calculateRam(totalBytes = os.totalmem(), manualMb = null) {
     safeMaxMb = Math.min(6144, Math.max(4096, headroomMaxMb));
   } else if (totalGb < 24) {
     recommendedMb = 7168;
-    safeMaxMb = Math.min(12288, headroomMaxMb);
+    safeMaxMb = Math.min(9216, headroomMaxMb);
   } else {
     recommendedMb = 8192;
     safeMaxMb = Math.min(16384, headroomMaxMb);

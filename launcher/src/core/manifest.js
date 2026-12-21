@@ -145,15 +145,39 @@ function resolveLaunchSource({ manifest, installed, manifestError = '' }) {
   };
 }
 
+const WINDOWS_HEAP_CORRUPTION_EXIT = 3221226356; // 0xC0000374
+
 /**
- * Formats a Minecraft process exit payload so non-zero crashes never fail silently.
+ * Formats a Minecraft process exit payload so non-zero crashes never fail silently,
+ * while filtering benign Windows GPU/GLFW driver teardown faults after normal quit.
  */
 function buildExitReport(exitCode, recentLogs = [], logPath = '') {
   const code = typeof exitCode === 'number' ? exitCode : 1;
+  const tailLogs = Array.isArray(recentLogs) ? recentLogs.slice(-40) : [];
+  const cleanShutdown =
+    code === WINDOWS_HEAP_CORRUPTION_EXIT &&
+    tailLogs.some(
+      (line) =>
+        typeof line === 'string' &&
+        (line.includes('[minecraft/Minecraft]: Stopping!') ||
+          line.includes('Shutting down culling task!') ||
+          line.includes('Stopping worker threads'))
+    );
+
+  if (cleanShutdown) {
+    return {
+      code: 0,
+      crashed: false,
+      shutdownCode: code,
+      tailLogs,
+      logPath: String(logPath || '')
+    };
+  }
+
   return {
     code,
     crashed: code !== 0,
-    tailLogs: Array.isArray(recentLogs) ? recentLogs.slice(-40) : [],
+    tailLogs,
     logPath: String(logPath || '')
   };
 }

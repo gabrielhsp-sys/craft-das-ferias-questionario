@@ -258,6 +258,23 @@ describe('Manifest validation & SHA-256 verification (AD-3)', () => {
     const clean = buildExitReport(0, logs, '/tmp/logs/launcher.log');
     assert.equal(clean.crashed, false);
     assert.equal(clean.code, 0);
+
+    const benignWinTeardown = buildExitReport(
+      3221226356,
+      ['[minecraft/Minecraft]: Stopping!', 'Shutting down culling task!'],
+      '/tmp/logs/launcher.log'
+    );
+    assert.equal(benignWinTeardown.crashed, false);
+    assert.equal(benignWinTeardown.code, 0);
+    assert.equal(benignWinTeardown.shutdownCode, 3221226356);
+
+    const midGameHeapFault = buildExitReport(
+      3221226356,
+      ['[Render thread/INFO] [Oculus/]: Using shaderpack'],
+      '/tmp/logs/launcher.log'
+    );
+    assert.equal(midGameHeapFault.crashed, true);
+    assert.equal(midGameHeapFault.code, 3221226356);
   });
 });
 

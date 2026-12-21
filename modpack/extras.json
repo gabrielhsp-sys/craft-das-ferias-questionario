@@ -1,6 +1,9 @@
 {
   "minecraft": "1.20.1",
   "loader": "forge",
+  "removePrefixes": [
+    "DarkModeEverywhere-"
+  ],
   "mods": [
     {
       "slug": "dynamic-fps",

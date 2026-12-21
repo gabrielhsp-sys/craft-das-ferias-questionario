@@ -152,11 +152,24 @@ export function buildBundle(options = {}) {
   // Mods extras (Modrinth, travados em extras.json) entram em mods/ ao lado dos do pack.
   let extrasCount = 0;
   if (extras) {
+    const extrasData = readExtras(extrasFile);
     const existing = new Map();
     for (const rel of fileMap.keys()) {
       if (rel.startsWith('mods/')) existing.set(rel.slice(5).toLowerCase(), rel);
     }
-    for (const { mod, jar } of resolveCachedJars(readExtras(extrasFile), extrasCacheDir)) {
+    if (Array.isArray(extrasData.removePrefixes)) {
+      for (const rawPrefix of extrasData.removePrefixes) {
+        const prefix = String(rawPrefix || '').toLowerCase();
+        if (!prefix) continue;
+        for (const [lowerName, rel] of existing.entries()) {
+          if (lowerName.startsWith(prefix) && lowerName.endsWith('.jar')) {
+            fileMap.delete(rel);
+            existing.delete(lowerName);
+          }
+        }
+      }
+    }
+    for (const { mod, jar } of resolveCachedJars(extrasData, extrasCacheDir)) {
       if (mod.replacesPrefix) {
         const prefix = mod.replacesPrefix.toLowerCase();
         for (const [lowerName, rel] of existing.entries()) {

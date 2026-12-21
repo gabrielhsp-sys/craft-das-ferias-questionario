@@ -127,4 +127,19 @@ describe('modpack/extras.mjs', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('removePrefixes remove mods client-side indesejados sem exigir substituto', () => {
+    const { tmp, source, cache, extrasFile } = setup();
+    try {
+      fs.writeFileSync(path.join(source, 'mods', 'DarkModeEverywhere-1.20.1-1.2.3.jar'), 'darkmode');
+      const data = readExtras(extrasFile);
+      data.removePrefixes = ['DarkModeEverywhere-'];
+      fs.writeFileSync(extrasFile, JSON.stringify(data));
+      const res = buildBundle({ sourceDir: source, outDir: path.join(tmp, 'out'), overridesDir: null, extras: true, extrasFile, extrasCacheDir: cache });
+      const names = new AdmZip(res.bundlePath).getEntries().map((e) => e.entryName).sort();
+      assert.deepEqual(names, ['mods/base.jar', 'mods/fps.jar', 'mods/voice.jar']);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

@@ -935,6 +935,42 @@
       "url": "https://github.com/gabrielhsp-sys/craft-das-ferias-questionario/releases/download/pack-v0.2.15/pooltable-forge-1.20.1-1.9.1.jar",
       "sha512": "08cf8f20e4765bd6b872469b53bc45c9535b5a7a915970c0c4f578299d024e03e9d69d60f9d066d470e8bd82f8e44301c8736fdf49de2d4ca1e68a0ebdb4b3f0",
       "size": 883467
+    },
+    {
+      "slug": "xycraft-core",
+      "name": "XyCraft: Core",
+      "side": "both",
+      "source": "direct",
+      "why": "Dependência base do XyCraft: Machines e World (texturas conectadas e backend)",
+      "versionNumber": "0.6.22",
+      "filename": "XyCraft Core-0.6.22.jar",
+      "url": "https://mediafilez.forgecdn.net/files/4788/862/XyCraft%20Core-0.6.22.jar",
+      "sha512": "1c58a268180a1aaccf64bf2f3bcb22e2747e83748abeb6e675c4de87ee55de9dfb4a195dceaddb64744b64e734c5087aad355560bd9cb79c7e8b2efb0262bce4",
+      "size": 10265430
+    },
+    {
+      "slug": "xycraft-world",
+      "name": "XyCraft: World",
+      "side": "both",
+      "source": "direct",
+      "why": "Dependência obrigatória do XyCraft: Machines (minérios Xychorium, alumínio e blocos decorativos)",
+      "versionNumber": "0.6.22",
+      "filename": "XyCraft World-0.6.22.jar",
+      "url": "https://mediafilez.forgecdn.net/files/4788/863/XyCraft%20World-0.6.22.jar",
+      "sha512": "c80b9bd9cdd737054cc2111bb1fd591a76d80e87528ab745386a95a6e9edeaa54493605462b2a7e66eb0a40c617edfc74e5ce274adbec5e29ea1ee4fe434561f",
+      "size": 2803117
+    },
+    {
+      "slug": "xycraft-machines",
+      "name": "XyCraft: Machines",
+      "side": "both",
+      "source": "direct",
+      "why": "Pedido do Gabriel: máquinas, fabricadores, extratores e tanques do XyCraft",
+      "versionNumber": "0.6.22",
+      "filename": "XyCraft Machines-0.6.22.jar",
+      "url": "https://mediafilez.forgecdn.net/files/4788/865/XyCraft%20Machines-0.6.22.jar",
+      "sha512": "71d49b1450ec3536c46f8eb4b5c8b7e391bef34ab5aefeb5ded428711e81173e07e80363484ccd1a31f9caedb3949a84cb456529a792d50bf256a659ed31e671",
+      "size": 8145991
     }
   ]
 }

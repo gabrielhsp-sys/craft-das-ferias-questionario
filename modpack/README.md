@@ -13,15 +13,15 @@ Esta pasta guarda apenas as configurações leves de override (`overrides/`), o 
 
 ## 1b. Mods extras (Modrinth / custom, versões travadas)
 
-Por cima do ATM9 No Frills entram os **76 mods** de `extras.json` (**62** `side: both` para cliente + servidor, e **14** `side: client` só-cliente). Cada um tem versão, URL e `sha512` fixos; os `.jar` ficam em `modpack/cache/extras/` (fora do Git).
+Por cima do ATM9 No Frills entram os **79 mods** de `extras.json` (**65** `side: both` para cliente + servidor, e **14** `side: client` só-cliente). Cada um tem versão, URL e `sha512` fixos; os `.jar` ficam em `modpack/cache/extras/` (fora do Git).
 
 ```bash
 node modpack/extras.mjs fetch          # baixa e confere o sha512 de cada jar
 node modpack/extras.mjs lock           # só para ATUALIZAR as versões (regrava extras.json; falha se pinVersion faltar)
-node modpack/extras.mjs server --out modpack/out/server-extras   # 62 jars que vão para o servidor
+node modpack/extras.mjs server --out modpack/out/server-extras   # 65 jars que vão para o servidor
 ```
 
-`side: client` (14 jars: Dynamic FPS, Not Enough Animations, Oculus, Embeddium Extra, ObsidianUI, RyoamicLights, Entity Texture/Model Features, Model Gap Fix, Cubes Without Borders, Polytone, Iceberg, Prism, Legendary Tooltips) vai só no bundle dos jogadores; `side: both` (62 jars, incluindo `craftferias-fix-1.0.0.jar`, Simple Voice Chat, SkinRestorer, Pool Table, YUNG's, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, Relics, Theurgy, SFM, MFFS, SecurityCraft, Rechiseled, Camera, Emotecraft, Mighty Mail, etc.) vai no bundle e no servidor.
+`side: client` (14 jars: Dynamic FPS, Not Enough Animations, Oculus, Embeddium Extra, ObsidianUI, RyoamicLights, Entity Texture/Model Features, Model Gap Fix, Cubes Without Borders, Polytone, Iceberg, Prism, Legendary Tooltips) vai só no bundle dos jogadores; `side: both` (65 jars + `craftferias-fix-1.0.1.jar`, Simple Voice Chat, SkinRestorer, Pool Table, XyCraft Core/World/Machines, YUNG's, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, Relics, Theurgy, SFM, MFFS, SecurityCraft, Rechiseled, Camera, Emotecraft, Mighty Mail, etc.) vai no bundle e no servidor.
 
 ## 2. Gerar o bundle `.zip` + `manifest.json`
 
@@ -76,7 +76,7 @@ npm start
 
 **Instalar**
 1. [ ] Instalar **All the Mods 9 - No Frills 0.2** pelo instalador do painel ou subindo `Server-Files-0.2.zip` (página do pack no CurseForge). Forge `47.4.0`.
-2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (**62 jars**: `craftferias-fix-1.0.0.jar`, Simple Voice Chat, Carry On, YUNG's, Towns and Towers, SkinRestorer, Pool Table, Tempad, Easy Piglins, Cable Facades, Tesseract, Chunk Loaders, JEBr, Macaw's, Relics, Theurgy, Ars Additions, SFM, MFFS, Target Dummy, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, SecurityCraft, Rechiseled, Explorify, Structory etc.). Sem eles os jogadores com o bundle não entram (mods de conteúdo precisam estar dos dois lados).
+2. [ ] Rodar `node modpack/extras.mjs server --out modpack/out/server-extras` aqui e subir **todos** os jars dessa pasta para `mods/` do servidor (**65 jars** + `craftferias-fix-1.0.1.jar`: Simple Voice Chat, Carry On, YUNG's, Towns and Towers, SkinRestorer, Pool Table, XyCraft Core/World/Machines, Tempad, Easy Piglins, Cable Facades, Tesseract, Chunk Loaders, JEBr, Macaw's, Relics, Theurgy, Ars Additions, SFM, MFFS, Target Dummy, The Aether, Ice and Fire, Malum, Alex's Mobs, Mowzie's Mobs, BOMD, SecurityCraft, Rechiseled, Explorify, Structory etc.). Sem eles os jogadores com o bundle não entram (mods de conteúdo precisam estar dos dois lados).
 3. [ ] Conferir que `mods/` do servidor tem `tombstone-1.20.1-8.9.4.jar` (vem no Server-Files 0.2) e copiar `modpack/overrides/config/ftbquests/` (capítulos extras) + `modpack/overrides/config/ftbessentials.snbt` + `modpack/out/craft_das_ferias_guia.zip` (gerado por `node modpack/build-datapack.mjs`) para `world/datapacks/` do servidor.
 4. [ ] **Não** subir os 14 mods só-cliente (`side: client`: Oculus, Embeddium Extra, Dynamic FPS, Not Enough Animations, Entity Texture/Model Features, Polytone, etc.).
 

@@ -4,11 +4,11 @@ license="MIT"
 
 [[mods]]
 modId="craftferias_fix"
-version="1.0.0"
-displayName="Craft das Ferias Client Fixes"
+version="1.0.1"
+displayName="Craft das Ferias Stability Fixes"
 displayTest="IGNORE_ALL_VERSION"
 description='''
-Prevents native double-free crashes (0xC0000374 / jemalloc) when shaders/uniforms are closed multiple times during resource, language, or shaderpack reloads.
+Prevents native double-free crashes (0xC0000374 / jemalloc) on client shader reload and ConcurrentModificationException server crashes in DistanceManager / PersistentEntitySectionManager during dimension chunk unloads.
 '''
 
 [[dependencies.craftferias_fix]]
@@ -16,11 +16,11 @@ modId="forge"
 mandatory=true
 versionRange="[47,)"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"
 
 [[dependencies.craftferias_fix]]
 modId="minecraft"
 mandatory=true
 versionRange="[1.20.1,1.21)"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"

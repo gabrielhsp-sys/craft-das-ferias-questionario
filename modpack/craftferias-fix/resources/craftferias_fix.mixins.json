@@ -3,6 +3,11 @@
   "package": "br.com.craftferias.clientfix.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "craftferias_fix.refmap.json",
+  "mixins": [
+    "DistanceManagerMixin",
+    "EntitySectionMixin",
+    "PersistentEntitySectionManagerMixin"
+  ],
   "client": [
     "UniformMixin",
     "ShaderInstanceMixin"

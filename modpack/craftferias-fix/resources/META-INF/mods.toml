@@ -4,11 +4,11 @@ license="MIT"
 
 [[mods]]
 modId="craftferias_fix"
-version="1.0.1"
+version="1.0.2"
 displayName="Craft das Ferias Stability Fixes"
 displayTest="IGNORE_ALL_VERSION"
 description='''
-Prevents native double-free crashes (0xC0000374 / jemalloc) on client shader reload and ConcurrentModificationException server crashes in DistanceManager / PersistentEntitySectionManager during dimension chunk unloads.
+Prevents native double-free crashes (0xC0000374 / jemalloc) on client shader reload, ConcurrentModificationException server crashes in DistanceManager / PersistentEntitySectionManager, FTB Teams offline-UUID client mismatches, and uncompletable Chaos Crystal KillTasks.
 '''
 
 [[dependencies.craftferias_fix]]

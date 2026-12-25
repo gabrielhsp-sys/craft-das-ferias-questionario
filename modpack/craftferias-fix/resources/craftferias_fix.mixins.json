@@ -6,9 +6,11 @@
   "mixins": [
     "DistanceManagerMixin",
     "EntitySectionMixin",
+    "GuardianCrystalEntityMixin",
     "PersistentEntitySectionManagerMixin"
   ],
   "client": [
+    "ClientTeamManagerImplMixin",
     "UniformMixin",
     "ShaderInstanceMixin"
   ],

@@ -27,9 +27,10 @@
 			subtitle: "Todos os mods extras adicionados ao servidor!"
 			tasks: [
 				{
+					dimension: "minecraft:overworld"
 					id: "57550553E194C5FB"
 					title: "Bora explorar os extras!"
-					type: "checkmark"
+					type: "dimension"
 				}
 			]
 			title: "&6&lATM10 & Férias Extras"

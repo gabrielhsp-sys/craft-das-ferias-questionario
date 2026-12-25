@@ -874,7 +874,7 @@ function buildBonusChapter(alloc) {
     size: 1.8,
     x: 0.0,
     y: 0.0,
-    tasks: [{ type: 'checkmark', title: 'Bora explorar os extras!' }],
+    tasks: [{ type: 'dimension', dimension: 'minecraft:overworld', title: 'Bora explorar os extras!' }],
     rewards: [{ type: 'xp', xp: 50 }],
   });
   q.push(intro.snbt);
